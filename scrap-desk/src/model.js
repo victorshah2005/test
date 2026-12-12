@@ -237,6 +237,26 @@
     return { name: t.name, total: t.total, parts, metalLb: metal, value: parts.reduce((s, x) => s + x.value, 0) };
   }
 
-  const api = { LB_PER_T, LB_PER_GT, LB_PER_NT, ANCHORS, GRADES, anchorPerLb, ratio, price, valueLoad, wire, rng, normal, realisedVol, yard, yardRisk, dataCentreCopper, trip, UPGRADES, upgrades, sensitivity, TEARDOWNS, teardown, median, localFactors };
+
+  // Standard normal CDF (Abramowitz-Stegun 7.1.26 erf approximation, max error ~1.5e-7).
+  function ncdf(x) {
+    const z = Math.abs(x) / Math.SQRT2, t = 1 / (1 + 0.3275911 * z);
+    const erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z);
+    return x >= 0 ? 0.5 * (1 + erf) : 0.5 * (1 - erf);
+  }
+  // Sell now or hold `days` trading days? Price follows GBM with annual drift mu and vol sigma.
+  // Holding costs `costPerDay` dollars (yard storage, your capital, theft risk).
+  // Returns the probability that holding ends with more money than selling today, and value quantiles.
+  function hold({ value, days, sigma, mu, costPerDay }) {
+    const t = days / 252, cost = costPerDay * days;
+    if (value <= 0 || t <= 0) return { pWin: 0, p10: value - cost, p50: value - cost, p90: value - cost, cost, expected: value - cost };
+    const m = (mu - 0.5 * sigma ** 2) * t, s = sigma * Math.sqrt(t);
+    const q = z => value * Math.exp(m + s * z) - cost;
+    // Holding wins when value*exp(X) - cost > value, i.e. X > ln(1 + cost/value)
+    const pWin = s > 0 ? 1 - ncdf((Math.log(1 + cost / value) - m) / s) : (m > Math.log(1 + cost / value) ? 1 : 0);
+    return { pWin, p10: q(-1.2815515655), p50: q(0), p90: q(1.2815515655), cost, expected: value * Math.exp(mu * t) - cost };
+  }
+
+  const api = { LB_PER_T, LB_PER_GT, LB_PER_NT, ANCHORS, GRADES, anchorPerLb, ratio, price, valueLoad, wire, rng, normal, realisedVol, yard, yardRisk, dataCentreCopper, trip, UPGRADES, upgrades, sensitivity, TEARDOWNS, teardown, median, localFactors, ncdf, hold };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Scrap = api;
 })(typeof self !== 'undefined' ? self : this);

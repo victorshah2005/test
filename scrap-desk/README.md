@@ -6,6 +6,6 @@ Built with AI assistance (Claude). See [LEARNING.md](LEARNING.md) for a walkthro
 
 - Open `index.html` in a browser; it's a single self-contained file.
 - Edit `src/page.html` (UI) or `src/model.js` (maths), then run `./build.sh`.
-- Tests: `node --test src/model.test.js`
+- Tests: `node --test src/model.test.js` and `./build.sh --check` (both run in CI)
 
 Prices are estimates calibrated to public data on 11 December 2026, not quotes. Sources are listed at the bottom of the page.

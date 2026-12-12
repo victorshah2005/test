@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scrap desk</title>
-<meta name="claude:search" content="A working toolkit for buying and selling scrap metal: build a load and get an estimated yard ticket priced from copper, aluminium and steel market anchors, identify a grade with a step-by-step magnet and colour guide, learn trade code names like Barley and Birch, see the metal inside a car and a GPU server, decide whether stripping wire pays, and simulate a small scrap yard's month with price risk. Styled like a copper-toned weigh ticket with market notes and sources. Similar to a scrap price calculator or yard profitability model.">
+<meta name="claude:search" content="A working toolkit for buying and selling scrap metal: build a load and get an estimated yard ticket priced from copper, aluminium and steel market anchors, identify a grade with a step-by-step magnet and colour guide, learn trade code names like Barley and Birch, see the metal inside a car and a GPU server, decide whether stripping wire pays or holding for a better price is worth it, and simulate a small scrap yard's month with price risk. Styled like a copper-toned weigh ticket with market notes and sources. Similar to a scrap price calculator or yard profitability model.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -106,6 +106,7 @@ label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
 .bar div{height:18px;background:var(--line);border-radius:4px;overflow:hidden}
 .bar div i{display:block;height:100%;background:var(--cu)}
 .td{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:4px 10px;font-size:14px;align-items:center}.td .tb{grid-column:1/-1;height:12px;background:var(--line);border-radius:3px;overflow:hidden}.td .tb i{display:block;height:100%}.td b{text-align:right}.td small{color:var(--mute);grid-column:1/-1;margin-top:-2px}
+.fan{position:relative;height:34px;background:var(--line);border-radius:6px;margin:6px 0 14px}.fan i{position:absolute;top:0;bottom:0;background:var(--cu);opacity:.35;border-radius:6px}.fan b{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}.fan s{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--vg)}
 .tor{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr) 84px;gap:10px;align-items:center;font-size:14px}.tor .tr{position:relative;height:18px;background:var(--line);border-radius:4px}.tor .tr i{position:absolute;top:0;bottom:0}.tor .tr s{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.tor b{text-align:right;white-space:nowrap}
 .bar b{text-align:right}
 svg text{font:13px Archivo,sans-serif;fill:var(--mute)}
@@ -186,7 +187,7 @@ footer{font-size:14px;color:var(--mute)}
  </div>
 </div>
 <nav class="scroll" aria-label="Sections">
- <a href="#ticket">Ticket</a><a href="#identify">Identify a grade</a><a href="#teardown">Teardown</a><a href="#wire">Strip or sell</a><a href="#yard">Yard simulator</a><a href="#market">Market</a><a href="#future">Where scrap comes from</a><a href="#talk">Trade talk</a><a href="#rules">Rules</a><a href="#sources">Sources</a>
+ <a href="#ticket">Ticket</a><a href="#identify">Identify a grade</a><a href="#teardown">Teardown</a><a href="#wire">Strip or sell</a><a href="#hold">Sell or wait</a><a href="#yard">Yard simulator</a><a href="#market">Market</a><a href="#future">Where scrap comes from</a><a href="#talk">Trade talk</a><a href="#rules">Rules</a><a href="#sources">Sources</a>
 </nav>
 </div>
 </header>
@@ -247,7 +248,31 @@ footer{font-size:14px;color:var(--mute)}
 </div>
 </section>
 
-<section class="band" id="yard">
+<section class="band" id="hold">
+<div class="wrap">
+ <h2>Sell now or wait for a better price?</h2>
+ <p>Holding scrap is a bet on the market. With no edge on where copper is going, waiting is a coin flip that you pay to play: storage, your money tied up, theft risk. This uses your load from the ticket and the copper volatility measured above.</p>
+ <div class="grid2">
+  <div class="panel">
+   <label for="hDays">Wait <span id="hDaysV"></span> trading days</label>
+   <input type="range" id="hDays" min="1" max="60" step="1">
+   <label for="hMu">Your view of copper over a year: <span id="hMuV"></span></label>
+   <input type="range" id="hMu" min="-40" max="40" step="1">
+   <label for="hCost">Cost of holding, $ per day: <span id="hCostV"></span></label>
+   <input type="range" id="hCost" min="0" max="20" step="0.5">
+  </div>
+  <div>
+   <div class="verdict" id="hVerdict"></div>
+   <div class="fan" id="hFan"></div>
+   <p class="note" style="margin:-8px 0 12px">Shaded: 8 in 10 outcomes. Black line: sell today. Green line: the middle outcome.</p>
+   <dl class="kv" id="hKv"></dl>
+   <p class="note" style="margin-top:12px">Only the copper and brass in your load is treated as moving with the market; aluminium, steel and other grades are held flat. The price path is a random walk (geometric Brownian motion) with the volatility above. Real prices have fatter tails: big days like 18 November (−5.2%) happen more often than this model expects.</p>
+  </div>
+ </div>
+</div>
+</section>
+
+<section class="band alt" id="yard">
 <div class="wrap">
  <h2>Would a small yard make money this month?</h2>
  <p>A yard earns the spread between what it pays the public and what mills and brokers pay it, then pays for people, land, machines and trucks. Price moves while material sits in the yard can wipe out a thin month. Every number below is an editable assumption, and the defaults are illustrative rather than data from a real yard.</p>
@@ -270,14 +295,14 @@ footer{font-size:14px;color:var(--mute)}
 </div>
 </section>
 
-<section class="band alt" id="market">
+<section class="band" id="market">
 <div class="wrap">
  <h2>Copper slid from its October high while ferrous kept climbing</h2>
  <div class="figs" id="figs"></div>
  <div class="grid2">
   <div>
-   <h3>COMEX copper, last 10 sessions ($/lb)</h3>
-   <svg class="chart" id="cuChart" role="img" aria-label="COMEX copper closes from 30 November to 11 December 2026"></svg>
+   <h3>COMEX copper, last 30 sessions ($/lb)</h3>
+   <svg class="chart" id="cuChart" role="img" aria-label="COMEX copper daily closes from 2 November to 11 December 2026"></svg>
    <p class="note" id="volNote"></p>
   </div>
   <div>
@@ -661,7 +686,27 @@ footer{font-size:14px;color:var(--mute)}
     return { name: t.name, total: t.total, parts, metalLb: metal, value: parts.reduce((s, x) => s + x.value, 0) };
   }
 
-  const api = { LB_PER_T, LB_PER_GT, LB_PER_NT, ANCHORS, GRADES, anchorPerLb, ratio, price, valueLoad, wire, rng, normal, realisedVol, yard, yardRisk, dataCentreCopper, trip, UPGRADES, upgrades, sensitivity, TEARDOWNS, teardown, median, localFactors };
+
+  // Standard normal CDF (Abramowitz-Stegun 7.1.26 erf approximation, max error ~1.5e-7).
+  function ncdf(x) {
+    const z = Math.abs(x) / Math.SQRT2, t = 1 / (1 + 0.3275911 * z);
+    const erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z);
+    return x >= 0 ? 0.5 * (1 + erf) : 0.5 * (1 - erf);
+  }
+  // Sell now or hold `days` trading days? Price follows GBM with annual drift mu and vol sigma.
+  // Holding costs `costPerDay` dollars (yard storage, your capital, theft risk).
+  // Returns the probability that holding ends with more money than selling today, and value quantiles.
+  function hold({ value, days, sigma, mu, costPerDay }) {
+    const t = days / 252, cost = costPerDay * days;
+    if (value <= 0 || t <= 0) return { pWin: 0, p10: value - cost, p50: value - cost, p90: value - cost, cost, expected: value - cost };
+    const m = (mu - 0.5 * sigma ** 2) * t, s = sigma * Math.sqrt(t);
+    const q = z => value * Math.exp(m + s * z) - cost;
+    // Holding wins when value*exp(X) - cost > value, i.e. X > ln(1 + cost/value)
+    const pWin = s > 0 ? 1 - ncdf((Math.log(1 + cost / value) - m) / s) : (m > Math.log(1 + cost / value) ? 1 : 0);
+    return { pWin, p10: q(-1.2815515655), p50: q(0), p90: q(1.2815515655), cost, expected: value * Math.exp(mu * t) - cost };
+  }
+
+  const api = { LB_PER_T, LB_PER_GT, LB_PER_NT, ANCHORS, GRADES, anchorPerLb, ratio, price, valueLoad, wire, rng, normal, realisedVol, yard, yardRisk, dataCentreCopper, trip, UPGRADES, upgrades, sensitivity, TEARDOWNS, teardown, median, localFactors, ncdf, hold };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Scrap = api;
 })(typeof self !== 'undefined' ? self : this);
 
@@ -718,6 +763,7 @@ function drawTicket() {
   $('upg').innerHTML = ups.length ? ups.map(u => `<div class="upg"><span>${num(u.lb)} lb ${G[u.id].name}: ${u.how} to reach ${G[u.to].name}</span><b>+${usd(u.gain, 2)}</b></div>`).join('')
     : '<p class="note">Nothing obvious: this load is already in its best grades.</p>';
   drawTrip(v.mid);
+  drawHold();
 }
 let T = store.get('trip', { mi: 12, mpg: 17, fuel: 3.45, hr: 20 });
 function drawTrip(value) {
@@ -935,6 +981,7 @@ $('wType').addEventListener('change', e => { const w = WIRE[+e.target.value]; W.
 [['wLb', 'lb'], ['wRate', 'rate'], ['wRec', 'rec'], ['wDisc', 'disc']].forEach(([id, k]) => $(id).addEventListener('input', e => { W[k] = Math.max(+e.target.min || 0, +e.target.value || 0); drawWire(); }));
 
 /* ---------- yard ---------- */
+// (closes and cuVol are declared below; drawHold runs after them)
 const feSellNow = () => A.hms * S.LB_PER_NT / S.LB_PER_GT;  // mill price per net ton
 const YF = [
   ['feTons', 'Steel bought, net tons/month', 1, 400],
@@ -954,8 +1001,8 @@ const YF = [
 ];
 const YDEF = Object.fromEntries(YF.map(f => [f[0], f[3]]));
 let Y = { ...YDEF, ...store.get('yard', {}) };
-const closes = [5.4685, 5.5121, 5.5852, 5.6176, 5.5833, 5.4812, 5.5072, 5.5628, 5.4565, 5.4058];
-const dates = ['Nov 30', 'Dec 1', 'Dec 2', 'Dec 3', 'Dec 4', 'Dec 7', 'Dec 8', 'Dec 9', 'Dec 10', 'Dec 11'];
+const closes = [6.5292, 6.3619, 6.3838, 6.2361, 6.2434, 6.3642, 6.2542, 6.2570, 6.1851, 6.0662, 5.9929, 5.9645, 5.6566, 5.6245, 5.4705, 5.6222, 5.3848, 5.3793, 5.3198, 5.5282, 5.4685, 5.5121, 5.5852, 5.6176, 5.5833, 5.4812, 5.5072, 5.5628, 5.4565, 5.4058];
+const dates = ['Nov 2', 'Nov 3', 'Nov 4', 'Nov 5', 'Nov 6', 'Nov 9', 'Nov 10', 'Nov 11', 'Nov 12', 'Nov 13', 'Nov 16', 'Nov 17', 'Nov 18', 'Nov 19', 'Nov 20', 'Nov 23', 'Nov 24', 'Nov 25', 'Nov 26', 'Nov 27', 'Nov 30', 'Dec 1', 'Dec 2', 'Dec 3', 'Dec 4', 'Dec 7', 'Dec 8', 'Dec 9', 'Dec 10', 'Dec 11'];
 const cuVol = S.realisedVol(closes);
 $('yIn').innerHTML = YF.map(f => `<div><label for="y_${f[0]}">${f[1]}</label><input type="number" id="y_${f[0]}" step="${f[2]}" min="0"></div>`).join('');
 const yUI = () => YF.forEach(f => { $('y_' + f[0]).value = Y[f[0]]; });
@@ -974,7 +1021,7 @@ function drawYard() {
     ['Break-even volume', isFinite(b.breakEven) ? Math.round(b.breakEven * 100) + '% of current' : 'never at these spreads'],
     ['Steel price used', usd(p.feSell) + '/net ton']
   ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
-  $('yRiskNote').textContent = `With ${Y.holdDays} days of inventory on hand, 8 in 10 months land between ${usd(r.p10)} and ${usd(r.p90)}; ${Math.round(r.pLoss * 100)}% lose money. Copper volatility of ${Math.round(cuVol * 100)}%/yr is measured from the last 10 COMEX closes, a small sample.`;
+  $('yRiskNote').textContent = `With ${Y.holdDays} days of inventory on hand, 8 in 10 months land between ${usd(r.p10)} and ${usd(r.p90)}; ${Math.round(r.pLoss * 100)}% lose money. Copper volatility of ${Math.round(cuVol * 100)}%/yr is measured from the last 30 COMEX closes.`;
   drawHist(r.sims);
   const names = { feTons: 'Steel volume', feMargin: 'Steel spread', feSell: 'Mill steel price', nfLb: 'Non-ferrous volume', nfSell: 'Non-ferrous price', nfMargin: 'Non-ferrous spread', freight: 'Freight', staff: 'Staff', wage: 'Wages', rent: 'Rent', equip: 'Equipment', other: 'Overheads' };
   const sens = S.sensitivity(p, Object.keys(names), 0.1).slice(0, 7);
@@ -1009,15 +1056,34 @@ $('figs').innerHTML = figs.map(f => `<div class="fig"><b>${f[0]}</b><span>${f[1]
 $('volNote').textContent = `Daily moves of about ${(cuVol / Math.sqrt(252) * 100).toFixed(1)}%; on a 1,000 lb copper load that is about ${usd(1000 * 0.79 * 5.4 * cuVol / Math.sqrt(252))} a day either way.`;
 function drawCu() {
   const svg = $('cuChart'), w = svg.clientWidth || 500, h = 220, l = 44, b = 26, t = 10;
-  const lo = 5.35, hi = 5.65, X = i => l + i / (closes.length - 1) * (w - l - 10), Yp = v => t + (hi - v) / (hi - lo) * (h - t - b);
-  const ticks = [5.4, 5.5, 5.6];
+  const lo = Math.floor(Math.min(...closes) * 10) / 10 - 0.05, hi = Math.ceil(Math.max(...closes) * 10) / 10, X = i => l + i / (closes.length - 1) * (w - l - 10), Yp = v => t + (hi - v) / (hi - lo) * (h - t - b);
+  const ticks = []; for (let v = Math.ceil(lo * 4) / 4; v <= hi; v += 0.25) ticks.push(v);
   svg.innerHTML = ticks.map(v => `<line x1="${l}" x2="${w}" y1="${Yp(v)}" y2="${Yp(v)}" stroke="var(--line)"/><text x="${l - 6}" y="${Yp(v) + 4}" text-anchor="end">${v.toFixed(2)}</text>`).join('') +
     `<polyline fill="none" stroke="var(--cu)" stroke-width="3" points="${closes.map((c, i) => X(i) + ',' + Yp(c)).join(' ')}"/>` +
-    closes.map((c, i) => `<circle cx="${X(i)}" cy="${Yp(c)}" r="3.5" fill="var(--cu)"/>`).join('') +
-    [0, 4, 9].map(i => `<text x="${X(i)}" y="${h - 6}" text-anchor="${i === 0 ? 'start' : i === 9 ? 'end' : 'middle'}">${dates[i]}</text>`).join('') +
-    `<text x="${X(9) - 4}" y="${Yp(closes[9]) + 18}" text-anchor="end">${usd(closes[9], 2)}</text>`;
+    (() => { const n = closes.length - 1; return [0, Math.round(n / 2), n].map(i => `<text x="${X(i)}" y="${h - 6}" text-anchor="${i === 0 ? 'start' : i === n ? 'end' : 'middle'}">${dates[i]}</text>`).join('') +
+    `<circle cx="${X(n)}" cy="${Yp(closes[n])}" r="4" fill="var(--cu)"/><text x="${X(n) - 4}" y="${Yp(closes[n]) + 18}" text-anchor="end">${usd(closes[n], 2)}</text>` + `<text x="${X(0) + 6}" y="${Yp(closes[0]) + 4}">${usd(closes[0], 2)}</text>`; })();
 }
 const cuRO = new ResizeObserver(drawCu); cuRO.observe($('cuChart'));
+
+/* ---------- sell or wait ---------- */
+let H = store.get('hold', { days: 20, mu: 0, cost: 1 });
+function drawHold() {
+  $('hDays').value = H.days; $('hMu').value = H.mu; $('hCost').value = H.cost;
+  $('hDaysV').textContent = H.days; $('hMuV').textContent = H.mu === 0 ? 'no view' : (H.mu > 0 ? '+' : '−') + Math.abs(H.mu) + '%'; $('hCostV').textContent = usd(H.cost, 2);
+  const v = S.valueLoad(rows, A, 0, LF);
+  const cu = v.lines.filter(l => ['Copper', 'Brass'].includes(G[l.id].group)).reduce((s, l) => s + l.value, 0);
+  const flat = v.mid - cu;
+  const r = S.hold({ value: cu, days: H.days, sigma: cuVol, mu: H.mu / 100, costPerDay: H.cost });
+  if (!cu) { $('hVerdict').textContent = 'Your load has no copper or brass, so there is little market risk to bet on.'; $('hFan').innerHTML = ''; $('hKv').innerHTML = ''; return; }
+  const pct = Math.round(r.pWin * 100);
+  $('hVerdict').textContent = `Waiting ${H.days} days beats selling today ${pct}% of the time`;
+  const lo = flat + r.p10, hi = flat + r.p90, now = v.mid, a = Math.min(lo, now) * 0.98, z = Math.max(hi, now) * 1.02, X = x => (x - a) / (z - a) * 100;
+  $('hFan').innerHTML = `<i style="left:${X(lo)}%;width:${X(hi) - X(lo)}%"></i><s style="left:${X(flat + r.p50)}%" title="Middle outcome"></s><b style="left:${X(now)}%" title="Sell today"></b>`;
+  $('hKv').innerHTML = [['Sell today', usd(now, 2)], ['Middle outcome after waiting', usd(flat + r.p50, 2)], ['Bad month (1 in 10 worse)', usd(lo, 2)], ['Good month (1 in 10 better)', usd(hi, 2)], ['Holding costs', '−' + usd(r.cost, 2)], ['Average outcome', usd(flat + r.expected, 2)]].map(([k, x]) => `<dt>${k}</dt><dd>${x}</dd>`).join('');
+  store.set('hold', H);
+}
+[['hDays', 'days'], ['hMu', 'mu'], ['hCost', 'cost']].forEach(([id, k]) => $(id).addEventListener('input', e => { H[k] = +e.target.value; drawHold(); }));
+
 const hRO = new ResizeObserver(() => drawYard()); hRO.observe($('yHist'));
 function drawLadder() {
   const L = S.GRADES.filter(g => g.base === 'comex' || g.base === 'lmeAl').map(g => [g.name, S.ratio(g)]);
@@ -1046,7 +1112,7 @@ $('copyTk').onclick = async () => {
     `Total ${num(v.lb)} lb, about ${usd(v.mid, 2)} (range ${usd(v.low)} to ${usd(v.high)})`, `Anchors: COMEX ${A.comex} $/lb, LME Al ${A.lmeAl} $/t, HMS ${A.hms} $/gt`].join('\n');
   try { await navigator.clipboard.writeText(txt); $('copyMsg').textContent = 'Copied'; } catch (e) { $('copyMsg').textContent = 'Copy was blocked by the browser'; }
 };
-calib(); drawAnchors(); drawRows(); drawTicket(); drawId(); wireUI(); drawWire(); yUI(); drawYard(); drawLadder(); drawFuture(); drawCodes(); drawTd();
+calib(); drawAnchors(); drawRows(); drawTicket(); drawId(); wireUI(); drawWire(); yUI(); drawYard(); drawLadder(); drawFuture(); drawCodes(); drawTd(); drawHold();
 }
 </script>
 </body>

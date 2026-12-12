@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI energy receipt</title>
+<meta name="claude:search" content="An interactive calculator with a live data-centre energy ticker that prints an itemised receipt of the electricity, carbon and water behind a person's daily AI use, from quick chats to image, video and coding-agent sessions. Set how much you use each kind of AI task, pick your power grid, and see the yearly total compared with household energy, EV miles and whole countries. Bright high-voltage yellow page with a paper receipt; also called an AI carbon footprint calculator or AI energy meter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--volt:light-dark(#f6d70b,#f6d70b);
+--bg:light-dark(#ffffff,#121210);
+--ink:light-dark(#111111,#f2f0e6);
+--soft:light-dark(#5b5b55,#b4b2a6);
+--line:light-dark(#e3e1d6,#2d2c27);
+--zone:light-dark(#fbf6d2,#1d1c17);
+--hot:#ff4b1f;
+--paper:#fffdf6;--pink:#111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5.2vw,54px)}
+h2{font-size:clamp(28px,3.6vw,42px)}
+h3{font-size:19px;line-height:1.2}
+p{margin:0 0 1em;max-width:68ch}
+a{color:inherit}
+.hero{background:var(--volt);color:#111}
+.tick{display:inline-flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;background:#111;color:#f6f3e4;border-radius:18px;padding:8px 16px;font-size:15px;margin:0 0 18px;max-width:none}.tick b{font:600 16px "IBM Plex Mono",monospace;color:var(--volt)}
+.hero .lede{font-size:18px;max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,3vw,44px);align-items:start;margin-top:18px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:#111;color:#f6f3e4;border-radius:14px;padding:clamp(16px,2.4vw,26px)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button,select{font:inherit;font-size:16px;min-height:44px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;padding:6px 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--volt);color:#111;border-color:var(--volt)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:4px 14px;align-items:center;padding:9px 0;border-top:1px solid #2e2d28}
+.row label{font-weight:600}
+.row small{display:block;color:#b8b5a3;font-weight:400;font-size:13px}
+.row input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--volt);height:28px}
+.row input[type=number]{width:84px;font:600 16px 'IBM Plex Mono',monospace;background:#22211c;color:#fff;border:1px solid #444;border-radius:8px;padding:8px;text-align:right}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.opts label{display:block;font-size:13px;color:#b8b5a3;margin-bottom:4px}
+.opts select{width:100%;border-radius:10px;background:#22211c;color:#fff;border:1px solid #444}
+/* receipt */
+.receipt{background:var(--paper);color:#151515;font:14px/1.5 'IBM Plex Mono',ui-monospace,monospace;padding:26px 22px 34px;box-shadow:0 18px 0 -8px rgba(0,0,0,.18),0 30px 40px -20px rgba(0,0,0,.35);position:relative;transform:rotate(.6deg);max-width:440px;margin-inline:auto;width:100%;
+-webkit-mask:radial-gradient(9px at 8px 100%,#0000 97%,#000) 0 0/16px 100% repeat-x;mask:radial-gradient(9px at 8px 100%,#0000 97%,#000) 0 0/16px 100% repeat-x}
+.receipt .c{text-align:center}
+.receipt .big{font:800 30px/1.1 Archivo,sans-serif;letter-spacing:-.01em}
+.receipt hr{border:0;border-top:2px dashed #999;margin:12px 0}
+.receipt table{width:100%;border-collapse:collapse}
+.receipt td{padding:2px 0;vertical-align:top}
+.receipt td:last-child{text-align:right;white-space:nowrap;padding-left:10px}
+.receipt .tot td{font-weight:600;font-size:16px;padding-top:6px}
+.receipt .muted{color:#666}
+.receipt .bar{height:8px;background:#151515;margin-top:3px}
+.stamp{display:inline-block;border:3px solid var(--hot);color:var(--hot);font:800 15px Archivo,sans-serif;padding:4px 10px;transform:rotate(-4deg);margin-top:8px}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.hero .actions button{border-color:#111;color:#111}
+/* sections */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border-top:3px solid var(--ink);margin-top:20px}
+.kpi{padding:16px 16px 18px 0;border-bottom:1px solid var(--line)}
+.kpi b{display:block;font-size:clamp(30px,4vw,44px);line-height:1;font-weight:800}
+.kpi span{color:var(--soft)}
+.tasks{margin-top:22px}
+.task{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr) 90px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.task .nm{font-weight:600;line-height:1.25}
+.task .tr{position:relative;height:26px;background:var(--zone);border-radius:4px}
+.task .rg{position:absolute;top:11px;height:4px;background:var(--soft);opacity:.55;border-radius:2px}
+.task .pt{position:absolute;top:3px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--ink)}
+.task.agent .pt{background:var(--hot)}
+.task .v{font:600 15px 'IBM Plex Mono',monospace;text-align:right}
+.axis{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr) 90px;gap:12px;color:var(--soft);font-size:13px}
+.axis div:nth-child(2){display:flex;justify-content:space-between}
+@media(max-width:560px){.task,.axis{grid-template-columns:minmax(0,1fr) 74px}.task .tr,.axis div:nth-child(2){grid-column:1/-1;grid-row:2}.axis div:first-child,.axis div:last-child{display:none}}
+.dark{background:#111;color:#f2f0e6}
+.dark .soft{color:#b4b2a6}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:22px;background:#2d2c27;border:2px solid #2d2c27}
+.cmp div{background:#111;padding:18px}
+.cmp b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1.05;color:var(--volt);font-weight:800}
+.scale{margin-top:22px}
+.sc{display:grid;grid-template-columns:minmax(130px,240px) minmax(0,1fr);gap:12px;align-items:center;padding:7px 0}
+.sc .b{height:30px;background:var(--line);border-radius:3px;position:relative}
+.sc .b i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.sc.you .b i{background:var(--hot)}
+.sc .b em{position:absolute;left:8px;top:50%;transform:translateY(-50%);font:600 13px 'IBM Plex Mono',monospace;font-style:normal;color:var(--bg);mix-blend-mode:normal}
+.sc .lab{font-weight:600;line-height:1.2}
+.sc .lab small{display:block;color:var(--soft);font-weight:400;font-size:13px}
+.note{font-size:14px;color:var(--soft)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
+.src li{margin-bottom:8px}
+footer{background:var(--volt);color:#111}
+@media(max-width:640px){.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.side{position:sticky;top:84px}
+@media(max-width:860px){.side{position:static}}
+.mini{display:none;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:5;background:#111;color:#fff;border-radius:999px;padding:10px 18px;min-height:48px;align-items:center;justify-content:space-between;gap:10px;font:600 15px 'IBM Plex Mono',monospace;box-shadow:0 8px 24px rgba(0,0,0,.3);text-decoration:none}
+.mini span:last-child{color:var(--volt);font-family:Archivo,sans-serif}
+@media(max-width:860px){.mini.on{display:flex}}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px}
+.tip{border:2px solid var(--ink);border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px}
+.tip b{font-size:clamp(24px,2.6vw,30px);line-height:1.05;font-weight:800;white-space:nowrap}
+.tip b small{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-top:4px;white-space:normal}
+.tip h3{margin:6px 0 0}
+.tip p{margin:0;color:var(--soft);font-size:15px}
+.tip .m{height:8px;background:var(--zone);border-radius:4px;margin-top:6px}.tip .m i{display:block;height:100%;background:var(--hot);border-radius:4px}
+.tip.first{background:var(--volt);color:#111;border-color:var(--volt)}.tip.first p,.tip.first b small{color:#333}.tip.first .m{background:rgba(0,0,0,.12)}.tip.first .m i{background:#111}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.grids{margin-top:18px;display:grid;gap:4px}
+.gr{display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr) 88px;gap:12px;align-items:center;width:100%;border:0;border-radius:8px;padding:6px 8px;min-height:44px;text-align:left;color:#f2f0e6;background:transparent}
+.gr:hover{background:#1f1e1a}
+.gr .b{height:18px;background:#2a2924;border-radius:3px}.gr .b i{display:block;height:100%;background:#8a8778;border-radius:3px}
+.gr[aria-current=true]{background:#24231e}.gr[aria-current=true] .b i{background:var(--volt)}.gr[aria-current=true] span:first-child{font-weight:800}
+.gr span:last-child{font:600 14px 'IBM Plex Mono',monospace;text-align:right}
+.disc{width:100%;border-collapse:collapse;margin-top:16px}
+.disc th,.disc td{text-align:left;padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.disc th{font-size:14px;color:var(--soft);font-weight:600;border-bottom:2px solid var(--ink)}
+.disc td:first-child{font-weight:600}
+.fut{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(18px,3vw,40px);margin-top:20px;align-items:stretch}
+@media(max-width:820px){.fut{grid-template-columns:minmax(0,1fr)}}
+.fctl label{display:block;font-weight:600;margin-top:10px}.fctl label b{font-family:'IBM Plex Mono',monospace;color:light-dark(#b8300a,#ff6a43)}
+.fctl input{width:100%;accent-color:var(--hot);height:32px}
+.fsc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.fsc button{font-size:15px}
+.fout{border-top:3px solid var(--ink);padding-top:12px}.fout b{display:block;font-size:clamp(32px,4vw,46px);line-height:1;font-weight:800}.fout span{color:var(--soft)}
+#fchart{width:100%;height:320px;display:block;background:var(--bg);border-radius:12px}
+#fchart text{font:13px Archivo,sans-serif;fill:var(--soft)}
+#fchart .gl{stroke:var(--line)}
+#fchart .net{stroke:var(--hot);stroke-width:4;fill:none}
+#fchart .use{stroke:var(--ink);stroke-width:2;stroke-dasharray:6 5;fill:none}
+#fchart .eff{stroke:var(--soft);stroke-width:2;stroke-dasharray:2 5;fill:none}
+#fchart .lb{font-weight:600}
+.own{margin:4px 0 22px;border:2px solid var(--ink);border-radius:12px;padding:12px 16px}
+.own summary{cursor:pointer;font-weight:700;min-height:32px}
+.own .or{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}
+.own input{font:600 16px 'IBM Plex Mono',monospace;width:110px;padding:8px;border-radius:8px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);text-align:right}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--bg);color:var(--ink);border-radius:16px;padding:18px;max-width:440px;width:100%;max-height:calc(100% - 32px);overflow:auto}
+.mbox img{width:100%;border-radius:10px;display:block}
+.mbox .actions button{border-color:var(--ink);color:var(--ink)}
+.oai{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:28px;padding:clamp(18px,2.5vw,28px);background:#111;color:#f2f0e6;border-radius:16px}
+@media(max-width:760px){.oai{grid-template-columns:minmax(0,1fr)}}
+.oai p{color:#cfccbe}.oai .note{color:#b4b2a6;margin-top:12px}
+.mr{display:grid;grid-template-columns:120px minmax(0,1fr) 72px;gap:10px;align-items:center;padding:6px 0}
+.mr div{height:22px;background:#2a2924;border-radius:3px}.mr i{display:block;height:100%;background:#8a8778;border-radius:3px}
+.mr.hot i{background:var(--hot)}.mr b{font:600 15px 'IBM Plex Mono',monospace;text-align:right}
+.story{display:flex;gap:12px;align-items:center;margin:-2px 0 12px;flex-wrap:wrap}
+.story p{margin:0;color:#cfccbe;font-size:15px;flex:1 1 220px}
+.story button{border-color:var(--volt);color:var(--volt)}
+.snav{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line);white-space:nowrap}
+.snav a{flex:none;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px;min-height:44px}
+.snav a:hover,.snav a:focus-visible{background:var(--zone)}
+@media(min-width:900px){.snav{position:sticky;top:0;z-index:4}}
+@media(prefers-reduced-motion:no-preference){.sc .b i,.receipt .bar{transition:width .35s ease}}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+<div class="wrap">
+<p class="tick" id="tick">Data centres worldwide are drawing about 55 gigawatts right now.</p>
+<h1>What your AI habit puts on the meter</h1>
+<p class="lede">A quick chat answer uses about as much electricity as running a microwave for a second or two. A day of coding agents uses about as much as running a fridge for two days. Set what you actually use and print your receipt.</p>
+<div class="grid">
+  <div class="panel">
+    <div class="presets" id="presets" role="group" aria-label="Usage presets"></div>
+    <div class="story"><button id="play">Play the story</button><p id="cap" aria-live="polite">Pick a profile, or play the story to watch a receipt grow from casual chat to coding agents.</p></div>
+    <div id="rows"></div>
+    <div class="opts">
+      <div><label for="days">Days a week you use AI</label><select id="days"></select></div>
+      <div><label for="est">Which estimate</label><select id="est"><option value="lo">Low end</option><option value="ref" selected>Reference</option><option value="hi">High end</option><option value="my">My own values</option></select></div>
+      <div><label for="grid">Your electricity grid</label><select id="grid"></select></div>
+    </div>
+  </div>
+  <div class="side" id="side">
+    <div class="receipt" id="receipt"></div>
+    <p class="sr" id="live" aria-live="polite"></p>
+    <div class="actions"><button id="share">Make share image</button><button id="copy">Copy receipt</button><button id="reset">Reset</button></div>
+  </div>
+</div>
+</div>
+</section>
+<nav class="snav scroll" aria-label="Sections"><a href="#agents">Agents</a><a href="#future">2030</a><a href="#everyday">Everyday terms</a><a href="#shrink">Shrink it</a><a href="#at-scale">At scale</a><a href="#disclosures">Disclosures</a><a href="#method">Method</a></nav>
+
+<section class="band" id="agents">
+<div class="wrap">
+<h2>Agents, not chat, are the new energy story</h2>
+<p>Per answer, chat has become cheap: Google measured 0.24 Wh for a median Gemini text prompt in 2025, and OpenAI's own study this month puts its median ChatGPT query at 0.33 Wh. But the AI people use in late 2026 increasingly reasons, generates video and runs agents for hours. The agent rows sit two to three orders of magnitude above a chat answer. Dots are reference values; grey lines are the range across published estimates.</p>
+<div class="tasks" id="tasks"></div>
+<div class="axis"><div></div><div><span>0.1 Wh</span><span>1</span><span>10</span><span>100</span><span>1 kWh</span><span>10 kWh</span></div><div></div></div>
+<div class="kpis" id="ratio"></div>
+<div class="oai">
+ <div><h3>OpenAI&rsquo;s own numbers, published 9 December 2026</h3><p>Measuring real ChatGPT and Codex queries from July 2026, OpenAI found the average query uses nearly nine times the energy of the typical one. A small share of long, heavy tasks, the agent and coding kind, drives most of the electricity.</p></div>
+ <div class="mm">
+  <div class="mr"><span>Median query</span><div><i style="width:11.4%"></i></div><b>0.33 Wh</b></div>
+  <div class="mr"><span>90th percentile</span><div><i style="width:93%"></i></div><b>2.7 Wh</b></div>
+  <div class="mr hot"><span>Average query</span><div><i style="width:100%"></i></div><b>2.9 Wh</b></div>
+  <p class="note">Source: <a href="https://openai.com/index/how-much-water-and-electricity-does-ai-use/">OpenAI, How much water and electricity does AI use</a>. Covers about a quarter of its inference capacity; excludes training and API traffic.</p>
+ </div>
+</div>
+</div>
+</section>
+
+<section class="band" id="future" style="background:var(--zone)">
+<div class="wrap">
+<h2 id="futTitle">Your receipt in 2030</h2>
+<p>Two forces pull in opposite directions. Each AI task keeps getting cheaper as chips and models improve, which the IEA puts at up to ten times a year recently. But cheaper tasks invite more use, and agents multiply it: economists call this the rebound effect. Set both rates and watch which one wins for your habit.</p>
+<div class="fut">
+ <div class="fctl">
+  <label for="eff">Energy per task falls by <b id="effV"></b> a year</label>
+  <input type="range" id="eff" min="1" max="10" step="0.5">
+  <label for="gro">Your AI use grows by <b id="groV"></b> a year</label>
+  <input type="range" id="gro" min="1" max="10" step="0.5">
+  <div class="fsc" role="group" aria-label="Scenarios"><button data-e="2" data-g="1.3">Slow adoption</button><button data-e="2.5" data-g="3">Agent boom</button><button data-e="8" data-g="2">Efficiency wins</button></div>
+  <div class="fout"><b id="f30"></b><span id="f30s"></span></div>
+ </div>
+ <svg id="fchart" role="img" aria-label="Projected yearly AI energy 2026 to 2030"></svg>
+</div>
+<p class="note">A scenario tool, not a forecast. Lines use a logarithmic scale, so each gridline is ten times the one below.</p>
+</div>
+</section>
+
+<section class="band dark" id="everyday">
+<div class="wrap">
+<h2 id="cmpTitle">Your year of AI, in everyday terms</h2>
+<p class="soft">Same energy, other ways of spending it. Figures are rounded averages.</p>
+<div class="cmp" id="cmp"></div>
+<h2 id="gridTitle" style="margin-top:clamp(36px,5vw,64px)">Same habit, different grid</h2>
+<p class="soft">Where the electricity comes from changes the carbon far more than how you prompt. Your yearly use, priced in CO&#8322; on each grid. Tap a row to switch your grid.</p>
+<div id="grids" class="grids" role="group" aria-label="Choose your grid"></div>
+</div>
+</section>
+
+<section class="band" id="shrink">
+<div class="wrap">
+<h2 id="shrinkTitle">Shrink your receipt</h2>
+<p>Changes that fit how people actually use AI, worked out from your own numbers and ranked by what they save.</p>
+<div class="tips" id="tips"></div>
+</div>
+</section>
+
+<section class="band" id="at-scale" style="padding-top:0">
+<div class="wrap">
+<h2 id="scaleTitle">If a billion people used AI like you</h2>
+<p>A handy coincidence of units: your yearly kilowatt-hours, multiplied by a billion users, is the same number in terawatt-hours. Here is that total next to the world's data centres and some national grids. ChatGPT alone was reported to be nearing a billion weekly users by mid-2026, so the thought experiment is close to real.</p>
+<div class="scale" id="scale"></div>
+<div class="kpis">
+<div class="kpi"><b>+17%</b><span>growth in data centre electricity use in 2025</span></div>
+<div class="kpi"><b>+50%</b><span>growth at AI-focused data centres in 2025, set to triple by 2030</span></div>
+<div class="kpi"><b>15&ndash;27 GW</b><span>of on-site gas plants that may power data centres by 2030, mostly in the US</span></div>
+<div class="kpi"><b>&asymp;350 Mt</b><span>of CO&#8322; a year from data centres by 2035, about double today</span></div>
+</div>
+<p class="note">Data centre figures: IEA, Energy and AI (2026 update): 485 TWh in 2025, about 950 TWh projected for 2030. Country figures are approximate annual electricity consumption.</p>
+</div>
+</section>
+
+<section class="band" id="disclosures">
+<div class="wrap">
+<h2>What AI companies actually disclose</h2>
+<p>Only a few providers publish per-prompt numbers, and each draws the boundary differently, so they are not directly comparable. A fuller life-cycle count, including the energy to build chips and data centres, can come out several times higher.</p>
+<div class="scroll"><table class="disc stack">
+<thead><tr><th>Provider</th><th>Energy per prompt</th><th>Water per prompt</th><th>Carbon per prompt</th><th>What it covers</th></tr></thead>
+<tbody>
+<tr><td>Google, Gemini (Aug 2025)</td><td>0.24 Wh</td><td>0.26 mL</td><td>0.03 g</td><td>Median text prompt; chips, host, idle capacity and cooling; market-based carbon</td></tr>
+<tr><td>OpenAI, ChatGPT and Codex (Dec 2026)</td><td>0.33 Wh median, 2.9 Wh average</td><td>0.002 mL median, 0.97 mL average on site; 11 mL average at US power plants</td><td>0.15 g median, 1.5 g average</td><td>Real queries, July 2026, about a quarter of capacity; includes tool steps, cooling and spare equipment; US local-grid carbon</td></tr>
+<tr><td>Mistral, Large 2 (Jul 2025)</td><td>Not given</td><td>45 mL</td><td>1.14 g</td><td>A 400-token reply, full life cycle including training and hardware, reviewed with France&rsquo;s ADEME</td></tr>
+</tbody></table></div>
+<p class="note">None of them break figures out for reasoning, video or agent workloads, which is why this page leans on independent measurements for those. OpenAI earlier cited 0.34 Wh per average query (June 2025) with no method; its 2026 study supersedes that.</p>
+</div>
+</section>
+
+<section class="band" id="method" style="background:var(--zone)">
+<div class="wrap cols">
+<div>
+<h3>How the receipt is worked out</h3>
+<p>Each task type has a low, reference and high energy value per use, harmonised to include the servers and the data centre's cooling and overhead but not idle capacity or the energy used to make the chips. Your daily counts times days used per week times 52 give yearly kWh. Carbon uses your grid's average intensity; a data centre's actual supply can be cleaner or dirtier. Water is on-site cooling only, scaled from Google's figure of 0.26 mL per 0.24 Wh prompt, about 1.1 litres per kWh; counting water used at power plants would multiply it several times.</p>
+<p>These are estimates with wide error bars. Providers rarely publish per-task numbers, and energy per task has been falling by around ten times a year as hardware and models improve, even as total use climbs.</p>
+</div>
+<div>
+<details class="own" id="ownBox"><summary>Use your own per-task numbers</summary><p class="note">Have a measurement for your own setup? Enter watt-hours per use; the receipt switches to these values.</p><div id="own"></div></details>
+<h3>Sources</h3>
+<ul class="src">
+<li><a href="https://arxiv.org/html/2610.39846v1">TokWatt: an open database of AI inference energy (2026)</a>, reference values and ranges per task</li>
+<li><a href="https://openai.com/index/how-much-water-and-electricity-does-ai-use/">OpenAI, How much water and electricity does AI use (Dec 2026)</a>, median and average per query from real July 2026 traffic</li>
+<li><a href="https://arxiv.org/abs/2508.15734">Elsworth et al., Google, measuring Gemini's environmental footprint (2025)</a>, 0.24 Wh and 0.26 mL per median prompt</li>
+<li><a href="https://iea.org/reports/key-questions-on-energy-and-ai/executive-summary">IEA, Key questions on energy and AI</a>, data centre totals and outlook</li>
+<li><a href="https://www.howmanyprompts.com/en/key-figures">How many prompts: key figures (2026)</a>, water and carbon per prompt</li>
+<li><a href="https://ember-energy.org/latest-insights/global-electricity-review-2026/major-countries-and-regions">Ember, Global Electricity Review 2026</a>, 2025 grid carbon intensity; UK, Germany, France, Canada and Australia are approximate national figures</li>
+<li><a href="https://thenextweb.com/news/chatgpt-1-billion-weekly-active-users-openai-target">The Next Web (July 2026)</a>, ChatGPT nearing a billion weekly users</li>
+</ul>
+</div>
+</div>
+</section>
+
+<div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mT"><h3 id="mT">Your share image</h3><p class="note">Right-click or long-press the image to save or share it.</p><img id="shareImg" alt="Share card summarising your yearly AI energy use"><div class="actions"><button id="mClose">Close</button></div></div></div>
+<a class="mini" id="mini" href="#side"><span id="miniT"></span><span>See receipt</span></a>
+<footer class="band"><div class="wrap"><p style="margin:0">Built December 2026. Numbers are estimates for curiosity and planning, not an audit.</p></div></footer>
+
+<script>
+{
+const T=[
+ {k:'chat',n:'Quick chat answer',d:'A short question and reply',lo:.16,ref:.34,hi:.99,max:200},
+ {k:'long',n:'Long chat answer',d:'Essays, detailed explanations',lo:.97,ref:2.3,hi:3.2,max:60},
+ {k:'doc',n:'Chat over a long document',d:'Summarise a report or contract',lo:2.5,ref:2.9,hi:6,max:60},
+ {k:'img',n:'Generated image',d:'One picture',lo:.63,ref:1.2,hi:13,max:200},
+ {k:'reason',n:'Reasoning answer',d:'Thinking or deep-research mode',lo:1.1,ref:4.7,hi:34,max:100},
+ {k:'video',n:'Generated video clip',d:'One short clip',lo:4.3,ref:124,hi:944,max:40,ag:1},
+ {k:'agent',n:'Task handed to an agent',d:'Book, research, fill forms',lo:60,ref:150,hi:290,max:40,ag:1},
+ {k:'code',n:'Coding-agent session',d:'An agent working in a codebase',lo:41,ref:321,hi:1200,max:20,ag:1}
+];
+const P=[
+ {n:'Casual',v:{chat:8,long:1,doc:0,img:1,reason:0,video:0,agent:0,code:0},d:3},
+ {n:'Office worker',v:{chat:25,long:5,doc:4,img:2,reason:4,video:0,agent:1,code:0},d:5},
+ {n:'Creator',v:{chat:15,long:2,doc:1,img:40,reason:2,video:8,agent:0,code:0},d:5},
+ {n:'Agent developer',v:{chat:20,long:4,doc:6,img:0,reason:10,video:0,agent:2,code:6},d:5}
+];
+const G=[
+ ['us','United States',.38],['world','World average',.46],['eu','European Union',.21],['uk','United Kingdom',.15],
+ ['cn','China',.53],['in','India',.67],['jp','Japan',.48],['br','Brazil',.11],['de','Germany',.33],['fr','France',.04],['ca','Canada',.11],['au','Australia',.55],['clean','Fully clean supply',.02]
+];
+const C=[ // kWh per unit
+ [10800/365,'days of an average US home’s electricity'],
+ [.3,'miles in an electric car'],
+ [.1,'kettles of water boiled'],
+ [.08,'hours of streaming video'],
+ [1.1,'days of running a fridge'],
+ [.015,'smartphone full charges']
+];
+const W=[['Data centres worldwide, 2030 (projected)',950],['Japan',940],['Germany',500],['Data centres worldwide, 2025',485],['France',440],['United Kingdom',290],['Spain',250],['Netherlands',115],['Ireland',33]];
+const $=id=>document.getElementById(id);
+const fmt=(x,d)=>x>=100?Math.round(x).toLocaleString('en-US'):x>=10?x.toFixed(d??1).replace(/\.0$/,''):x>=1?x.toFixed(d??2).replace(/0$/,'').replace(/\.0?$/,''):x.toFixed(2);
+const kwh=x=>x<1?fmt(x*1000)+' Wh':fmt(x)+' kWh';
+let S;
+const SL=['casual','office','creator','developer'];
+const DEF={v:{...P[1].v},d:5,est:'ref',grid:'us',p:1,e:2.5,g:3,my:{}};
+try{S=JSON.parse(localStorage.getItem('aimeter1'))}catch(e){}
+if(!S||!S.v)S=JSON.parse(JSON.stringify(DEF));
+if(!S.my)S.my={};if(!S.e)S.e=2.5;if(!S.g)S.g=3;
+$('presets').innerHTML=P.map((p,i)=>`<button data-p="${i}">${p.n}</button>`).join('');
+$('rows').innerHTML=T.map(t=>`<div class="row"><label for="n-${t.k}">${t.n}<small>${t.d} · a day</small></label><input type="number" id="n-${t.k}" min="0" max="${t.max*5}" step="1" inputmode="numeric"><input type="range" id="r-${t.k}" min="0" max="${t.max}" step="1" aria-label="${t.n} per day"></div>`).join('');
+$('days').innerHTML=[1,2,3,4,5,6,7].map(d=>`<option value="${d}">${d} day${d>1?'s':''}</option>`).join('');
+$('grid').innerHTML=G.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');
+
+// static per-task chart
+const lg=v=>(Math.log10(v)+1)/5*100; // 0.1 Wh .. 10 kWh
+$('tasks').innerHTML=T.map(t=>`<div class="task${t.ag?' agent':''}"><div class="nm">${t.n}</div><div class="tr"><div class="rg" style="left:${lg(t.lo)}%;width:${lg(t.hi)-lg(t.lo)}%"></div><div class="pt" style="left:${lg(t.ref)}%"></div></div><div class="v">${t.ref>=1000?fmt(t.ref/1000)+' kWh':fmt(t.ref)+' Wh'}</div></div>`).join('')+
+`<div class="task agent"><div class="nm">A developer-day of coding agents</div><div class="tr"><div class="rg" style="left:${lg(1200)}%;width:${lg(5900)-lg(1200)}%"></div><div class="pt" style="left:${lg(2150)}%"></div></div><div class="v">2.15 kWh</div></div>`;
+$('ratio').innerHTML=[[Math.round(321/.34).toLocaleString('en-US'),'quick chats use as much as one coding-agent session'],[Math.round(2150/.34).toLocaleString('en-US'),'quick chats equal one developer-day of agents'],['≈10×','yearly fall in energy per task, per the IEA']].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+
+function drawF(){
+ const svg=$("fchart"),w=svg.clientWidth||600,h=320,L=74,R=110,Tp=16,B=34,tot=curTot||1e-6;
+ const yrs=[2026,2027,2028,2029,2030];
+ const lines={use:yrs.map((y,i)=>tot*S.g**i),eff:yrs.map((y,i)=>tot/S.e**i),net:yrs.map((y,i)=>tot*(S.g/S.e)**i)};
+ const all=[...lines.use,...lines.eff,...lines.net];
+ const lo=Math.floor(Math.log10(Math.min(...all))),hi=Math.max(lo+1,Math.ceil(Math.log10(Math.max(...all))));
+ const X=i=>L+i*(w-L-R)/4, Y=v=>Tp+(hi-Math.log10(v))/(hi-lo)*(h-Tp-B);
+ const lab=v=>v>=1000?fmt(v/1000)+' MWh':v>=1?fmt(v)+' kWh':fmt(v*1000)+' Wh';
+ let g='';
+ for(let k=lo;k<=hi;k++){const y=Y(10**k);g+=`<line class="gl" x1="${L}" x2="${w-R}" y1="${y}" y2="${y}"/><text x="${L-8}" y="${y+4}" text-anchor="end">${lab(10**k)}</text>`}
+ yrs.forEach((yr,i)=>g+=`<text x="${X(i)}" y="${h-10}" text-anchor="middle">${yr}</text>`);
+ const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+ const ends=[['use','Use alone',lines.use[4]],['eff','Efficiency alone',lines.eff[4]],['net','Net',lines.net[4]]].sort((a,b)=>Y(a[2])-Y(b[2]));
+ let last=-99;ends.forEach(e=>{let y=Math.max(Y(e[2])+4,last+16);e.push(y);last=y});
+ ['use','eff','net'].forEach(k=>g+=`<path class="${k}" d="${path(lines[k])}"/>`);
+ ends.forEach(e=>g+=`<text class="lb" x="${w-R+8}" y="${e[3]}" style="fill:${e[0]==='net'?'var(--hot)':'var(--ink)'}">${e[1]}</text>`);
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=g;
+ const n=lines.net[4],r=n/tot;
+ $('f30').textContent=lab(n)+' a year';
+ $('f30s').textContent=r>1.05?`${fmt(r)} times your 2026 receipt: rising use outruns efficiency.`:r<.95?`${r<.01?'Under 1%':Math.round(r*100)+'%'} of your 2026 receipt: efficiency outruns rising use.`:'About the same as today: the two forces cancel out.';
+}
+const fro=new ResizeObserver(()=>drawF());fro.observe($('fchart'));
+document.querySelector('.fsc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.e=+b.dataset.e;S.g=+b.dataset.g;sync();render()});
+function scen(){document.querySelectorAll('.fsc button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.e===S.e&&+b.dataset.g===S.g)))}
+function val(t){return S.est==='my'?(S.my[t.k]>0?S.my[t.k]:t.ref):t[S.est]}
+$('own').innerHTML=T.map(t=>`<div class="or"><label for="my-${t.k}">${t.n} <small class="note">(reference ${t.ref} Wh)</small></label><input type="number" id="my-${t.k}" min="0" step="any" inputmode="decimal"></div>`).join('');
+function save(){try{localStorage.setItem('aimeter1',JSON.stringify(S))}catch(e){}}
+function sync(){
+ T.forEach(t=>{$('n-'+t.k).value=S.v[t.k]||0;$('r-'+t.k).value=Math.min(S.v[t.k]||0,t.max)});
+ $('eff').value=S.e;$('gro').value=S.g;$('effV').textContent=S.e+'\u00d7';$('groV').textContent=S.g+'\u00d7';
+ T.forEach(t=>{$('my-'+t.k).value=S.my[t.k]??t.ref});
+ $('days').value=S.d;$('est').value=S.est;$('grid').value=S.grid;
+ document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.p===S.p)));
+}
+let lastText='',curTot=0;
+function render(){
+ const days=S.d*52, g=G.find(x=>x[0]===S.grid)||G[0];
+ const items=T.map(t=>({t,n:S.v[t.k]||0,k:(S.v[t.k]||0)*val(t)*days/1000})).filter(i=>i.n>0);
+ const tot=items.reduce((a,i)=>a+i.k,0), co2=tot*g[2], water=tot*1.1;
+ const tlo=items.reduce((a,i)=>a+i.n*(S.est==='my'?val(i.t):i.t.lo),0)*days/1000, thi=items.reduce((a,i)=>a+i.n*(S.est==='my'?val(i.t):i.t.hi),0)*days/1000;
+ curTot=tot;curItems=items;curCo2=co2;curGrid=g[1];
+ const daily=tot/365, mx=Math.max(...items.map(i=>i.k),1e-9);
+ const top=items.slice().sort((a,b)=>b.k-a.k)[0];
+ const date=new Date().toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'});
+ const estN={lo:'low',ref:'reference',hi:'high',my:'custom'}[S.est];
+ $('receipt').innerHTML=`<div class="c"><div class="big">AI ENERGY CO.</div><div class="muted">Yearly statement · ${date}</div><div class="muted">${S.d} day${S.d>1?'s':''}/week · ${estN} estimate</div></div><hr>
+ <table>${items.length?items.map(i=>`<tr><td>${i.n.toLocaleString('en-US')} × ${i.t.n.toLowerCase()}<div class="bar" style="width:${Math.max(2,i.k/mx*100)}%"></div></td><td>${kwh(i.k)}</td></tr>`).join(''):'<tr><td class="muted">Nothing on the meter yet. Move a slider.</td><td></td></tr>'}</table><hr>
+ <table><tr class="tot"><td>TOTAL ELECTRICITY</td><td>${kwh(tot)}</td></tr>
+ <tr><td class="muted">Plausible range</td><td class="muted">${kwh(tlo)} to ${kwh(thi)}</td></tr>
+ <tr><td>Carbon, ${g[1]}</td><td>${co2<1?fmt(co2*1000)+' g':fmt(co2)+' kg'} CO₂</td></tr>
+ <tr><td>Cooling water, on site</td><td>${water<1?fmt(water*1000)+' mL':fmt(water)+' L'}</td></tr>
+ <tr><td>Per day, averaged</td><td>${kwh(daily)}</td></tr>
+ <tr><td>At US$0.17/kWh</td><td>$${(tot*.17).toFixed(2)}</td></tr></table><hr>
+ <div class="c">${top?`Biggest line: ${top.t.n.toLowerCase()}, ${Math.round(top.k/tot*100)}% of the total`:'&nbsp;'}<br><span class="stamp">${tot<10?'LIGHT USER':tot<100?'REGULAR':tot<500?'HEAVY USER':'POWER PLANT'}</span></div>`;
+ lastText=['AI ENERGY RECEIPT · '+date,`${S.d} days/week, ${estN} estimate`,...items.map(i=>`${i.n} × ${i.t.n.toLowerCase()} per day: ${kwh(i.k)}/yr`),`TOTAL: ${kwh(tot)} a year`,`Carbon (${g[1]}): ${fmt(co2)} kg CO2`,`Cooling water: ${fmt(water)} L`,'',`That's about ${fmt(tot/0.3)} miles in an EV, or ${fmt(tot/0.08)} hours of streaming video.`,top?`Biggest line: ${top.t.n.toLowerCase()} (${Math.round(top.k/tot*100)}%).`:''].join('\n');
+ // comparisons
+ $('cmpTitle').textContent=`Your ${kwh(tot)} a year, in everyday terms`;
+ $('cmp').innerHTML=C.map(c=>{const n=tot/c[0];return `<div><b>${n<1?n.toFixed(2):n<10?n.toFixed(1):Math.round(n).toLocaleString('en-US')}</b>${c[1]}</div>`}).join('');
+ // scale
+ const tw=tot, rows=[...W.map(w=>({n:w[0],v:w[1]})),{n:'A billion people using AI like you',v:tw,you:1}].sort((a,b)=>b.v-a.v);
+ const smax=Math.max(...rows.map(r=>r.v));
+ $('scaleTitle').textContent=`If a billion people used AI like you: ${fmt(tw)} TWh a year`;
+ $('scale').innerHTML=rows.map(r=>`<div class="sc${r.you?' you':''}"><div class="lab">${r.n}</div><div class="b"><i style="width:${Math.max(.4,r.v/smax*100)}%"></i><em style="${r.v/smax<.25?'color:var(--ink);left:calc('+Math.max(.4,r.v/smax*100)+'% + 8px)':''}">${fmt(r.v)} TWh</em></div></div>`).join('');
+ drawF();scen();
+ // grids
+ const gm=Math.max(...G.map(x=>x[2]))*tot||1;
+ $('grids').innerHTML=G.slice().sort((a,b)=>b[2]-a[2]).map(x=>{const c=tot*x[2];return `<button class="gr" data-g="${x[0]}" aria-pressed="${x[0]===S.grid}" aria-current="${x[0]===S.grid}"><span>${x[1]}</span><span class="b"><i style="width:${Math.max(.5,c/gm*100)}%"></i></span><span>${c<1?fmt(c*1000)+' g':fmt(c)+' kg'}</span></button>`}).join('');
+ $('live').textContent=`Total ${kwh(tot)} a year, ${fmt(co2)} kilograms of CO2.`;
+ // tips
+ const r=k=>val(T.find(t=>t.k===k)), n=k=>S.v[k]||0, dk=x=>x*days/1000;
+ const tips=[
+  {h:'Save reasoning for hard questions',p:`Send half of your ${n('reason')} daily reasoning answers to a quick, non-thinking reply instead.`,k:dk(n('reason')/2*(r('reason')-r('chat')))},
+  {h:'Ask for shorter answers',p:`Half of your ${n('long')} long replies as brief ones. Output length drives most of the cost of a chat.`,k:dk(n('long')/2*(r('long')-r('chat')))},
+  {h:'Draft video at low resolution first',p:`Cut retries so you generate half of your ${n('video')} daily clips, keeping the final render.`,k:dk(n('video')/2*r('video'))},
+  {h:'Keep agent sessions on a short leash',p:`Clear briefs, smaller context and a step limit trim about a third off ${n('code')} coding and ${n('agent')} agent runs.`,k:dk(.3*(n('code')*r('code')+n('agent')*r('agent')))},
+  {h:'Pick the best of fewer images',p:`Generate half of your ${n('img')} daily images: ask for one good prompt rather than many variations.`,k:dk(n('img')/2*r('img'))},
+  {h:'Paste the part that matters',p:`Quote the relevant section instead of the whole document in your ${n('doc')} daily long-document chats.`,k:dk(n('doc')/2*(r('doc')-r('long')))}
+ ].filter(t=>t.k>.0005).sort((a,b)=>b.k-a.k).slice(0,4);
+ const all=tips.reduce((a,t)=>a+t.k,0);
+ $('shrinkTitle').textContent=tips.length?`Shrink your receipt by ${Math.round(all/tot*100)}%`:'Shrink your receipt';
+ $('tips').innerHTML=tips.length?tips.map((t,i)=>`<div class="tip${i?'':' first'}"><b>\u2212${kwh(t.k)}<small>${t.k/tot<.01?'under 1%':Math.round(t.k/tot*100)+'%'} a year</small></b><div class="m"><i style="width:${Math.max(2,t.k/tot*100)}%"></i></div><h3>${t.h}</h3><p>${t.p}</p></div>`).join(''):'<p class="note">Your receipt is already about as small as it gets.</p>';
+ $('miniT').textContent=kwh(tot)+'/yr \u00b7 '+(co2<1?fmt(co2*1000)+' g':fmt(co2)+' kg')+' CO\u2082';
+ save();
+}
+document.addEventListener('input',e=>{
+ const id=e.target.id; if(!id)return;
+ const m=id.match(/^[nr]-(\w+)$/);
+ const my=id.match(/^my-(\w+)$/);
+ if(my){const v=parseFloat(e.target.value);if(v>=0){S.my[my[1]]=v;S.est='my'}render();$('est').value=S.est;return}
+ if(m){S.v[m[1]]=Math.max(0,Math.round(+e.target.value||0));S.p=-1}
+ else if(id==='days')S.d=+e.target.value;
+ else if(id==='est')S.est=e.target.value;
+ else if(id==='grid')S.grid=e.target.value;
+ else if(id==='eff')S.e=+e.target.value;
+ else if(id==='gro')S.g=+e.target.value;
+ else return;
+ sync();render();
+});
+function usePreset(i){const p=P[i];S.v={...p.v};S.d=p.d;S.p=i;sync();render()}
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;usePreset(+b.dataset.p);try{history.replaceState(null,'','#'+SL[+b.dataset.p])}catch(err){}});
+function fromHash(){const i=SL.indexOf(location.hash.slice(1));if(i>=0)usePreset(i)}
+window.addEventListener('hashchange',fromHash);
+$('grids').addEventListener('click',e=>{const b=e.target.closest('.gr');if(!b)return;S.grid=b.dataset.g;sync();render()});
+let curItems=[],curCo2=0,curGrid='';
+async function shareImg(){
+ try{await document.fonts.ready}catch(e){}
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#f6d70b';x.fillRect(0,0,W,H);
+ x.fillStyle='#111';x.font='800 64px Archivo, sans-serif';x.fillText('My year of AI',72,130);x.fillText('on the meter',72,205);
+ x.fillStyle='#fffdf6';x.fillRect(72,260,W-144,820);
+ x.fillStyle='#151515';x.font='800 150px Archivo, sans-serif';const t=kwh(curTot);x.fillText(t,110,430);
+ x.font='600 34px "IBM Plex Mono", monospace';x.fillText('of electricity a year',114,490);
+ x.fillText((curCo2<1?fmt(curCo2*1000)+' g':fmt(curCo2)+' kg')+' CO2 \u00b7 '+curGrid,114,545);
+ x.setLineDash([12,10]);x.strokeStyle='#999';x.lineWidth=3;x.beginPath();x.moveTo(110,590);x.lineTo(W-110,590);x.stroke();x.setLineDash([]);
+ const it=curItems.slice().sort((a,b)=>b.k-a.k).slice(0,5),mx=Math.max(...it.map(i=>i.k),1e-9);
+ it.forEach((i,n)=>{const y=650+n*84;x.font='400 30px "IBM Plex Mono", monospace';x.fillStyle='#151515';x.fillText(i.t.n,110,y);x.textAlign='right';x.fillText(kwh(i.k),W-110,y);x.textAlign='left';x.fillRect(110,y+16,Math.max(8,(W-220)*i.k/mx),14)});
+ if(!it.length){x.font='400 30px "IBM Plex Mono", monospace';x.fillText('Nothing on the meter yet',110,650)}
+ x.fillStyle='#111';x.font='600 40px Archivo, sans-serif';
+ x.fillText(`= ${fmt(curTot/0.3)} miles in an electric car`,72,1160);
+ x.fillText(`= ${fmt(curTot/0.08)} hours of streaming video`,72,1220);
+ x.font='400 26px Archivo, sans-serif';x.fillText('Estimates from published measurements, Dec 2026 \u00b7 AI energy receipt',72,1300);
+ $('shareImg').src=c.toDataURL('image/png');$('modal').hidden=false;$('mClose').focus();
+}
+$('share').addEventListener('click',shareImg);
+$('mClose').addEventListener('click',()=>{$('modal').hidden=true;$('share').focus()});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal'){$('modal').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden){$('modal').hidden=true;$('share').focus()}});
+const STORY=[
+ [0,'A casual user: a few chats a day. The whole year costs less than a day of running a home.'],
+ [1,'An office worker adds long answers, documents and one agent task a day. That one agent task is already most of the receipt.'],
+ [2,'A creator generating images and short videos. Video clips dominate: each one can cost as much as hundreds of chats.'],
+ [3,'A developer running coding agents. The receipt jumps again: this is where AI\u2019s energy growth is coming from.']
+];
+let sT=null,sI=0;
+function stopStory(){clearTimeout(sT);sT=null;$('play').textContent='Play the story'}
+function stepStory(){const [p,t]=STORY[sI];usePreset(p);$('cap').textContent=`${sI+1} of ${STORY.length}. ${t}`;sI++;
+ if(sI<STORY.length)sT=setTimeout(stepStory,matchMedia('(prefers-reduced-motion: reduce)').matches?7000:4500);else{sT=null;$('play').textContent='Play again'}}
+$('play').addEventListener('click',()=>{if(sT){stopStory();return}sI=0;$('play').textContent='Stop';stepStory()});
+$('presets').addEventListener('click',()=>{if(sT)stopStory()},true);
+$('reset').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(DEF));sync();render()});
+$('copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(lastText);b.textContent='Copied'}catch(err){b.textContent='Copy blocked'}setTimeout(()=>b.textContent='Copy receipt',1600)});
+sync();render();fromHash();
+const t0=performance.now(), W25=485e9/8760; // kWh per hour at 2025 rate
+function tick(){const sec=(performance.now()-t0)/1000, used=W25*sec/3600, you=Math.max(curTot,1e-6), per=you/(W25/3600);
+ $('tick').innerHTML=`Since you opened this page, the world\u2019s data centres have used <b>${Math.round(used).toLocaleString('en-US')} kWh</b><span>Your whole year of AI is ${per<1?(per*1000<1?'under a millisecond':Math.round(per*1000)+' milliseconds'):fmt(per)+' seconds'} of that.</span>`}
+tick();setInterval(tick,matchMedia('(prefers-reduced-motion: reduce)').matches?5000:250);
+const mo=new IntersectionObserver(es=>{for(const x of es)$('mini').classList.toggle('on',!x.isIntersecting&&x.boundingClientRect.top>0)});mo.observe($('side'));
+}
+</script>
+</body>
+</html>

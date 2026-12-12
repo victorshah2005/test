@@ -1,0 +1,162 @@
+<body>
+<header class="wrap">
+  <h1>Low orbit is filling faster than it can clean itself</h1>
+  <p class="lede">This is the sky above you on 12 December 2026, rebuilt from public counts: every working satellite and every tracked piece of junk, in roughly the orbits where they really fly. Drag to turn the planet, speed up time, then break something.</p>
+  <div class="figs">
+    <div class="fig"><b>16,925</b><span>working satellites</span></div>
+    <div class="fig"><b>11,158</b><span>of them Starlink, two in three</span></div>
+    <div class="fig hot"><b>~47,500</b><span>tracked objects, mostly dead</span></div>
+    <div class="fig hot"><b>~1.5 million</b><span>untracked fragments, 1 to 10 cm</span></div>
+  </div>
+</header>
+
+<nav class="jump scroll" aria-label="Sections"><a href="#stage">Globe</a><a href="#shells">Where it's crowded</a><a href="#dodge">Dodging</a><a href="#nightsky">Night sky</a><a href="#growth">Growth</a><a href="#future">200 years</a></nav>
+<div class="stage" id="stage" tabindex="0" aria-describedby="keys">
+  <p class="sr" id="keys">Interactive globe. Use arrow keys to turn it and plus or minus to zoom. Tap or click a dot to identify it.</p>
+  <canvas id="globe" role="img" aria-label="Animated globe showing satellites and debris in orbit"></canvas>
+  <div class="hud top" id="layers"></div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="cap" id="cap" role="status" hidden><span id="capT"></span><button class="chip" id="capX">End tour</button></div>
+  <div class="hud bot">
+    <button class="chip act" id="tour">Play the 60-second tour</button>
+    <div class="speed"><label for="spd">Time</label><input id="spd" type="range" min="0" max="6" step="0.01" value="2.3"><span id="spdv">200×</span></div>
+    <span class="clock" id="clock">+0 s</span>
+    <button class="chip" id="viewLow">Low orbit</button>
+    <button class="chip" id="viewAll">Out to geostationary</button>
+  </div>
+  <div class="hud bot2">
+    <button class="chip" id="plans">Add every filed plan</button>
+    <button class="chip boom" data-b="0">Break up at 550 km</button>
+    <button class="chip boom" data-b="1">Repeat 2009 crash, 790 km</button>
+    <button class="chip boom" data-b="2">Repeat 2007 missile test, 865 km</button>
+  </div>
+</div>
+
+<section id="shells">
+  <div class="wrap two">
+    <div>
+      <h2>Almost everything lives in one thin shell</h2>
+      <p>Low Earth orbit runs from about 200 to 2,000 km up, but traffic is wildly uneven. ESA's 2026 environment report puts the densest band of working, manoeuvrable satellites between 400 and 600 km, where Starlink flies. Above about 700 km the air is too thin to drag junk down, so debris from collisions in the 2000s is still circling, and will be for centuries.</p>
+      <p>SpaceX is moving roughly 4,400 satellites from 550 km down to 480 km during 2026, where a dead satellite falls out of the sky in a few years rather than decades.</p>
+      <p class="note">Tap an altitude band to light it up on the globe. Tap again to clear.</p>
+    </div>
+    <div>
+      <div class="key"><span><i style="background:var(--sky)"></i>Working satellites</span><span><i style="background:var(--pink)"></i>Debris, dead satellites and rocket bodies</span></div>
+      <div class="census" id="census"></div>
+    </div>
+  </div>
+</section>
+
+<section id="dodge">
+  <div class="wrap">
+    <h2>Every 76 seconds, a Starlink satellite swerves</h2>
+    <div class="dodge">
+      <div>
+        <p>SpaceX told the FCC its satellites fired thrusters <b>207,152 times</b> to avoid collisions in the six months to May 2026. That works out to about 1,140 dodges a day, with each satellite stepping aside every eight to ten days. They move when the chance of a hit passes 3 in 10 million, far stricter than the industry's usual 1 in 10,000.</p>
+        <div class="big" id="dodges" aria-live="off">0</div>
+        <div class="note">estimated Starlink avoidance burns since you opened this page</div>
+        <div class="ring"><span id="dodgeBar"></span></div>
+        <div class="note" id="dodgeNext">next one in about 76 s</div>
+      </div>
+      <div>
+        <h3>If everyone stopped steering, how long until a crash?</h3>
+        <p>Astronomers behind the CRASH Clock estimate how long it would take for a catastrophic collision to become likely if every operator stopped manoeuvring at once, say after a severe solar storm knocked out tracking. The margin has collapsed.</p>
+        <div class="clockbars">
+          <div class="cb"><span class="y">2018</span><div class="t" style="width:100%">164 days</div></div>
+          <div class="cb"><span class="y">June 2025</span><div class="t hot" style="width:3.35%">5.5 days</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="nightsky">
+  <div class="wrap two lookup">
+    <div>
+      <h2>Look up: what this does to the night sky</h2>
+      <p>This is the whole sky above one city, horizon at the edge, straight up in the middle, simulated live from the same catalogue. Satellites shine only while sunlight reaches them and the ground below is dark, so the hours after dusk and before dawn are the brightest. Each line is the streak a long-exposure camera would record.</p>
+      <div class="skyctl">
+        <select id="skyCity" class="chip" aria-label="City"></select>
+        <button class="chip" data-j="dusk">Jump to dusk</button>
+        <button class="chip" data-j="mid">Midnight</button>
+        <button class="chip" data-j="dawn">Before dawn</button>
+        <label class="chip"><input type="checkbox" id="skyShadow"> Show ones in shadow</label>
+      </div>
+      <div class="skystat" id="skyStat" aria-live="off"></div>
+      <div class="astro">
+        <div class="fig"><b>4.3%</b><span>of Hubble images crossed by a satellite trail in 2021, up from under 3% in the 2000s</span></div>
+        <div class="fig hot"><b>1 in 3</b><span>Hubble images would carry a trail if the 560,000 planned satellites fly, per a NASA-led study from December 2025</span></div>
+        <div class="fig hot"><b>Up to 40%</b><span>of images from the new Vera C. Rubin Observatory's ten-year survey could carry streaks</span></div>
+      </div>
+    </div>
+    <div class="skywrap"><canvas id="sky" role="img" aria-label="All-sky view above the chosen city, with streaks of sunlit satellites"></canvas></div>
+  </div>
+</section>
+
+<section id="growth">
+  <div class="wrap two">
+    <div>
+      <h2>Working satellites have grown twelvefold in a decade</h2>
+      <p>For sixty years the count crept up by a few hundred a year. Then reusable rockets and mass-produced satellites arrived. Nearly all the growth since 2020 is broadband constellations.</p>
+      <div class="grow" id="grow"></div>
+      <h3 style="margin-top:28px">Rockets reaching for orbit each year</h3>
+      <div class="grow" id="launch"></div>
+      <p class="note">2026 counts launches up to 12 December: 293 so far, slightly behind 2025's pace (307 by the same date). SpaceX flew 136 of them, China 91.</p>
+      <p class="note">Working satellites at the start of each year, from Jonathan McDowell's catalogue; the last bar is his count for 26 November 2026. CelesTrak's tally, used above, is a little lower because it counts differently.</p>
+    </div>
+    <div>
+      <h3>How orbit got crowded</h3>
+      <ol class="tl" id="tl"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="future">
+  <div class="wrap">
+    <h2>Play 200 years forward: does it cascade?</h2>
+    <p class="lede">In 1978 Donald Kessler warned that past a certain density, collisions make debris faster than the atmosphere removes it, and each crash seeds the next. This sandbox is a simplified version of the shell models researchers use. Set the rules and watch the altitude map fill, or drain.</p>
+    <div class="steps">
+      <div><b>A collision makes a cloud</b><span>Two objects meeting at 10 km/s shatter into hundreds or thousands of pieces, each one a new bullet.</span></div>
+      <div><b>The cloud raises the odds</b><span>Within months the pieces spread into a shell around the planet, so every satellite crossing that height is now more likely to be hit.</span></div>
+      <div><b>Above 700 km, nothing cleans it</b><span>Air drag removes debris in a few years near 500 km but takes centuries higher up. When crashes add pieces faster than drag removes them, the loop feeds itself.</span></div>
+    </div>
+    <div class="sand">
+      <div class="ctrl">
+        <div class="presets" id="presets"></div>
+        <label for="pL"><span class="row"><span>Satellites launched each year</span><b id="vL"></b></span><input id="pL" type="range" min="0" max="20000" step="250"><small>About 4,000 went up in 2025. Filed plans add up to Starlink's 42,000, China's Guowang (13,000) and Qianfan (14,000), Amazon Leo (3,236).</small></label>
+        <label for="pP"><span class="row"><span>Retired satellites safely removed</span><b id="vP"></b></span><input id="pP" type="range" min="50" max="100" step="1"><small>Share that de-orbit or move away at end of life. The rest stay up as dead hulks.</small></label>
+        <label for="pA"><span class="row"><span>Collision avoidance</span><b id="vA"></b></span><input id="pA" type="range" min="0" max="3" step="1"><small>How many dangerous approaches working satellites dodge. Dead objects never dodge.</small></label>
+        <label for="pR"><span class="row"><span>Dead satellites removed by tow trucks, per year</span><b id="vR"></b></span><input id="pR" type="range" min="0" max="200" step="5"><small>Active debris removal is still at the demonstration stage.</small></label>
+        <label for="pS"><span class="row"><span>Solar activity</span><b id="vS"></b></span><input id="pS" type="range" min="0" max="2" step="1"><small>A busy Sun heats and puffs up the upper atmosphere, dragging junk down faster.</small></label>
+      </div>
+      <div>
+        <div class="chart" id="heatWrap">
+          <canvas id="heat" aria-label="Altitude versus time map of object density"></canvas>
+          <div class="tip" id="tip"></div>
+        </div>
+        <svg id="line" role="img" aria-label="Objects larger than 10 cm over time"></svg>
+        <div class="verdict" id="verdict"></div>
+      </div>
+    </div>
+    <p class="note">Toy model, not a forecast: three populations (working, dead, fragments) in 50 km shells, with drag, retirement, launches and random collisions. Its catastrophic collision rate today is about one every 15 years, similar to the historical record. Real studies use far more detail, but tell the same story: what happens to dead satellites matters more than how many live ones fly.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <h3>How this was made</h3>
+    <p>The globe is a synthetic catalogue, not live tracking: each object is placed on a circular orbit drawn from the real shell, inclination and count of its constellation or debris family, then flown with Earth's oblateness (J2) so orbital planes drift as they really do. Fragment clouds get a random kick of about 60 m/s, which is why they smear into a ring and, over weeks, a shell.</p>
+    <ul>
+      <li>Satellite and constellation counts, 11 Dec 2026: <a href="https://azmth.space/stats">azmth.space</a> (CelesTrak data), with ESA's tracked-object estimate</li>
+      <li><a href="https://www.esa.int/Space_Safety/Space_Debris/ESA_Space_Environment_Report_2026">ESA Space Environment Report 2026</a> and the <a href="https://www.sdo.esoc.esa.int/publications/Space_Environment_Report_I10R0_20260501.pdf">full report</a></li>
+      <li>Starlink avoidance manoeuvres, Dec 2025 to May 2026: <a href="https://www.gigazine.net/gsc_news/en/20260706-spacex-starlink-satelite">SpaceX FCC report via Gigazine</a>; 2025 figures and the 480 km move via <a href="https://www.altagrove.com/grovewire-news/spacex-148696-starlink-collision-maneuvers-in-6-months-ending-nov-30-continued-issues-with-operators-slipshod-reporting">Grovewire</a></li>
+      <li>Satellite trails in Hubble images: Kruk et al., Nature Astronomy 2023; projections: Borlaff et al., Dec 2025, via <a href="https://www.space.com/space-exploration/satellites/satellite-constellations-could-obscure-most-space-telescope-observations-by-late-2030s-that-part-of-the-image-will-be-forever-lost">Space.com</a>; Rubin estimate via <a href="https://www.space.com/astronomy/satellite-streaks-can-the-huge-new-vera-rubin-observatory-function-in-the-megaconstellation-age">Space.com</a></li>
+      <li>Launch counts: <a href="https://www.flightatlas.org/history/2026/statistics">Flight Atlas</a> (2023 to 2026) and Wikipedia's yearly spaceflight summaries (2020 to 2022)</li>
+      <li>Working-satellite history: McDowell catalogue figures via <a href="https://aerocorner.com/blog/how-many-satellites-are-in-space/">AeroCorner</a> and <a href="https://www.planet4589.org/stats/acdec.html">planet4589.org</a></li>
+      <li>Chinese constellation altitudes (Guowang 508 to 1,145 km, Qianfan about 800 to 1,160 km): <a href="https://orbitalradar.com/satellite-internet/guowang-qianfan">Orbital Radar</a></li>
+      <li>CRASH Clock: <a href="https://arxiv.org/abs/2512.09643">Thiele et al., arXiv 2512.09643</a></li>
+      <li>Starlink deorbiting about 1,000 satellites: <a href="https://www.theregister.com/offbeat/2026/12/02/starlink-raises-the-safety-bar-sending-1000-satellites-back-to-earth/5314032">The Register, 2 Dec 2026</a></li>
+    </ul>
+    <p>Orbits for Qianfan, Guowang and the general "other" and debris families are approximate.</p>
+  </div>
+</footer>

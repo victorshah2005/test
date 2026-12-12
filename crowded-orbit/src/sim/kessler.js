@@ -154,11 +154,13 @@ const FRAGMENT_SPREAD = [
  * @param {number} p.explode explosions per year per 8,000 derelicts (×200 fragments)
  * @param {number} p.kf collision-rate calibration factor
  * @param {() => number} [p.rng] if given, collisions are sampled (Monte Carlo); otherwise expected values
+ * @param {number} [p.dt] time step in years (default 0.05, or 0.1 when sampling)
+ * @param {boolean} [p.lite] skip the per-shell heat map output
  * @returns {{years:number[], tot:{S:number,D:number,N:number}[], col:number[], heat:number[][], cum:number}}
  */
 export function runModel(p) {
   const { S, D, N } = initialPopulation();
-  const dt = p.rng ? 0.1 : 0.05;
+  const dt = p.dt ?? (p.rng ? 0.1 : 0.05);
   const steps = Math.round(p.years / dt);
   const n = SHELLS.n;
 
@@ -283,7 +285,7 @@ export function runModel(p) {
       tot.push({ S: tS, D: tD, N: tN });
       col.push(s ? colYear : 0);
       colYear = 0;
-      if (!p.rng) heat.push(Array.from(S, (x, k) => x + D[k] + N[k]));
+      if (!p.rng && !p.lite) heat.push(Array.from(S, (x, k) => x + D[k] + N[k]));
     }
   }
   return { years, tot, col, heat, cum };

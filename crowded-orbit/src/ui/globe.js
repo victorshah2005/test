@@ -15,6 +15,7 @@ import { orbitPosition, fragmentElements, circularSpeed, periodSeconds } from ".
 import { makeCamera, project, siteFrame, earthAngle } from "../core/geometry.js";
 import { G } from "../core/catalogue.js";
 import { hitOdds, probAtLeastOne, formatOdds } from "../sim/risk.js";
+import { fragmentLife } from "../sim/decay.js";
 import { createGLRenderer, hexToRgb, SMALL_SLOT } from "../render/webgl.js";
 import { createPointLayer, packRGBA, plotSquares, createPointList, pushPoint } from "../render/cpu.js";
 import { CITIES } from "../data/cities.js";
@@ -229,6 +230,23 @@ export function createGlobe(world, hooks = {}) {
   for (const b of BREAKUPS) b.family = cat.beginFamily("Fragment from the break-up at " + b.h + " km you triggered");
   let fragNext = 0,
     flash = null;
+  // when each fragment re-enters (sim seconds); drag pulls low clouds down within years
+  const fragDie = new Float64Array(world.fragCap).fill(Infinity);
+  function decayFragments() {
+    let changed = false;
+    for (let i = 0; i < world.fragCap; i++) {
+      const idx = world.base + i;
+      if (cat.group[idx] === G.FRAG && state.simT > fragDie[i]) {
+        cat.group[idx] = G.NONE;
+        fragDie[i] = Infinity;
+        changed = true;
+      }
+    }
+    if (changed) {
+      state.exactNext = true;
+      if (glr) glr.markDirty();
+    }
+  }
   let cam = makeCamera(state.yaw, state.pitch);
 
   function breakup(b) {
@@ -253,13 +271,15 @@ export function createGlobe(world, hooks = {}) {
     // fragments go into a ring buffer just after the base catalogue
     for (let k = 0; k < b.n; k++) {
       const idx = world.base + fragNext;
-      fragNext = (fragNext + 1) % world.fragCap;
+      fragDie[fragNext] = Infinity;
       if (idx >= cat.count) cat.count = idx + 1;
       const el = fragmentElements({ a, inc, raan, u }, { dvT: gauss() * 60, dvN: gauss() * 60, dvR: gauss() * 30 });
       cat.set(idx, G.FRAG, el.a, el.inc, el.raan, u, b.family);
       // rewind epoch so every fragment is exactly at the break point at the current simT
       cat.raan0[idx] = el.raan - cat.raanRate[idx] * state.simT;
       cat.u0[idx] = u - cat.n[idx] * state.simT;
+      fragDie[fragNext] = state.simT + fragmentLife(el.a - RE, Math.random());
+      fragNext = (fragNext + 1) % world.fragCap;
     }
     flash = { p: orbitPosition(a, ci, si, raan, u), t: performance.now() };
     state.exactNext = true;
@@ -470,6 +490,7 @@ export function createGlobe(world, hooks = {}) {
     state.frame++;
     adaptQuality(dt);
     state.simT += dt * state.speed;
+    if (state.frame % 10 === 0) decayFragments();
     state.zoom += (state.zoomTarget - state.zoom) * Math.min(1, dt * 6);
     const theta = earthAngle(theta0, state.simT);
     const cc = cityVector(theta, dt);

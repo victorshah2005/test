@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Crowded orbit</title>
     <meta
+      name="claude:search"
+      content="An interactive simulator of low Earth orbit in December 2026: a night globe carrying about 17,000 working satellites and 30,000 pieces of tracked debris. Visitors take a guided tour, tap any dot for its orbit and hit odds, see the sky over a city, smash satellites and watch the fragments spread and fall back, and run a 200-year Kessler syndrome sandbox that works out what clean-up it would take. Space debris explorer, satellite tracker style visualization."
+    />
+    <meta
       name="description"
       content="An interactive simulator of low Earth orbit: ~47,000 satellites and debris objects propagated in real time with WebGL, a city sky view, break-up simulation and a 200-year Kessler syndrome sandbox."
     />
@@ -277,6 +281,9 @@
             </div>
             <svg id="line" role="img" aria-label="Objects larger than 10 cm over time"></svg>
             <div class="verdict" id="verdict"></div>
+            <div class="need" id="need" aria-live="polite">
+              <span class="note">Working out what it would take to hold steady…</span>
+            </div>
             <details class="tbl">
               <summary>Show these numbers as a table</summary>
               <div class="scroll"><table id="mtab"></table></div>

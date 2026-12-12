@@ -25,6 +25,7 @@ import { createTour } from "./ui/tour.js";
 import { createCensus } from "./ui/census.js";
 import { renderHistory, startDodgeCounter } from "./ui/history.js";
 import { createSandbox } from "./ui/sandbox.js";
+import { createMission } from "./ui/mission.js";
 import { state } from "./ui/state.js";
 
 const SEED = 20261212;
@@ -73,6 +74,7 @@ const census = createCensus(world.bins, globe);
 tour = createTour(globe, census);
 renderHistory();
 startDodgeCounter();
+createMission(globe, world.bins);
 createSandbox({ reduceMotion: globe.reduceMotion });
 
 // handy for poking around in devtools

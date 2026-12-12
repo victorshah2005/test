@@ -859,3 +859,66 @@ footer li {
   font-weight: 600;
   color: var(--sky);
 }
+
+/* Plan a mission */
+.mission {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) 1.6fr;
+  gap: 28px;
+  align-items: start;
+}
+.mission .check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+}
+.mission select.chip {
+  width: 100%;
+  margin-top: 6px;
+}
+#mShow {
+  margin-top: 8px;
+  border-color: #ffd479;
+  color: #ffd479;
+}
+.mgrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.mgrid > div {
+  background: rgba(143, 211, 255, 0.06);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.mgrid b {
+  display: block;
+  font-size: 1.6rem;
+  color: #ffd479;
+}
+.mgrid span {
+  color: var(--mute);
+  font-size: 0.9rem;
+}
+#mOut em {
+  font-style: normal;
+  font-weight: 600;
+}
+#mOut .ok {
+  color: var(--teal);
+}
+#mOut .meh {
+  color: #ffd479;
+}
+#mOut .bad,
+#mOut .warn {
+  color: var(--pink);
+}
+@media (max-width: 760px) {
+  .mission {
+    grid-template-columns: 1fr;
+  }
+}

@@ -37,8 +37,8 @@
 
     <nav class="jump scroll" aria-label="Sections">
       <a href="#stage">Globe</a><a href="#shells">Where it's crowded</a><a href="#dodge">Dodging</a
-      ><a href="#nightsky">Night sky</a><a href="#growth">Growth</a><a href="#future">200 years</a
-      ><a href="#limits">Limits</a>
+      ><a href="#mission">Your satellite</a><a href="#nightsky">Night sky</a><a href="#growth">Growth</a
+      ><a href="#future">200 years</a><a href="#limits">Limits</a>
     </nav>
     <div class="stage" id="stage" tabindex="0" aria-describedby="keys">
       <p class="sr" id="keys">
@@ -133,6 +133,52 @@
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section id="mission">
+      <div class="wrap">
+        <h2>Plan your own satellite</h2>
+        <p class="lede">
+          Pick where to fly and what to build. The page works out the orbit, how often you would have to dodge, the odds
+          of a hit you can't dodge, and how long your satellite would litter the sky afterwards. In the US, satellites
+          launched since 29 September 2024 must leave low orbit within five years of retiring; the old guideline allowed
+          25.
+        </p>
+        <div class="mission">
+          <div class="ctrl">
+            <label for="mH"
+              ><span class="row"><span>Height</span><b id="vH"></b></span
+              ><input id="mH" type="range" min="300" max="1500" step="10" value="550" /><small
+                >The ISS flies at about 420 km, most of Starlink near 550, OneWeb at 1,200.</small
+              ></label
+            >
+            <label for="mY"
+              ><span class="row"><span>Mission length</span><b id="vY"></b></span
+              ><input id="mY" type="range" min="1" max="15" step="1" value="5"
+            /></label>
+            <label for="mSize"
+              ><span class="row"><span>What you're flying</span></span
+              ><select id="mSize" class="chip"></select
+            ></label>
+            <label for="mTilt"
+              ><span class="row"><span>Orbit tilt</span></span
+              ><select id="mTilt" class="chip"></select
+            ></label>
+            <label class="check" for="mThr"
+              ><input id="mThr" type="checkbox" checked />
+              <span>It has thrusters to steer and to lower itself at the end</span></label
+            >
+            <button class="chip" id="mShow" type="button">Show this orbit on the globe</button>
+          </div>
+          <div id="mOut" aria-live="polite"></div>
+        </div>
+        <p class="note">
+          Hit odds use the kinetic-gas rate (objects per km³ × cross-section × 10 km/s) in each 50 km shell of the
+          catalogue above, with 50 untracked 1–10 cm fragments per piece of tracked debris. Decay times use the 200-year
+          model's drag curve scaled by mass per area, so treat them as rough. Dodges are scaled from SpaceX's report of
+          about 40 a year per Starlink satellite, by how crowded your height is compared with 550 km.
+        </p>
       </div>
     </section>
 

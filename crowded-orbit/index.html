@@ -48,7 +48,7 @@ input[type=range]{accent-color:var(--sky);height:32px}
 .toast.on{opacity:1}
 .spacer{flex:1}
 .card{position:absolute;display:grid;gap:2px;max-width:260px;padding:10px 14px;border-radius:12px;background:rgba(6,26,47,.92);border:1px solid var(--line);font-size:14px;pointer-events:none}
-.card b{font-weight:600;line-height:1.25;margin-bottom:2px}.card span{color:var(--mute)}
+.card .risk{color:var(--ink);border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-size:13px}.card{max-width:300px}.card b{font-weight:600;line-height:1.25;margin-bottom:2px}.card span{color:var(--mute)}
 .skyinfo{position:absolute;right:16px;top:64px;max-width:300px;display:grid;gap:4px;padding:12px 16px;border-radius:12px;background:rgba(6,26,47,.88);border:1px solid var(--line);font-size:14px}
 .skyinfo span{color:var(--mute)}.skyinfo em{font-style:normal;font-weight:600;font-size:18px}
 select.chip{appearance:none;padding-right:14px;font-size:16px}
@@ -89,6 +89,10 @@ select.chip{appearance:none;padding-right:14px;font-size:16px}
 .proofs h3{margin-bottom:6px}
 .proofs p{font-size:15px;color:var(--mute)}
 .eq{color:var(--ink)!important;padding:10px 12px;background:rgba(143,211,255,.07);border-radius:8px;font-variant-numeric:tabular-nums}
+.tbl{margin-top:18px}.tbl summary{cursor:pointer;color:var(--sky);min-height:44px;display:flex;align-items:center}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{color:var(--mute);font-weight:600}
 /* census */
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px;align-items:start}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -276,6 +280,7 @@ footer li{margin:4px 0}
         </div>
         <svg id="line" role="img" aria-label="Objects larger than 10 cm over time"></svg>
         <div class="verdict" id="verdict"></div>
+        <details class="tbl"><summary>Show these numbers as a table</summary><div class="scroll"><table id="mtab"></table></div></details>
       </div>
     </div>
     <p class="note">Toy model, not a forecast: three populations (working, dead, fragments) in 50 km shells, with drag, retirement, launches and random collisions. Its catastrophic collision rate today is about one every 15 years, similar to the historical record. Real studies use far more detail, but tell the same story: what happens to dead satellites matters more than how many live ones fly.</p>
@@ -326,6 +331,7 @@ footer li{margin:4px 0}
       <li>CRASH Clock: <a href="https://arxiv.org/abs/2512.09643">Thiele et al., arXiv 2512.09643</a></li>
       <li>Starlink deorbiting about 1,000 satellites: <a href="https://www.theregister.com/offbeat/2026/12/02/starlink-raises-the-safety-bar-sending-1000-satellites-back-to-earth/5314032">The Register, 2 Dec 2026</a></li>
     </ul>
+    <p>Hit odds on the satellite card use kinetic-gas flux: rate = n·σ·v, with n the number of objects per km³ in the satellite's 50 km shell, σ = 10 m² and v = 10 km/s typical closing speed. Untracked 1–10 cm fragments are assumed to follow the tracked debris, about 50 for every tracked piece (1.5 million ÷ roughly 30,000). Real risk tools such as NASA's ORDEM model this in far more detail.</p>
     <p>Orbits for Qianfan, Guowang and the general "other" and debris families are approximate.</p>
   </div>
 </footer>
@@ -603,7 +609,10 @@ let selObj=-1,hovObj=-1,downXY=null;
 function nearest(mx,my){let best=-1,bd=14*14;const kEnd=plansOn?count:Math.min(count,PSTART);for(let k=0;k<kEnd;k++){if(SX[k]<0)continue;const dx=SX[k]-mx,dy=SY[k]-my,d=dx*dx+dy*dy;if(d<bd){bd=d;best=k}}return best}
 function describe(k){const h=A[k]-RE,inc=Math.acos(CI[k])/D2R,per=2*Math.PI/NN[k]/60,v=Math.sqrt(MU/A[k]);const g=GROUPS[G[k]];
  const life=G[k]>=5?(h<450?'falls back within about a year':h<600?'stays up for years':h<800?'stays up for decades':h<2000?'stays up for centuries':'effectively forever'):'';
- return`<b style="color:${g.col}">${FAMS[F[k]]}</b><span>${Math.round(h).toLocaleString()} km up, ${inc.toFixed(1)}° inclination</span><span>${per<1440?Math.round(per)+' min a lap, '+(1440/per).toFixed(1)+' laps a day':'one lap every '+(per/60).toFixed(1)+' h'}</span><span>${v.toFixed(2)} km/s, ${Math.round(v*3600).toLocaleString()} km/h</span>${life?`<span>Left alone it ${life}</span>`:''}`}
+ return`<b style="color:${g.col}">${FAMS[F[k]]}</b><span>${Math.round(h).toLocaleString()} km up, ${inc.toFixed(1)}° inclination</span><span>${per<1440?Math.round(per)+' min a lap, '+(1440/per).toFixed(1)+' laps a day':'one lap every '+(per/60).toFixed(1)+' h'}</span><span>${v.toFixed(2)} km/s, ${Math.round(v*3600).toLocaleString()} km/h</span>${life?`<span>Left alone it ${life}</span>`:''}${risk(h,G[k])}`}
+function risk(h,g){if(h<250||h>=2000)return'';const b=bins[Math.floor((h-250)/50)],V=4*Math.PI*(RE+h)**2*50,yr=3.156e7,sig=1e-5,v=10;
+ const lt=(b.a+b.d)/V*sig*v*yr,lu=b.d/V*50*sig*v*yr;const f=x=>{if(x>=.01)return(x*100).toFixed(1)+'%';const n=1/x,p=10**Math.max(0,Math.floor(Math.log10(n))-1);return'1 in '+(Math.round(n/p)*p).toLocaleString()};
+ return`<span class="risk">A 10 m² satellite at this height that never dodged has these odds of a hit this year: ${f(lt)} by tracked objects, ${f(lu)} by untracked 1–10 cm fragments</span>`}
 stage.addEventListener('pointerdown',e=>{downXY=[e.clientX,e.clientY]});
 stage.addEventListener('pointerup',e=>{if(!downXY||e.target.closest('button,input,select'))return;const moved=Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1]);downXY=null;if(moved>6)return;
  const r=stage.getBoundingClientRect();const k=nearest(e.clientX-r.left,e.clientY-r.top);selObj=k;card.hidden=k<0;if(k>=0)card.innerHTML=describe(k)});
@@ -627,12 +636,13 @@ function frame(now){
  const S=Math.min(W,H)*(W<700?.47:.40)*zoom/RE*(1/1.10),cx=W/2,cyy=H/2,R=RE*S;
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
  ctx.fillStyle='#cfe6ff';for(const s of stars){ctx.globalAlpha=s[2]*.5;ctx.fillRect(s[0]*W,s[1]*H,1,1)}ctx.globalAlpha=1;
- for(const b of BUF){b.f.n=b.s.n=b.b.n=b.d.n=0}
+ const cpuSkip=useGL&&!skyVis&&!city&&fc%3!==0&&!exactNext&&Math.abs(simT-lastSim)*.00125<.04;
+ if(!cpuSkip)for(const b of BUF){b.f.n=b.s.n=b.b.n=b.d.n=0}
  const lo=selBin>=0?250+selBin*50:0,hi=lo+50*selSpan;let va=0,vd=0;
  const s0=sun[0],s2=sun[2],R2=RE*RE;
  const kEnd=plansOn?count:Math.min(count,PSTART);
- const dT=simT-lastSim;lastSim=simT;const exact=exactNext||Math.abs(dT)*.00125>.05||(++fcEx%90===0);exactNext=false;
- for(let k=0;k<kEnd;k++){SX[k]=-1;const g=G[k];
+ const dT=simT-lastSim;let exact=false;if(!cpuSkip){lastSim=simT;exact=exactNext||Math.abs(dT)*.00125>.05||(++fcEx%90===0);exactNext=false}
+ for(let k=0,kE=cpuSkip?0:kEnd;k<kE;k++){SX[k]=-1;const g=G[k];
   let cu,su,cO,sO;
   if(exact){const u=U0[k]+NN[k]*simT,O=O0[k]+OD[k]*simT;cu=CU[k]=Math.cos(u);su=SU[k]=Math.sin(u);cO=CO[k]=Math.cos(O);sO=SO[k]=Math.sin(O)}
   else{const d=NN[k]*dT,d2=d*d,cd=1-d2/2,sd=d-d2*d/6;cu=CU[k]*cd-SU[k]*sd;su=SU[k]*cd+CU[k]*sd;CU[k]=cu;SU[k]=su;const e=OD[k]*dT;cO=CO[k]-SO[k]*e;sO=SO[k]+CO[k]*e;CO[k]=cO;SO[k]=sO}
@@ -874,6 +884,8 @@ function verdict(){
  const last=R.col.slice(-10).reduce((a,b)=>a+b,0)/10;
  const dbl=R.tot.findIndex(t=>t.D+t.N>=2*j0);const dy=dbl<0?null:2026+Math.round(R.years[dbl]);
  let tag,col;if(n1>n0*3){tag='Runaway cascade';col='#ff5c8a'}else if(j2>j0*1.4){tag='Worsening, cascade building';col='#ffd0dd'}else{tag='Holding steady';col='#8fd3ff'}
+ {let cum=0;const rows=[];R.col.forEach((c,i)=>{cum+=c;if(i%25===0){const t=R.tot[i];rows.push(`<tr><td>${2026+i}</td><td>${fmtN(t.S+t.D+t.N)}</td><td>${fmtN(t.D+t.N)}</td><td>${MC?fmtN(MC.lo[i])+' to '+fmtN(MC.hi[i]):'…'}</td><td>${cum<10?cum.toFixed(1):Math.round(cum)}</td></tr>`)}});
+  el('mtab').innerHTML='<thead><tr><th>Year</th><th>Objects over 10 cm</th><th>Junk and dead</th><th>Range, 30 runs</th><th>Crashes so far</th></tr></thead><tbody>'+rows.join('')+'</tbody>'}
  heat.setAttribute('aria-label',`Map of object density by altitude from 2026 to 2226. Verdict: ${tag}. Objects over 10 cm reach ${fmtN(n1)} in 2126 and ${fmtN(n2)} in 2226.`);
  el('verdict').innerHTML=`<div class="fig"><span>Verdict</span><b style="font-size:22px;margin-top:6px"><span class="vtag" style="background:${col};color:#06213a">${tag}</span></b></div>
  <div class="fig"><b>${fmtN(n1)}</b><span>objects over 10 cm in 2126, ${(n1/n0).toFixed(1)}× today</span></div>

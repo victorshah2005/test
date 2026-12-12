@@ -208,7 +208,10 @@ let selObj=-1,hovObj=-1,downXY=null;
 function nearest(mx,my){let best=-1,bd=14*14;const kEnd=plansOn?count:Math.min(count,PSTART);for(let k=0;k<kEnd;k++){if(SX[k]<0)continue;const dx=SX[k]-mx,dy=SY[k]-my,d=dx*dx+dy*dy;if(d<bd){bd=d;best=k}}return best}
 function describe(k){const h=A[k]-RE,inc=Math.acos(CI[k])/D2R,per=2*Math.PI/NN[k]/60,v=Math.sqrt(MU/A[k]);const g=GROUPS[G[k]];
  const life=G[k]>=5?(h<450?'falls back within about a year':h<600?'stays up for years':h<800?'stays up for decades':h<2000?'stays up for centuries':'effectively forever'):'';
- return`<b style="color:${g.col}">${FAMS[F[k]]}</b><span>${Math.round(h).toLocaleString()} km up, ${inc.toFixed(1)}° inclination</span><span>${per<1440?Math.round(per)+' min a lap, '+(1440/per).toFixed(1)+' laps a day':'one lap every '+(per/60).toFixed(1)+' h'}</span><span>${v.toFixed(2)} km/s, ${Math.round(v*3600).toLocaleString()} km/h</span>${life?`<span>Left alone it ${life}</span>`:''}`}
+ return`<b style="color:${g.col}">${FAMS[F[k]]}</b><span>${Math.round(h).toLocaleString()} km up, ${inc.toFixed(1)}° inclination</span><span>${per<1440?Math.round(per)+' min a lap, '+(1440/per).toFixed(1)+' laps a day':'one lap every '+(per/60).toFixed(1)+' h'}</span><span>${v.toFixed(2)} km/s, ${Math.round(v*3600).toLocaleString()} km/h</span>${life?`<span>Left alone it ${life}</span>`:''}${risk(h,G[k])}`}
+function risk(h,g){if(h<250||h>=2000)return'';const b=bins[Math.floor((h-250)/50)],V=4*Math.PI*(RE+h)**2*50,yr=3.156e7,sig=1e-5,v=10;
+ const lt=(b.a+b.d)/V*sig*v*yr,lu=b.d/V*50*sig*v*yr;const f=x=>{if(x>=.01)return(x*100).toFixed(1)+'%';const n=1/x,p=10**Math.max(0,Math.floor(Math.log10(n))-1);return'1 in '+(Math.round(n/p)*p).toLocaleString()};
+ return`<span class="risk">A 10 m² satellite at this height that never dodged has these odds of a hit this year: ${f(lt)} by tracked objects, ${f(lu)} by untracked 1–10 cm fragments</span>`}
 stage.addEventListener('pointerdown',e=>{downXY=[e.clientX,e.clientY]});
 stage.addEventListener('pointerup',e=>{if(!downXY||e.target.closest('button,input,select'))return;const moved=Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1]);downXY=null;if(moved>6)return;
  const r=stage.getBoundingClientRect();const k=nearest(e.clientX-r.left,e.clientY-r.top);selObj=k;card.hidden=k<0;if(k>=0)card.innerHTML=describe(k)});
@@ -232,12 +235,13 @@ function frame(now){
  const S=Math.min(W,H)*(W<700?.47:.40)*zoom/RE*(1/1.10),cx=W/2,cyy=H/2,R=RE*S;
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
  ctx.fillStyle='#cfe6ff';for(const s of stars){ctx.globalAlpha=s[2]*.5;ctx.fillRect(s[0]*W,s[1]*H,1,1)}ctx.globalAlpha=1;
- for(const b of BUF){b.f.n=b.s.n=b.b.n=b.d.n=0}
+ const cpuSkip=useGL&&!skyVis&&!city&&fc%3!==0&&!exactNext&&Math.abs(simT-lastSim)*.00125<.04;
+ if(!cpuSkip)for(const b of BUF){b.f.n=b.s.n=b.b.n=b.d.n=0}
  const lo=selBin>=0?250+selBin*50:0,hi=lo+50*selSpan;let va=0,vd=0;
  const s0=sun[0],s2=sun[2],R2=RE*RE;
  const kEnd=plansOn?count:Math.min(count,PSTART);
- const dT=simT-lastSim;lastSim=simT;const exact=exactNext||Math.abs(dT)*.00125>.05||(++fcEx%90===0);exactNext=false;
- for(let k=0;k<kEnd;k++){SX[k]=-1;const g=G[k];
+ const dT=simT-lastSim;let exact=false;if(!cpuSkip){lastSim=simT;exact=exactNext||Math.abs(dT)*.00125>.05||(++fcEx%90===0);exactNext=false}
+ for(let k=0,kE=cpuSkip?0:kEnd;k<kE;k++){SX[k]=-1;const g=G[k];
   let cu,su,cO,sO;
   if(exact){const u=U0[k]+NN[k]*simT,O=O0[k]+OD[k]*simT;cu=CU[k]=Math.cos(u);su=SU[k]=Math.sin(u);cO=CO[k]=Math.cos(O);sO=SO[k]=Math.sin(O)}
   else{const d=NN[k]*dT,d2=d*d,cd=1-d2/2,sd=d-d2*d/6;cu=CU[k]*cd-SU[k]*sd;su=SU[k]*cd+CU[k]*sd;CU[k]=cu;SU[k]=su;const e=OD[k]*dT;cO=CO[k]-SO[k]*e;sO=SO[k]+CO[k]*e;CO[k]=cO;SO[k]=sO}
@@ -479,6 +483,8 @@ function verdict(){
  const last=R.col.slice(-10).reduce((a,b)=>a+b,0)/10;
  const dbl=R.tot.findIndex(t=>t.D+t.N>=2*j0);const dy=dbl<0?null:2026+Math.round(R.years[dbl]);
  let tag,col;if(n1>n0*3){tag='Runaway cascade';col='#ff5c8a'}else if(j2>j0*1.4){tag='Worsening, cascade building';col='#ffd0dd'}else{tag='Holding steady';col='#8fd3ff'}
+ {let cum=0;const rows=[];R.col.forEach((c,i)=>{cum+=c;if(i%25===0){const t=R.tot[i];rows.push(`<tr><td>${2026+i}</td><td>${fmtN(t.S+t.D+t.N)}</td><td>${fmtN(t.D+t.N)}</td><td>${MC?fmtN(MC.lo[i])+' to '+fmtN(MC.hi[i]):'…'}</td><td>${cum<10?cum.toFixed(1):Math.round(cum)}</td></tr>`)}});
+  el('mtab').innerHTML='<thead><tr><th>Year</th><th>Objects over 10 cm</th><th>Junk and dead</th><th>Range, 30 runs</th><th>Crashes so far</th></tr></thead><tbody>'+rows.join('')+'</tbody>'}
  heat.setAttribute('aria-label',`Map of object density by altitude from 2026 to 2226. Verdict: ${tag}. Objects over 10 cm reach ${fmtN(n1)} in 2126 and ${fmtN(n2)} in 2226.`);
  el('verdict').innerHTML=`<div class="fig"><span>Verdict</span><b style="font-size:22px;margin-top:6px"><span class="vtag" style="background:${col};color:#06213a">${tag}</span></b></div>
  <div class="fig"><b>${fmtN(n1)}</b><span>objects over 10 cm in 2126, ${(n1/n0).toFixed(1)}× today</span></div>

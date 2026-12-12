@@ -152,8 +152,8 @@ Every market number on the page has a source listed at the bottom, with a date. 
 5. What's the weakness of a 9-return volatility estimate, and how would you improve it? (High sampling error; use a longer window, EWMA, or implied volatility from options.)
 6. How would you scale this to many yards and users? (Backend for prices and accounts, per-yard price sheets, history in a database.)
 7. Why does the tornado chart show steel spread and steel price with identical bars? (Both enter the margin as a product, so a 10% change in either has the same effect.)
-9. Why is the chance that waiting wins below 50% even with no costs? (Log-normal median < mean.)
 8. Walk through how a change in the COMEX box reaches the ticket. (Input event -> `onAnchor` -> new `A` -> each draw function calls `S.price` with `A`.)
+9. Why is the chance that waiting wins below 50% even with no costs? (Log-normal median < mean.)
 
 **About the business**
 

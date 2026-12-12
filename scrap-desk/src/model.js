@@ -257,6 +257,39 @@
     return { pWin, p10: q(-1.2815515655), p50: q(0), p90: q(1.2815515655), cost, expected: value * Math.exp(mu * t) - cost };
   }
 
-  const api = { LB_PER_T, LB_PER_GT, LB_PER_NT, ANCHORS, GRADES, anchorPerLb, ratio, price, valueLoad, wire, rng, normal, realisedVol, yard, yardRisk, dataCentreCopper, trip, UPGRADES, upgrades, sensitivity, TEARDOWNS, teardown, median, localFactors, ncdf, hold };
+
+  // Quiz bank: q, options, a = index of the right option, why = explanation. Facts match the page's sources.
+  const QUIZ = [
+    { q: 'Clean, shiny, uncoated copper wire, 12 gauge, no insulation. Which grade?', o: ['#1 copper', 'Bare bright', '#2 copper', 'Insulated wire'], a: 1, why: 'Bare, unalloyed, uncoated wire no thinner than 16 gauge is bare bright (code Barley), the top copper grade.' },
+    { q: 'Copper pipe with soldered elbows still attached. Which grade?', o: ['Bare bright', '#1 copper', '#2 copper', 'Red brass'], a: 2, why: 'Solder and fittings make it #2. Cutting the joints off can move the clean pipe up to #1.' },
+    { q: 'A magnet sticks hard to what looks like a stainless steel pan. What is it most likely?', o: ['304 stainless', '316 stainless', '400-series stainless', 'Aluminium'], a: 2, why: '300-series stainless is non-magnetic or only slightly magnetic. A strong pull means 400-series, which yards pay near steel prices.' },
+    { q: 'Mills settle steel scrap per gross ton. How many pounds is that?', o: ['2,000', '2,204.6', '2,240', '1,000'], a: 2, why: 'A gross (long) ton is 2,240 lb. Yards quote the public per net ton (2,000 lb), a 12% difference.' },
+    { q: 'What does "Barley at COMEX minus 20" mean?', o: ['20% under COMEX', '20 cents a pound under COMEX', '$20 a ton under COMEX', '20 days after COMEX settles'], a: 1, why: 'Copper scrap is quoted as cents per pound under the COMEX futures price.' },
+    { q: 'Which ISRI code name means yellow brass?', o: ['Honey', 'Ebony', 'Birch', 'Talk'], a: 0, why: 'Honey is yellow brass, Ebony is red brass, Birch is #2 copper wire and Talk is aluminium/copper radiators.' },
+    { q: 'Window frames made of aluminium extrusion: what lowers the price most?', o: ['Being painted', 'Glass, rubber, screws and thermal breaks left in', 'Being bent', 'Being dusty'], a: 1, why: 'Attachments contaminate the melt, so the yard pays a lower "dirty" price. Painted extrusion pays a little less; attachments cost more.' },
+    { q: 'Why does red brass pay more than yellow brass?', o: ['It is heavier', 'It contains more copper (about 85%)', 'It is rarer', 'It is easier to melt'], a: 1, why: 'Red brass is about 85% copper; yellow brass is about 60 to 70%. Price follows copper content.' },
+    { q: 'Under the August 2025 copper tariff, how was copper scrap treated?', o: ['50% tariff', '25% tariff', 'Excluded from the tariff', 'Banned from import'], a: 2, why: 'Copper scrap, ores, cathodes and anodes were left out; the order planned a 25% domestic-sales rule for high-quality scrap instead.' },
+    { q: 'A fridge arrives at the scale. What must happen before it is scrapped?', o: ['Nothing', 'The refrigerant must be recovered by a certified technician', 'The paint must be stripped', 'It must be cut in half'], a: 1, why: 'EPA Section 608 requires refrigerant recovery before appliances are scrapped.' },
+    { q: 'Which of these should a yard refuse from a member of the public?', o: ['Aluminium cans', 'A manhole cover', 'Copper pipe from a remodel', 'A lawnmower deck'], a: 1, why: 'Manhole covers, utility wire, guardrails and cemetery bronze are classic stolen items that yards refuse.' },
+    { q: 'In a 2011-era car, which is worth more as scrap?', o: ['All the steel and iron', 'The aluminium and copper together', 'The lead battery', 'They are about equal'], a: 1, why: 'Steel and iron are about 60% of the weight but under 40% of the metal value; aluminium and copper, about a tenth of the weight, are worth more.' },
+    { q: 'Most of the weight of a GPU rack server is…', o: ['Copper', 'Gold', 'Steel', 'Aluminium'], a: 2, why: 'About 70% steel by weight (Lenovo SR670). The value is in reuse and circuit boards, not the metal.' },
+    { q: 'Your insulated wire is 80% copper. Stripping it is worth doing when…', o: ['Always', 'The extra money divided by the hours beats what your time is worth', 'Copper is above $5', 'Never'], a: 1, why: 'Compare the gain per hour with your hourly value. Thin, low-recovery wire usually is not worth stripping by hand.' },
+    { q: 'With no view on the market and no holding costs, waiting to sell copper beats selling now…', o: ['Exactly 50% of the time', 'A little under 50% of the time', 'More than 50%', 'Never'], a: 1, why: 'Under a log-normal price model the median outcome is below the average, so waiting wins slightly less than half the time.' },
+    { q: 'What makes a small yard\'s monthly profit most sensitive, in the simulator?', o: ['Rent', 'Steel spread and steel volume', 'Insurance', 'The price of cans'], a: 1, why: 'Ferrous is most of the tonnage, so the steel spread and volume swing the result most. A yard lives on ferrous volume and buying discipline.' }
+  ];
+  // Score a set of answers: answers[i] is the chosen option index (or undefined if unanswered).
+  function score(answers, bank) {
+    let right = 0, done = 0;
+    bank.forEach((x, i) => { if (answers[i] !== undefined) { done++; if (answers[i] === x.a) right++; } });
+    return { right, done, total: bank.length };
+  }
+  // Shuffled order of indices 0..n-1, repeatable for a seed (Fisher-Yates).
+  function shuffle(n, seed) {
+    const r = rng(seed), out = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+    return out;
+  }
+
+  const api = { LB_PER_T, LB_PER_GT, LB_PER_NT, ANCHORS, GRADES, anchorPerLb, ratio, price, valueLoad, wire, rng, normal, realisedVol, yard, yardRisk, dataCentreCopper, trip, UPGRADES, upgrades, sensitivity, TEARDOWNS, teardown, median, localFactors, ncdf, hold, QUIZ, score, shuffle };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Scrap = api;
 })(typeof self !== 'undefined' ? self : this);

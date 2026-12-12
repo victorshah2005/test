@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scrap desk</title>
-<meta name="claude:search" content="A working toolkit for buying and selling scrap metal: build a load and get an estimated yard ticket priced from copper, aluminium and steel market anchors, identify a grade with a step-by-step magnet and colour guide, learn trade code names like Barley and Birch, see the metal inside a car and a GPU server, decide whether stripping wire pays or holding for a better price is worth it, and simulate a small scrap yard's month with price risk. Styled like a copper-toned weigh ticket with market notes and sources. Similar to a scrap price calculator or yard profitability model.">
+<meta name="claude:search" content="A working toolkit for buying and selling scrap metal: build a load and get an estimated yard ticket priced from copper, aluminium and steel market anchors, identify a grade with a step-by-step magnet and colour guide, learn trade code names like Barley and Birch, take a quiz, see the metal inside a car and a GPU server, decide whether stripping wire pays or holding for a better price is worth it, and simulate a small scrap yard's month with price risk. Styled like a copper-toned weigh ticket with market notes and sources. Similar to a scrap price calculator or yard profitability model.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -107,6 +107,7 @@ label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
 .bar div i{display:block;height:100%;background:var(--cu)}
 .td{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:4px 10px;font-size:14px;align-items:center}.td .tb{grid-column:1/-1;height:12px;background:var(--line);border-radius:3px;overflow:hidden}.td .tb i{display:block;height:100%}.td b{text-align:right}.td small{color:var(--mute);grid-column:1/-1;margin-top:-2px}
 .fan{position:relative;height:34px;background:var(--line);border-radius:6px;margin:6px 0 14px}.fan i{position:absolute;top:0;bottom:0;background:var(--cu);opacity:.35;border-radius:6px}.fan b{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}.fan s{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--vg)}
+.id-opts button.ok{border-color:var(--vg);background:light-dark(#e3f4f0,#16312d)}.id-opts button.no{border-color:light-dark(#b3261e,#ff8a80);background:light-dark(#fbe7e5,#3a1d1b)}.id-opts button:disabled{cursor:default;opacity:1}
 .tor{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr) 84px;gap:10px;align-items:center;font-size:14px}.tor .tr{position:relative;height:18px;background:var(--line);border-radius:4px}.tor .tr i{position:absolute;top:0;bottom:0}.tor .tr s{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.tor b{text-align:right;white-space:nowrap}
 .bar b{text-align:right}
 svg text{font:13px Archivo,sans-serif;fill:var(--mute)}
@@ -187,7 +188,7 @@ footer{font-size:14px;color:var(--mute)}
  </div>
 </div>
 <nav class="scroll" aria-label="Sections">
- <a href="#ticket">Ticket</a><a href="#identify">Identify a grade</a><a href="#teardown">Teardown</a><a href="#wire">Strip or sell</a><a href="#hold">Sell or wait</a><a href="#yard">Yard simulator</a><a href="#market">Market</a><a href="#future">Where scrap comes from</a><a href="#talk">Trade talk</a><a href="#rules">Rules</a><a href="#sources">Sources</a>
+ <a href="#ticket">Ticket</a><a href="#identify">Identify a grade</a><a href="#teardown">Teardown</a><a href="#wire">Strip or sell</a><a href="#hold">Sell or wait</a><a href="#yard">Yard simulator</a><a href="#market">Market</a><a href="#future">Where scrap comes from</a><a href="#talk">Trade talk</a><a href="#quiz">Test yourself</a><a href="#rules">Rules</a><a href="#sources">Sources</a>
 </nav>
 </div>
 </header>
@@ -397,6 +398,24 @@ footer{font-size:14px;color:var(--mute)}
   <div class="panel card"><h3>Scale house and yard</h3><p>Weighing, grading and paying sellers; running loaders and shears. The fastest way to learn grades by eye, and where most people start.</p></div>
   <div class="panel card"><h3>Buyer or trader</h3><p>Buys from industrial accounts and smaller yards, sells to mills, smelters and brokers. Pay usually tracks the margin you make; needs grades, prices and relationships.</p></div>
   <div class="panel card"><h3>Operations and compliance</h3><p>Permits, theft-law record keeping, safety and environmental programmes. Growing as rules on batteries, converters and stormwater tighten.</p></div>
+ </div>
+</div>
+</section>
+
+<section class="band vgband" id="quiz">
+<div class="wrap grid2">
+ <div>
+  <h2>Test yourself before the interview</h2>
+  <p>Sixteen questions on grades, units, trade codes, tariffs, rules and the numbers on this page. Each answer comes with the reason, so a wrong answer still teaches you something.</p>
+  <div class="verdict" id="qzScore"></div>
+  <div class="chips"><button id="qzRestart">Start again in a new order</button></div>
+ </div>
+ <div class="panel" aria-live="polite">
+  <div class="note" id="qzPos"></div>
+  <div class="id-q" id="qzQ"></div>
+  <div class="id-opts" id="qzO"></div>
+  <p id="qzWhy" style="margin-top:12px"></p>
+  <div class="chips"><button class="pri" id="qzNext">Next question</button></div>
  </div>
 </div>
 </section>
@@ -706,7 +725,40 @@ footer{font-size:14px;color:var(--mute)}
     return { pWin, p10: q(-1.2815515655), p50: q(0), p90: q(1.2815515655), cost, expected: value * Math.exp(mu * t) - cost };
   }
 
-  const api = { LB_PER_T, LB_PER_GT, LB_PER_NT, ANCHORS, GRADES, anchorPerLb, ratio, price, valueLoad, wire, rng, normal, realisedVol, yard, yardRisk, dataCentreCopper, trip, UPGRADES, upgrades, sensitivity, TEARDOWNS, teardown, median, localFactors, ncdf, hold };
+
+  // Quiz bank: q, options, a = index of the right option, why = explanation. Facts match the page's sources.
+  const QUIZ = [
+    { q: 'Clean, shiny, uncoated copper wire, 12 gauge, no insulation. Which grade?', o: ['#1 copper', 'Bare bright', '#2 copper', 'Insulated wire'], a: 1, why: 'Bare, unalloyed, uncoated wire no thinner than 16 gauge is bare bright (code Barley), the top copper grade.' },
+    { q: 'Copper pipe with soldered elbows still attached. Which grade?', o: ['Bare bright', '#1 copper', '#2 copper', 'Red brass'], a: 2, why: 'Solder and fittings make it #2. Cutting the joints off can move the clean pipe up to #1.' },
+    { q: 'A magnet sticks hard to what looks like a stainless steel pan. What is it most likely?', o: ['304 stainless', '316 stainless', '400-series stainless', 'Aluminium'], a: 2, why: '300-series stainless is non-magnetic or only slightly magnetic. A strong pull means 400-series, which yards pay near steel prices.' },
+    { q: 'Mills settle steel scrap per gross ton. How many pounds is that?', o: ['2,000', '2,204.6', '2,240', '1,000'], a: 2, why: 'A gross (long) ton is 2,240 lb. Yards quote the public per net ton (2,000 lb), a 12% difference.' },
+    { q: 'What does "Barley at COMEX minus 20" mean?', o: ['20% under COMEX', '20 cents a pound under COMEX', '$20 a ton under COMEX', '20 days after COMEX settles'], a: 1, why: 'Copper scrap is quoted as cents per pound under the COMEX futures price.' },
+    { q: 'Which ISRI code name means yellow brass?', o: ['Honey', 'Ebony', 'Birch', 'Talk'], a: 0, why: 'Honey is yellow brass, Ebony is red brass, Birch is #2 copper wire and Talk is aluminium/copper radiators.' },
+    { q: 'Window frames made of aluminium extrusion: what lowers the price most?', o: ['Being painted', 'Glass, rubber, screws and thermal breaks left in', 'Being bent', 'Being dusty'], a: 1, why: 'Attachments contaminate the melt, so the yard pays a lower "dirty" price. Painted extrusion pays a little less; attachments cost more.' },
+    { q: 'Why does red brass pay more than yellow brass?', o: ['It is heavier', 'It contains more copper (about 85%)', 'It is rarer', 'It is easier to melt'], a: 1, why: 'Red brass is about 85% copper; yellow brass is about 60 to 70%. Price follows copper content.' },
+    { q: 'Under the August 2025 copper tariff, how was copper scrap treated?', o: ['50% tariff', '25% tariff', 'Excluded from the tariff', 'Banned from import'], a: 2, why: 'Copper scrap, ores, cathodes and anodes were left out; the order planned a 25% domestic-sales rule for high-quality scrap instead.' },
+    { q: 'A fridge arrives at the scale. What must happen before it is scrapped?', o: ['Nothing', 'The refrigerant must be recovered by a certified technician', 'The paint must be stripped', 'It must be cut in half'], a: 1, why: 'EPA Section 608 requires refrigerant recovery before appliances are scrapped.' },
+    { q: 'Which of these should a yard refuse from a member of the public?', o: ['Aluminium cans', 'A manhole cover', 'Copper pipe from a remodel', 'A lawnmower deck'], a: 1, why: 'Manhole covers, utility wire, guardrails and cemetery bronze are classic stolen items that yards refuse.' },
+    { q: 'In a 2011-era car, which is worth more as scrap?', o: ['All the steel and iron', 'The aluminium and copper together', 'The lead battery', 'They are about equal'], a: 1, why: 'Steel and iron are about 60% of the weight but under 40% of the metal value; aluminium and copper, about a tenth of the weight, are worth more.' },
+    { q: 'Most of the weight of a GPU rack server is…', o: ['Copper', 'Gold', 'Steel', 'Aluminium'], a: 2, why: 'About 70% steel by weight (Lenovo SR670). The value is in reuse and circuit boards, not the metal.' },
+    { q: 'Your insulated wire is 80% copper. Stripping it is worth doing when…', o: ['Always', 'The extra money divided by the hours beats what your time is worth', 'Copper is above $5', 'Never'], a: 1, why: 'Compare the gain per hour with your hourly value. Thin, low-recovery wire usually is not worth stripping by hand.' },
+    { q: 'With no view on the market and no holding costs, waiting to sell copper beats selling now…', o: ['Exactly 50% of the time', 'A little under 50% of the time', 'More than 50%', 'Never'], a: 1, why: 'Under a log-normal price model the median outcome is below the average, so waiting wins slightly less than half the time.' },
+    { q: 'What makes a small yard\'s monthly profit most sensitive, in the simulator?', o: ['Rent', 'Steel spread and steel volume', 'Insurance', 'The price of cans'], a: 1, why: 'Ferrous is most of the tonnage, so the steel spread and volume swing the result most. A yard lives on ferrous volume and buying discipline.' }
+  ];
+  // Score a set of answers: answers[i] is the chosen option index (or undefined if unanswered).
+  function score(answers, bank) {
+    let right = 0, done = 0;
+    bank.forEach((x, i) => { if (answers[i] !== undefined) { done++; if (answers[i] === x.a) right++; } });
+    return { right, done, total: bank.length };
+  }
+  // Shuffled order of indices 0..n-1, repeatable for a seed (Fisher-Yates).
+  function shuffle(n, seed) {
+    const r = rng(seed), out = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+    return out;
+  }
+
+  const api = { LB_PER_T, LB_PER_GT, LB_PER_NT, ANCHORS, GRADES, anchorPerLb, ratio, price, valueLoad, wire, rng, normal, realisedVol, yard, yardRisk, dataCentreCopper, trip, UPGRADES, upgrades, sensitivity, TEARDOWNS, teardown, median, localFactors, ncdf, hold, QUIZ, score, shuffle };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Scrap = api;
 })(typeof self !== 'undefined' ? self : this);
 
@@ -923,6 +975,33 @@ $('qIn').addEventListener('input', e => { const id = e.target.id.slice(2); const
 $('qClear').onclick = () => { Q = {}; QG.forEach(([id]) => { $('q_' + id).value = ''; }); calib(); drawAllPrices(); };
 function drawAllPrices() { drawTicket(); drawId(); drawWire(); drawCodes(); }
 
+
+/* ---------- quiz ---------- */
+let QZ = store.get('quiz', { seed: 1, i: 0, ans: {} });
+function drawQuiz() {
+  const order = S.shuffle(S.QUIZ.length, QZ.seed), n = order.length;
+  const sc = S.score(order.map((_, k) => QZ.ans[k]), order.map(j => S.QUIZ[j]));
+  $('qzScore').textContent = sc.done ? `${sc.right} of ${sc.done} right so far` : '';
+  if (QZ.i >= n) {
+    $('qzPos').textContent = 'Done';
+    $('qzQ').textContent = `You scored ${sc.right} out of ${n}.`;
+    $('qzO').innerHTML = ''; $('qzWhy').textContent = sc.right >= 13 ? 'Strong: you know the basics a yard would expect.' : 'Go back over the sections behind the ones you missed, then try again.';
+    $('qzNext').hidden = true; store.set('quiz', QZ); return;
+  }
+  const x = S.QUIZ[order[QZ.i]], got = QZ.ans[QZ.i];
+  $('qzPos').textContent = `Question ${QZ.i + 1} of ${n}`;
+  $('qzQ').textContent = x.q;
+  const perm = S.shuffle(4, QZ.seed * 31 + order[QZ.i]);  // options in a new order too, so the answer isn't always in the same slot
+  $('qzO').innerHTML = perm.map(k => `<button data-k="${k}" class="${got === undefined ? '' : k === x.a ? 'ok' : k === got ? 'no' : ''}"${got === undefined ? '' : ' disabled'}><b>${x.o[k]}</b></button>`).join('');
+  $('qzWhy').textContent = got === undefined ? '' : (got === x.a ? 'Right. ' : 'Not quite. ') + x.why;
+  $('qzNext').hidden = got === undefined;
+  $('qzNext').textContent = QZ.i === n - 1 ? 'See my score' : 'Next question';
+  store.set('quiz', QZ);
+}
+$('qzO').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; QZ.ans[QZ.i] = +b.dataset.k; drawQuiz(); $('qzNext').focus(); });
+$('qzNext').onclick = () => { QZ.i++; drawQuiz(); };
+$('qzRestart').onclick = () => { QZ = { seed: (QZ.seed % 9973) + 1, i: 0, ans: {} }; $('qzNext').hidden = false; drawQuiz(); };
+
 /* ---------- teardown ---------- */
 const TDTXT = {
   car: ['The average car on US roads was 12.8 years old in 2025 (S&P Global Mobility), so the cars reaching yards now were mostly built around 2011 or earlier. Steel and iron are 60% of the weight but under 40% of the metal value; the aluminium and copper, about a tenth of the weight, are worth more. In practice a yard buys a whole car by weight and sends it to a shredder, which separates steel by magnet and the non-ferrous metals by eddy current and sensors; the non-metal 28% becomes shredder residue that costs money to landfill.',
@@ -1112,7 +1191,7 @@ $('copyTk').onclick = async () => {
     `Total ${num(v.lb)} lb, about ${usd(v.mid, 2)} (range ${usd(v.low)} to ${usd(v.high)})`, `Anchors: COMEX ${A.comex} $/lb, LME Al ${A.lmeAl} $/t, HMS ${A.hms} $/gt`].join('\n');
   try { await navigator.clipboard.writeText(txt); $('copyMsg').textContent = 'Copied'; } catch (e) { $('copyMsg').textContent = 'Copy was blocked by the browser'; }
 };
-calib(); drawAnchors(); drawRows(); drawTicket(); drawId(); wireUI(); drawWire(); yUI(); drawYard(); drawLadder(); drawFuture(); drawCodes(); drawTd(); drawHold();
+calib(); drawAnchors(); drawRows(); drawTicket(); drawId(); wireUI(); drawWire(); yUI(); drawYard(); drawLadder(); drawFuture(); drawCodes(); drawTd(); drawHold(); drawQuiz();
 }
 </script>
 </body>

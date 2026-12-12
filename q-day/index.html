@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Q-Day countdown</title>
-<meta name="claude:search" content="An interactive explainer on when quantum computers could break today's public-key encryption. It charts falling estimates of the qubits needed to crack RSA-2048 against the growth of real machines, runs an exact in-browser simulation of Shor's factoring algorithm on small numbers, has a harvest-now-decrypt-later risk calculator based on Mosca's inequality, a toy learning-with-errors puzzle showing why the new post-quantum locks hold, a look at how much bitcoin has exposed keys, a timeline of post-quantum migration deadlines, and the maths of why bigger RSA keys don't help. Steel-grey control-room look with red highlights.">
+<meta name="claude:search" content="An interactive explainer on when quantum computers could break today's public-key encryption. It charts falling estimates of the qubits needed to crack RSA-2048 against the growth of real gate-based processors, compares physical, logical and error-rate gaps with a surface-code calculator, calculates exactly what Shor's factoring algorithm would measure on small numbers, has a harvest-now-decrypt-later risk calculator based on Mosca's inequality, a toy learning-with-errors puzzle showing why the new post-quantum locks hold, a look at how much bitcoin has exposed keys, a timeline of post-quantum migration deadlines, and the maths of why bigger RSA keys don't help. Steel-grey control-room look with red highlights.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -35,9 +35,9 @@ nav a:hover,nav a:focus-visible{background:var(--red);color:#fff;outline:none}
 .red{color:var(--red)}
 .mute{color:var(--mute)}
 .strips{display:grid;gap:2px;margin-top:20px;background:var(--line);border:2px solid var(--ink)}
-.strip{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 14px;background:var(--panel)}
+.strip{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 14px;background:var(--panel)}
 .strip b{font:700 22px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.strip span{font-size:14px;color:var(--mute)}
+.strip span{font-size:14px;color:var(--mute);flex:1 1 12em}
 .chartbox{background:var(--panel);border:2px solid var(--ink);padding:12px}
 svg{display:block;width:100%;overflow:visible}
 svg text{font:12px Inter,sans-serif;fill:var(--mute)}
@@ -78,27 +78,28 @@ footer li{margin:4px 0}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<nav aria-label="Sections"><div class="scroll"><a href="#gap">The gap</a><a href="#shor">Factor it yourself</a><a href="#mosca">Are you late?</a><a href="#breaks">What breaks</a><a href="#noise">New locks</a><a href="#bitcoin">Bitcoin</a><a href="#deadlines">Deadlines</a><a href="#proof">The maths</a><a href="#sources">Sources</a></div></nav>
+<nav aria-label="Sections"><div class="scroll"><a href="#gap">The gap</a><a href="#quality">Quality gap</a><a href="#shor">Factor it yourself</a><a href="#mosca">Are you late?</a><a href="#breaks">What breaks</a><a href="#noise">New locks</a><a href="#bitcoin">Bitcoin</a><a href="#deadlines">Deadlines</a><a href="#proof">The maths</a><a href="#sources">Sources</a></div></nav>
 
 <section class="band" id="gap"><div class="wrap">
 <div class="hero">
 <div>
-<h1>The bar for breaking RSA keeps falling toward the machines</h1>
-<p>In 2012 cracking a 2048-bit RSA key looked like a billion-qubit job. In October 2026 a published design needs <b>22,593</b>. The largest machines are climbing from below.</p>
-<div class="big red" id="gapX">14×<small> gap</small></div>
-<p class="mute" style="margin-top:6px">between the leanest published RSA-2048 design and the biggest qubit array reported, December 2026</p>
+<h1>Breaking RSA now looks 44,000 times cheaper than in 2012</h1>
+<p>In 2012 cracking a 2048-bit RSA key looked like a billion-qubit job. In October 2026 a published design needs <b>22,593</b>. Hardware must still get far bigger and, above all, far less error-prone.</p>
+<div class="big red" id="gapX" style="font-size:clamp(56px,7vw,96px)">44,000×</div>
+<p class="mute" style="margin-top:6px">fall in the qubits a published RSA-2048 design needs, from 1 billion (2012) to 22,593 (2026), through better algorithms and error-correcting codes. Raw count is the easy gap: <a href="#quality">quality is the hard one</a>.</p>
 <div class="strips">
 <div class="strip"><span>Qubits needed, Alice &amp; Bob design, Oct 2026</span><b class="red">22,593</b></div>
-<div class="strip"><span>Largest machine, physical qubits (Infleqtion)</span><b>1,600</b></div>
-<div class="strip"><span>Most verified error-corrected logical qubits (QuEra)</span><b>96</b></div>
+<div class="strip"><span>Largest gate-based processor, physical qubits (IBM Condor, 2023)</span><b>1,121</b></div>
+<div class="strip"><span>Logical qubits needed, Gidney 2025 / most shown (QuEra)</span><b><span class="red" style="font:inherit;color:var(--red)">1,399</span> / 96</b></div>
 <div class="strip"><span>Browser traffic to Cloudflare already post-quantum</span><b>70%+</b></div>
 </div>
 </div>
 <div>
 <div class="chartbox">
-<svg id="gapChart" height="420" role="img" aria-label="Log chart: estimated qubits to break RSA-2048 falling from a billion in 2012 to 22,593 in 2026, while the largest machines rise from 5 qubits in 2016 to 1,600 in 2026"></svg>
+<svg id="gapChart" height="420" role="img" aria-label="Log chart: estimated qubits to break RSA-2048 falling from a billion in 2012 to 22,593 in 2026, while the largest gate-based processors rose from 5 qubits in 2016 to 1,121 in 2023"></svg>
+<p class="note" style="margin:6px 0 0">Filled squares: record gate-based processors (fitted). Dots: recent error-correction machines. Open squares: neutral-atom arrays, not all of whose atoms have been used in a computation (not fitted).</p>
 </div>
-<div class="ctl" role="group" aria-label="Which estimates to fit">
+<div class="ctl" id="estGrp" role="group" aria-label="Which estimates to fit">
 <button id="setAll" aria-pressed="true">All estimates</button>
 <button id="setSurf" aria-pressed="false">Surface-code only</button>
 <button id="setLean" aria-pressed="false">2026 designs only</button>
@@ -110,14 +111,37 @@ footer li{margin:4px 0}
 <div class="ctl" role="group" aria-label="Do estimates keep falling"><button id="kf" aria-pressed="true">Estimates keep falling</button><button id="ks" aria-pressed="false">Estimates freeze at 22,593</button></div>
 <p id="wiTxt" style="margin:0;font-weight:600"></p>
 </div>
-<p class="note">Straight lines on a log chart are a habit, not a law. Physical qubits from different technologies are not equal: the cat-qubit design assumes bit-flips almost never happen, and neutral-atom designs run a thousand times slower per step. The shaded band is the 80% range of the crossing year from the scatter of the points themselves, which understates the real uncertainty.</p>
+<p class="note">Straight lines on a log chart are a habit, not a law. Physical qubits from different technologies are not equal: the cat-qubit design assumes bit-flips almost never happen, and neutral-atom designs run a thousand times slower per step. The shaded band spans the crossings from many different fits: every estimate set, each with one point dropped, and a processor record that stays stuck.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band dark" id="quality"><div class="wrap">
+<h2>Counting qubits is the easy part; the real gap is thirteen zeros of reliability</h2>
+<p>A code-breaking run is billions of operations that must all come out right. Every design above assumes qubits that fail about once in a thousand operations, bundled by error correction into "logical" qubits that fail far less. The chart's naive crossing compares raw counts across different technologies; these three gaps compare like with like.</p>
+<div id="gaps3" style="margin-top:18px"></div>
+<div class="grid2" style="margin-top:24px">
+<div class="card">
+<h3>How big must each logical qubit be?</h3>
+<p>In a surface code, each step up in code distance (by 2) divides the logical error by a factor Λ. Google's Willow chip measured Λ ≈ 2.14 with a 0.143% error per cycle at distance 7. Hardware at the 0.1% error rate the RSA designs assume would reach Λ near 10.</p>
+<label for="sl">Error suppression per distance step, Λ = <output id="olam">2.14</output></label>
+<input type="range" id="sl" min="1.5" max="12" step="0.01" value="2.14">
+<div class="presets" role="group" aria-label="Λ presets"><button data-l="2.14">Willow, measured 2024</button><button data-l="4">Twice as good</button><button data-l="10">At the 0.1% assumption</button></div>
+<div class="stat" id="lamStat" style="margin-top:12px"></div>
+<p id="lamTxt" style="font-weight:600"></p>
+</div>
+<div class="card">
+<h3>The arithmetic</h3>
+<p>Gidney's 2025 construction uses 1,399 logical qubits for about five days at one error-correction cycle per microsecond: 1,399 × 4.3×10<sup>11</sup> ≈ 6×10<sup>14</sup> qubit-cycles. For a 90% chance of no logical fault, each qubit-cycle may fail with probability at most 0.1 / 6×10<sup>14</sup> ≈ 1.7×10<sup>−16</sup>.</p>
+<p>With ε(<i>d</i>) = 1.43×10<sup>−3</sup> · Λ<sup>−(<i>d</i>−7)/2</sup>, the smallest odd distance that gets there is <i>d</i> = 7 + 2⌈log(ε<sub>7</sub>/ε<sub>target</sub>) / log Λ⌉, and a rotated surface-code patch uses 2<i>d</i><sup>2</sup> − 1 physical qubits.</p>
+<p class="note">This plain model ignores magic-state factories and routing, which add qubits, and Gidney's yoked codes and magic-state cultivation, which remove more. At Λ = 10 it lands at about 3 million, within a factor of three of his optimised "under a million". The point survives either way: at today's measured Λ the same job needs tens of millions of qubits, so better qubits shrink the machine faster than more qubits fill it.</p>
 </div>
 </div>
 </div></section>
 
 <section class="band alt" id="shor"><div class="wrap">
 <h2>Factor a number the way a quantum computer would</h2>
-<p>Shor's algorithm turns factoring into finding the period of <i>a<sup>x</sup></i> mod <i>N</i>. A quantum computer evaluates every <i>x</i> at once, then a quantum Fourier transform makes the wrong answers cancel and the multiples of 1/period pile up. This panel simulates the whole register exactly, every amplitude, in your browser.</p>
+<p>Shor's algorithm turns factoring into finding the period of <i>a<sup>x</sup></i> mod <i>N</i>. A quantum computer evaluates every <i>x</i> at once, then a quantum Fourier transform makes the wrong answers cancel and the multiples of 1/period pile up. This panel calculates exactly what a perfect quantum computer would measure. To do that it first finds the period the slow classical way, which is the step the quantum machine avoids, so it shows the odds rather than replacing the hardware.</p>
 <div class="grid2" style="margin-top:18px">
 <div class="card">
 <div class="ctl">
@@ -142,7 +166,7 @@ footer li{margin:4px 0}
 <div class="log" id="log" aria-live="polite"></div>
 </div>
 </div>
-<p class="note">The largest choices simulate 30 qubits, over a billion amplitudes, without storing them. Real hardware has done this only for tiny cases (15 and 21), and with shortcuts that already knew the answer. The simulation here is exact because classical memory still holds 2<sup>t+n</sup> amplitudes for small <i>N</i>; for a 2048-bit key that number has more digits than there are atoms in the universe.</p>
+<p class="note">The largest choices describe a 30-qubit register, over a billion amplitudes, without storing them. Real hardware has done this only for tiny cases (15 and 21), and with shortcuts that already knew the answer. The calculation works only because the period is found classically first, which is easy for small <i>N</i>; for a 2048-bit key the register would have 2<sup>6000+</sup> amplitudes and the period is out of classical reach.</p>
 </div></section>
 
 <section class="band" id="mosca"><div class="wrap">
@@ -161,7 +185,7 @@ footer li{margin:4px 0}
 <div><label for="sy">Years to switch every system to new encryption (y)</label><div class="row"><input type="range" id="sy" min="0" max="20" value="5"><output id="oy">5</output></div></div>
 <div class="big" id="pBig" style="margin-top:12px">0%</div>
 <p id="pTxt" style="font-weight:600"></p>
-<p class="note">Chance that a cryptographically relevant quantum computer arrives within x + y years of early 2026, from the range given by 26 experts to the Global Risk Institute (2025 report: 28–49% within 10 years, 51–70% within 15), fitted with log-normal curves. Red is the more alarmed end of that range, black the calmer end.</p>
+<p class="note">Chance that a cryptographically relevant quantum computer arrives within x + y years of early 2026, from the Global Risk Institute's 2025 survey of 26 experts, which summarises their view as "quite possible (28–49%)" within 10 years and "likely (51–70%)" within 15; log-normal curves are fitted through both ends of each range. Red is the more alarmed end of that range, black the calmer end.</p>
 </div>
 <div class="card">
 <svg id="moscaChart" height="320" role="img" aria-label="Probability of a cryptographically relevant quantum computer by year, with your exposure window marked"></svg>
@@ -202,7 +226,7 @@ footer li{margin:4px 0}
 <div class="big red">7.12 M<small> BTC</small></div>
 <p class="mute" style="margin-top:6px">with exposed keys: about 35.4% of supply, Glassnode estimate via Binance Research, 4 Dec 2026</p>
 <div id="btcBar" style="margin-top:16px"></div>
-<p class="note">BIP 360 and BIP 361, which would move coins to quantum-safe outputs, are proposals only; contributors aim for draft signature specs by end of January 2027.</p>
+<p class="note">Exchange reuse (11.6 points) and total reuse (25.8 points) are from the source; the other rows are the differences. BIP 360 and BIP 361, which would move coins to quantum-safe outputs, are proposals only; contributors aim for draft signature specs by end of January 2027.</p>
 </div>
 <div>
 <h3>The race against the next block</h3>
@@ -231,7 +255,7 @@ footer li{margin:4px 0}
 <div class="steps">
 <div class="card"><h3>Grover's speed-up is the best possible</h3>
 <p>Searching 2<sup>k</sup> keys with a black box needs at least about (π/4)·2<sup>k/2</sup> quantum queries. Proof sketch (Bennett, Bernstein, Brassard and Vazirani, 1997): after <i>T</i> queries the state for "key is <i>x</i>" differs from the no-key state by at most 2<i>T</i>·√(weight the algorithm put on <i>x</i>). Those weights add to <i>T</i> over all 2<sup>k</sup> keys, so by Cauchy–Schwarz the total distance is at most 2<i>T</i>·2<sup>k/2</sup>. Telling every key apart needs that total to be about 2<sup>k</sup>, so <i>T</i> ≥ Ω(2<sup>k/2</sup>). AES-256 keeps 128 bits of security, out of reach forever by any physics we know.</p></div>
-<div class="card"><h3>The simulation above is exact, not sampled</h3>
+<div class="card"><h3>The factoring panel is exact, given the period</h3>
 <p>After the work register is read, the counting register is an equal mix of <i>x</i><sub>0</sub>, <i>x</i><sub>0</sub>+<i>r</i>, <i>x</i><sub>0</sub>+2<i>r</i>, … The Fourier transform turns each into a geometric series with the closed form sin²(<i>mθ</i>/2)/sin²(<i>θ</i>/2), where <i>θ</i> = 2π<i>cr</i>/2<sup>t</sup>. Summing over the <i>r</i> starting points gives every outcome's probability to machine precision, which is how the page states an exact chance per shot. Checked against a brute-force state-vector simulation for <i>N</i> = 15, 21, 33 and 35: the largest difference in any probability is 7×10<sup>−14</sup>, rounding error.</p></div>
 <div class="card"><h3>Why the crossing year is so uncertain</h3>
 <p>Two lines log <i>q</i> = <i>a</i><sub>i</sub> + <i>b</i><sub>i</sub><i>t</i> meet at <i>t</i>* = (<i>a</i><sub>1</sub>−<i>a</i><sub>2</sub>)/(<i>b</i><sub>2</sub>−<i>b</i><sub>1</sub>). The error in <i>t</i>* scales with 1/(<i>b</i><sub>2</sub>−<i>b</i><sub>1</sub>): the closer the two slopes, the wilder the date. <span id="dmTxt"></span></p></div>
@@ -262,11 +286,11 @@ const EST=[
  {y:2026.83,q:22593,who:'Pappalardo et al. (Alice & Bob)',t:'3.1 days',code:'cat',lab:'22,593'}
 ];
 const HW=[
- {y:2016.3,q:5,who:'IBM'},{y:2017.9,q:50,who:'IBM'},{y:2019.8,q:53,who:'Google Sycamore'},
- {y:2021.9,q:127,who:'IBM Eagle'},{y:2022.9,q:433,who:'IBM Osprey'},{y:2023.8,q:1180,who:'Atom Computing'},
- {y:2023.95,q:1121,who:'IBM Condor'},{y:2026.88,q:1600,who:'Infleqtion'}
+ {y:2016.3,q:5,who:'IBM Quantum Experience'},{y:2019.8,q:53,who:'Google Sycamore'},
+ {y:2021.9,q:127,who:'IBM Eagle'},{y:2022.9,q:433,who:'IBM Osprey'},{y:2023.95,q:1121,who:'IBM Condor'}
 ];
-const ARR={y:2025.7,q:6100,who:'Caltech atom array (not yet computing)'};
+const WORK=[{y:2025.87,q:98,who:'Quantinuum Helios (48 logical qubits)'},{y:2026.05,q:448,who:'QuEra, 96 logical qubits (Nature, Jan 2026)'}];
+const ARRS=[{y:2023.8,q:1180,who:'Atom Computing array'},{y:2025.7,q:6100,who:'Caltech atom array (not yet computing)'},{y:2025.95,q:1600,who:'Infleqtion array (computations so far use far fewer)'}];
 let estSet='all';
 
 /* ---------- regression ---------- */
@@ -280,7 +304,7 @@ function fit(pts){
 }
 let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 const gauss=()=>{let u=0,v=0;while(!u)u=rnd();v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
-function crossing(A,B){
+function crossingUnused(A,B){
  const solve=(a1,b1,m1,a2,b2,m2)=>{const d=b2-b1;return d<=0?Infinity:(a1-a2-b1*m1+b2*m2)/d};
  const c=solve(A.my,A.b,A.mx,B.my,B.b,B.mx);
  seed=7;const s=[];
@@ -291,49 +315,79 @@ function crossing(A,B){
 
 /* ---------- gap chart ---------- */
 const svg=$('#gapChart');
+const anchor=F=>({my:Math.log10(1121),mx:2026.95,b:F.b,f:x=>Math.log10(1121)+F.b*(x-2026.95)});
+function crossOf(A,B){const d=B.b-A.b;return d<=0?Infinity:(A.my-B.my-A.b*A.mx+B.b*B.mx)/d}
+function crossRange(){
+ const out=[];
+ for(const set of ['all','surf','lean']){
+  const pts=EST.filter(p=>set==='all'||(set==='surf'?p.code==='surface':p.y>2026));
+  for(let i=-1;i<pts.length;i++){if(i>=0&&pts.length<=3)continue;const P=pts.filter((_,k)=>k!==i),A=fit(P);
+   for(let j=-1;j<HW.length;j++){const H=HW.filter((_,k)=>k!==j);out.push(crossOf(A,anchor(fit(H))))}
+   // hardware record stalls at 1,121
+   const t=A.b<0?A.mx+(Math.log10(1121)-A.my)/A.b:Infinity;out.push(t)}
+ }
+ const f=out.filter(Number.isFinite);return{lo:Math.min(...f),hi:Math.max(...out)};
+}
+const CR=crossRange();
 function drawGap(){
  const W=svg.clientWidth;if(W<50)return;const H=svg.clientHeight||420,L=46,R=12,T=14,B=30;
  const x0=2011,x1=2040,yMin=0,yMax=10;
  const X=x=>L+(x-x0)/(x1-x0)*(W-L-R),Y=v=>T+(yMax-v)/(yMax-yMin)*(H-T-B);
  const est=EST.filter(p=>estSet==='all'||(estSet==='surf'?p.code==='surface':p.y>2026));
- const A=fit(est),Bf=fit(HW),cr=crossing(A,Bf);lastFit=A;if(typeof whatIf==='function')setTimeout(whatIf);
+ const A=fit(est),Bh=fit(HW),Bf=anchor(Bh);lastFit=A;if(typeof whatIf==='function')setTimeout(whatIf);
  const red=css('--red'),ink=css('--hw'),line=css('--line');
  let g='';
- for(let v=0;v<=10;v+=1){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${line}" stroke-width="${v%3?0.5:1}"/>`;if(v%1===0&&(W>500||v%2===0))g+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${['1','10','100','1k','10k','100k','1M','10M','100M','1bn','10bn'][v]}</text>`}
+ for(let v=0;v<=10;v+=1){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${line}" stroke-width="${v%3?0.5:1}"/>`;if(W>500||v%2===0)g+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${['1','10','100','1k','10k','100k','1M','10M','100M','1bn','10bn'][v]}</text>`}
  for(let x=2015;x<=2040;x+=5)g+=`<text x="${X(x)}" y="${H-8}" text-anchor="middle">${x}</text><line x1="${X(x)}" x2="${X(x)}" y1="${H-B}" y2="${H-B+4}" stroke="${line}"/>`;
- const cy=Number.isFinite(cr.c)?Math.min(cr.c,x1):x1;
- if(Number.isFinite(cr.lo)&&cr.lo<x1){const lo=Math.max(cr.lo,2026.9),hi=Math.min(Number.isFinite(cr.hi)?cr.hi:x1,x1);g+=`<rect x="${X(lo)}" y="${T}" width="${Math.max(0,X(hi)-X(lo))}" height="${H-T-B}" fill="${red}" opacity=".1"/>`}
- // fit lines
- const ln=(F,xa,xb,c,dash)=>`<line x1="${X(xa)}" y1="${Y(F.f(xa))}" x2="${X(xb)}" y2="${Y(F.f(xb))}" stroke="${c}" stroke-width="2" ${dash?'stroke-dasharray="6 5"':''}/>`;
- const ea=Math.min(...est.map(p=>p.y));
- g+=ln(A,ea,cy,red,true)+ln(Bf,2016.3,cy,ink,true);
- if(cy<x1){g+=`<line x1="${X(cy)}" x2="${X(cy)}" y1="${T}" y2="${H-B}" stroke="${red}" stroke-width="1.5"/><text x="${X(cy)+(X(cy)>W-120?-6:6)}" y="${T+14}" text-anchor="${X(cy)>W-120?'end':'start'}" style="fill:${red};font-weight:600">lines cross ${Math.round(cy)}</text>`}
- // points
+ const lo=Math.max(CR.lo,2027),hi=Math.min(CR.hi,x1);
+ g+=`<rect x="${X(lo)}" y="${T}" width="${Math.max(0,X(hi)-X(lo))}" height="${H-T-B}" fill="${red}" opacity=".1"/>`;
+ g+=`<text x="${X((lo+hi)/2)}" y="${H-B-8}" text-anchor="middle" style="fill:${red};font-weight:600">naive line crossings: ${Math.round(CR.lo)} to ${CR.hi>x1?'after '+x1:Math.round(CR.hi)}</text>`;
+ const ln=(F,xa,xb,c)=>`<line x1="${X(xa)}" y1="${Y(F.f(xa))}" x2="${X(xb)}" y2="${Y(F.f(xb))}" stroke="${c}" stroke-width="2" stroke-dasharray="6 5"/>`;
+ const ea=Math.min(...est.map(p=>p.y)),c=crossOf(A,Bf),end=Number.isFinite(c)?Math.min(Math.max(c,2027),x1):x1;
+ g+=ln(A,ea,end,red)+ln(Bh,2016.3,2023.95,ink)+`<line x1="${X(2023.95)}" y1="${Y(Math.log10(1121))}" x2="${X(2026.95)}" y2="${Y(Math.log10(1121))}" stroke="${ink}" stroke-width="2"/>`+ln(Bf,2026.95,end,ink);
  EST.forEach(p=>{const on=est.includes(p);g+=`<circle cx="${X(p.y)}" cy="${Y(Math.log10(p.q))}" r="6" fill="${on?red:'none'}" stroke="${red}" stroke-width="2"><title>${p.who}: ${fmt(p.q)} qubits, ${p.t}</title></circle>`;if(p.lab)g+=`<text x="${X(p.y)+9}" y="${Y(Math.log10(p.q))+(p.y>2026.5?20:-8)}" text-anchor="start" style="fill:${red};font-weight:600">${p.lab}</text>`});
  HW.forEach(p=>{g+=`<rect x="${X(p.y)-5}" y="${Y(Math.log10(p.q))-5}" width="10" height="10" fill="${ink}"><title>${p.who}: ${fmt(p.q)} physical qubits</title></rect>`});
- g+=`<rect x="${X(ARR.y)-5}" y="${Y(Math.log10(ARR.q))-5}" width="10" height="10" fill="none" stroke="${ink}" stroke-width="1.5"><title>${ARR.who}: 6,100 atoms</title></rect>`;
- g+=`<text x="${X(2016.6)}" y="${Y(0.7)}" style="fill:${ink};font-weight:600">biggest machines</text>`;
+ WORK.forEach(p=>{g+=`<circle cx="${X(p.y)}" cy="${Y(Math.log10(p.q))}" r="5" fill="${ink}"><title>${p.who}: ${fmt(p.q)} physical qubits</title></circle>`});
+ ARRS.forEach(p=>{g+=`<rect x="${X(p.y)-5}" y="${Y(Math.log10(p.q))-5}" width="10" height="10" fill="none" stroke="${ink}" stroke-width="1.5"><title>${p.who}: ${fmt(p.q)} atoms</title></rect>`});
+ g+=`<text x="${X(2016.6)}" y="${Y(0.7)}" style="fill:${ink};font-weight:600">largest gate-based processors</text>`;
  g+=`<text x="${X(2015)}" y="${Y(9.35)}" style="fill:${red};font-weight:600">qubits needed for RSA-2048</text>`;
  svg.innerHTML=g;
- const yr=Number.isFinite(cr.c)?Math.round(cr.c):null;
- const dm=document.getElementById('dmTxt');if(dm)dm.textContent=`With the points currently selected, the estimates fall ${Math.abs(A.b).toFixed(2)} orders of magnitude a year and machines grow ${Bf.b.toFixed(2)}, a combined closing speed of ${(Bf.b-A.b).toFixed(2)} per year. The ${est.length} estimates leave a slope uncertainty of ±${A.sb.toFixed(2)}, which alone moves the crossing by years. Pick "2026 designs only" above to watch the range blow up: three points from one year barely pin a slope.`;
- $('#crossTxt').textContent=yr?`Extrapolated naively, the lines meet around ${yr} (80% range ${Math.round(Math.max(cr.lo,2026))}–${Number.isFinite(cr.hi)&&cr.hi<2100?Math.round(cr.hi):'never'}). Treat that as the earliest date worth planning for, not a forecast.`:'With these points the lines do not meet.';
+ const dm=document.getElementById('dmTxt');if(dm)dm.textContent=`With the points currently selected, the estimates fall ${Math.abs(A.b).toFixed(2)} orders of magnitude a year and processors grow ${Bf.b.toFixed(2)}, a combined closing speed of ${(Bf.b-A.b).toFixed(2)} per year. The ${est.length} estimates leave a slope uncertainty of ±${A.sb.toFixed(2)}. Here the processor line restarts from today's real record (1,121, unchanged since 2023) at the historical growth rate. Dropping a single point, or letting the record stay stuck, moves the crossing anywhere from ${Math.round(CR.lo)} to ${CR.hi>2040?'past 2040':Math.round(CR.hi)}.`;
+ $('#crossTxt').textContent=`Fit straight lines through different subsets of these points and they cross anywhere from ${Math.round(CR.lo)} to ${CR.hi>2040?'after 2040':Math.round(CR.hi)}. One new paper moves the date by years, so this chart cannot give a date. The experts surveyed by the Global Risk Institute call a code-breaking machine "quite possible (28–49%)" within 10 years, around 2035, and "likely (51–70%)" within 15.`;
 }
 const roGap=new ResizeObserver(drawGap);roGap.observe(svg);
-[['#setAll','all'],['#setSurf','surf'],['#setLean','lean']].forEach(([id,v])=>$(id).addEventListener('click',()=>{estSet=v;document.querySelectorAll('#gap .ctl button').forEach(b=>b.setAttribute('aria-pressed',b.id===id.slice(1)));drawGap()}));
+[['#setAll','all'],['#setSurf','surf'],['#setLean','lean']].forEach(([id,v])=>$(id).addEventListener('click',()=>{estSet=v;document.querySelectorAll('#estGrp button').forEach(b=>b.setAttribute('aria-pressed',b.id===id.slice(1)));drawGap()}));
 
 let freeze=false,lastFit=null;const HD=Math.round(12*Math.log10(2)/fit(HW).b);
 function whatIf(){
  const d=+$('#sd').value;$('#od').textContent=d;
- const g=Math.log10(2)/(d/12),now=2026.9,h0=Math.log10(1600);
+ const g=Math.log10(2)/(d/12),now=2026.9,h0=Math.log10(1121);
  const F=lastFit;let yr;
  if(freeze||!F||F.b>=0){yr=now+(Math.log10(22593)-h0)/g}
  else{const e0=F.f(now);yr=now+(e0-h0)/(g-F.b)}
  const m=Math.round(yr*12),y=Math.floor(m/12);
- $('#wiTxt').textContent=`Then the machine and the requirement meet in about ${y}. `+`The record has historically doubled every ${HD} months, ${d<HD?'so this is faster than history':d>HD?'so this is slower than history':'which is this setting'}.`+' Size alone is not enough: the qubits must also hit the error rates each design assumes.';
+ $('#wiTxt').textContent=`If the 1,121-qubit record grew at that pace from today, count alone would meet the requirement in about ${y}. `+`The record has historically doubled every ${HD} months, ${d<HD?'so this is faster than history':d>HD?'so this is slower than history':'which is this setting'}.`+' That is a what-if about size only: the qubits must also reach the error rates each design assumes, which none yet do at scale.';
 }
 $('#sd').value=HD;$('#sd').addEventListener('input',whatIf);
 [['#kf',false],['#ks',true]].forEach(([id,v])=>$(id).addEventListener('click',()=>{freeze=v;$('#kf').setAttribute('aria-pressed',!v);$('#ks').setAttribute('aria-pressed',v);whatIf()}));
+
+/* ---------- quality gap ---------- */
+const G3=[
+ ['Physical qubits','22,593 to 1 million needed, depending on design','1,121 in the largest gate-based processor (IBM Condor)',Math.log10(22593/1121),Math.log10(1e6/1121),'Different technologies; the low end assumes cat qubits that barely bit-flip, never yet built at scale. Neutral-atom arrays hold up to 6,100 atoms but have not computed with all of them'],
+ ['Logical qubits','1,399 needed (Gidney 2025)','96 shown (QuEra, Jan 2026)',Math.log10(1399/96),Math.log10(1399/96),'The 96 used a distance-4 code; the RSA run needs distance about 25 or more'],
+ ['Failure rate per logical qubit per cycle','about 1.7×10⁻¹⁶ needed','1.43×10⁻³ shown (Google Willow, distance 7)',Math.log10(1.43e-3/1.7e-16),Math.log10(1.43e-3/1.7e-16),'Best measured logical memory; logical gates so far are worse']
+];
+$('#gaps3').innerHTML=G3.map(([t,need,have,lo,hi,n])=>`<div style="padding:12px 0;border-top:1px solid #343a40"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px"><b style="font:700 19px 'Inter Tight',sans-serif">${t}</b><b class="red" style="font:700 19px 'Inter Tight',sans-serif">${lo===hi?lo.toFixed(1):lo.toFixed(1)+'–'+hi.toFixed(1)} orders of magnitude to go</b></div><div class="bar" style="background:#262b30;margin:8px 0;height:18px"><i style="width:${lo/14*100}%;background:var(--red)"></i>${hi>lo?`<i style="left:${lo/14*100}%;width:${(hi-lo)/14*100}%;background:var(--red);opacity:.45"></i>`:''}</div><div style="font-size:14px">${have} · ${need}</div><div class="note">${n}</div></div>`).join('')+`<p class="note">Bar length is on one scale for all three, up to 14 orders of magnitude (a factor of 100 trillion).</p>`;
+const E7=1.43e-3,ET=0.1/(1399*5*86400e6);
+function lam(){
+ const L=+$('#sl').value;$('#olam').textContent=L.toFixed(2);
+ const steps=Math.max(0,Math.ceil(Math.log(E7/ET)/Math.log(L))),d=7+2*steps,per=2*d*d-1,tot=1399*per;
+ $('#lamStat').innerHTML=`<div><b>${d}</b><span>code distance needed</span></div><div><b>${per.toLocaleString('en-US')}</b><span>physical qubits per logical</span></div><div><b class="red">${fmt(tot)}</b><span>physical qubits for 1,399 logical</span></div>`;
+ $('#lamTxt').textContent=L<2.5?'At the error suppression measured today, the plain model needs tens of millions of qubits: count is not the bottleneck, quality is.':L<8?'Better qubits shrink the machine dramatically, long before there are more of them.':'This is the regime the published RSA estimates assume.';
+}
+$('#sl').addEventListener('input',lam);
+document.querySelectorAll('#quality .presets button').forEach(b=>b.addEventListener('click',()=>{$('#sl').value=b.dataset.l;lam()}));
+lam();
 
 /* ---------- Shor ---------- */
 const gcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
@@ -346,7 +400,7 @@ let st={};
 function order(a,N){let x=a%N,r=1;while(x!==1){x=x*a%N;r++}return r}
 function fillA(){
  const N=+selN.value,as=[];for(let a=2;a<N;a++)if(gcd(a,N)===1)as.push(a);
- selA.innerHTML=as.map(a=>`<option value="${a}">${a} (period ${order(a,N)})</option>`).join('');
+ selA.innerHTML=as.map(a=>`<option value="${a}">${a}</option>`).join('');
  const nice=as.find(a=>{const r=order(a,N);return r>4&&r%2===0&&modpow(a,r/2,N)!==N-1});
  selA.value=String(nice||as[0]);
 }
@@ -364,7 +418,7 @@ function setup(){
  if(good)for(let c=1;c<Q;c++){if(P[c]/tot<1e-12)continue;for(const [,k] of cf(c,Q,N)){if(k>0&&modpow(a,k,N)===1){if(k===r)ps+=P[c]/tot;break}}}
  st.ps=ps;
  $('#perTxt').innerHTML=`${a}<sup>x</sup> mod ${N} repeats every <b>${r}</b> steps. Finding that number classically means trying powers one by one; for big <i>N</i> the period is astronomically long.`;
- $('#qStat').innerHTML=`<div><b>${t+n}</b><span>qubits (${t} counting + ${n} work)</span></div><div><b>${(2**(t+n)).toLocaleString('en-US')}</b><span>amplitudes simulated</span></div><div><b>${r}</b><span>peaks, ${ (Q/r).toFixed(1)} apart</span></div><div><b class="${ps?'':'red'}">${ps?(ps*100).toFixed(1)+'%':'0%'}</b><span>${ps?'exact chance one shot gives the factors':'this a can never work: pick another'}</span></div>`;
+ $('#qStat').innerHTML=`<div><b>${t+n}</b><span>qubits (${t} counting + ${n} work)</span></div><div><b>${(2**(t+n)).toLocaleString('en-US')}</b><span>amplitudes described exactly</span></div><div><b>${r}</b><span>peaks, ${ (Q/r).toFixed(1)} apart</span></div><div><b class="${ps?'':'red'}">${ps?(ps*100).toFixed(1)+'%':'0%'}</b><span>${ps?'exact chance one shot gives the factors':'this a can never work: pick another'}</span></div>`;
  $('#log').textContent='Press Measure. Each press collapses the register to one outcome.';
  updStats();drawPer();drawQ();
 }
@@ -457,7 +511,7 @@ const roM=new ResizeObserver(mosca);roM.observe(msvg);
 const TB=[
  ['RSA-2048','Web certificates, email, code signing','Shor: broken outright',112,0,'Replace'],
  ['ECC P-256 / X25519','Most TLS handshakes, phones, passkeys','Shor: broken, fewer qubits than RSA',128,0,'Replace'],
- ['secp256k1','Bitcoin and Ethereum signatures','Shor: about 26k–500k qubits in 2026 designs',128,0,'Replace'],
+ ['secp256k1','Bitcoin and Ethereum signatures','Shor: about 19k–500k qubits in 2026 designs',128,0,'Replace'],
  ['AES-128','Disk and traffic encryption','Grover: square-root speed-up on paper; parallelises badly',128,64,'Fine for now'],
  ['AES-256','Disk and traffic encryption','Grover: square-root speed-up',256,128,'Safe'],
  ['SHA-256','Hashing, Bitcoin mining','Grover / BHT: modest speed-up',256,128,'Safe'],
@@ -532,7 +586,7 @@ function drawCost(){
  const uni=Math.log10(1.38e10);g+=`<line x1="${L}" x2="${W-R}" y1="${Y(uni)}" y2="${Y(uni)}" stroke="${ink}" stroke-dasharray="3 4"/><text x="${L+4}" y="${Y(uni)-5}">age of the universe</text>`;
  const path=f=>{let d='';for(let b=b0;b<=b1;b+=32)d+=(b>b0?'L':'M')+X(b).toFixed(1)+' '+Y(Math.max(ymin,Math.log10(f(b)))).toFixed(1);return d};
  g+=`<path d="${path(clsY)}" fill="none" stroke="${ink}" stroke-width="2.5"/><path d="${path(qY)}" fill="none" stroke="${red}" stroke-width="2.5"/>`;
- g+=`<text x="${X(2700)+6}" y="${Y(Math.log10(clsY(2700)))+18}" style="fill:${ink};font-weight:600">classical, a million cores</text>`;
+ g+=`<text x="${X(b1)}" y="${Y(Math.log10(clsY(b1)))+22}" style="fill:${ink};font-weight:600" text-anchor="end">classical, a million cores</text>`;
  g+=`<text x="${X(2600)}" y="${Y(Math.log10(qY(2600)))-10}" style="fill:${red};font-weight:600">quantum</text>`;
  [[829,'RSA-250, 2020']].forEach(([b,t])=>{const v=Math.log10(clsY(b));g+=`<circle cx="${X(b)}" cy="${Y(v)}" r="5" fill="${ink}"/><text x="${X(b)+8}" y="${Y(v)+14}">${t}</text>`});
  const c2=clsY(2048),q2=qY(2048);
@@ -551,8 +605,10 @@ const SRC=[
  ['Alice & Bob: 22,593 qubits for RSA-2048 (Quantum Insider, 29 Oct 2026)','https://thequantuminsider.com/2026/10/29/alice-bob-22593-qubits-break-rsa-2048/'],
  ['Qubit Tracker 2026 (machine sizes, logical qubits)','https://qrlhub.com/en/qubits'],
  ['Global Risk Institute, Quantum Threat Timeline Report 2025','https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/'],
- ['Gidney 2025, How to factor 2048 bit RSA integers with less than a million noisy qubits','https://arxiv.org/abs/2505.15917'],
+ ['Gidney 2025, How to factor 2048 bit RSA integers with less than a million noisy qubits (1,399 logical qubits, 6.5 billion Toffoli gates, 0.1% gate error, 1 µs cycle)','https://arxiv.org/abs/2505.15917'],
  ['NIST IR 8547 (draft), Transition to Post-Quantum Cryptography Standards','https://csrc.nist.gov/pubs/ir/8547/ipd'],
+ ['Google Quantum AI, Quantum error correction below the surface code threshold (Nature, 2024): Λ = 2.14, 0.143% per cycle at distance 7','https://www.nature.com/articles/s41586-024-08449-y'],
+ ['Logical-qubit leaderboard (QuEra 96, Quantinuum 48, Atom/Microsoft 24)','https://quantumzeitgeist.com/quantum-logical-qubit-leaderboard/'],
  ['Binance Research: 7.12 M BTC exposed (Crypto Times, 4 Dec 2026)','https://www.cryptotimes.io/2026/12/04/binance-says-7-12-million-btc-could-face-future-quantum-security-risks/'],
  ['Cloudflare post-quantum transition (Crypto Times, 12 Dec 2026)','https://www.cryptotimes.io/2026/12/12/cloudflares-cryptography-overhaul-sets-a-post-quantum-path-for-2027/']
 ];

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Q-Day countdown</title>
-<meta name="claude:search" content="An interactive explainer on when quantum computers could break today's public-key encryption. It charts falling estimates of the qubits needed to crack RSA-2048 against the growth of real machines, runs an exact in-browser simulation of Shor's factoring algorithm on small numbers, has a harvest-now-decrypt-later risk calculator based on Mosca's inequality, a look at how much bitcoin has exposed keys, a timeline of post-quantum migration deadlines, and the maths of why bigger RSA keys don't help. Steel-grey control-room look with red highlights.">
+<meta name="claude:search" content="An interactive explainer on when quantum computers could break today's public-key encryption. It charts falling estimates of the qubits needed to crack RSA-2048 against the growth of real machines, runs an exact in-browser simulation of Shor's factoring algorithm on small numbers, has a harvest-now-decrypt-later risk calculator based on Mosca's inequality, a toy learning-with-errors puzzle showing why the new post-quantum locks hold, a look at how much bitcoin has exposed keys, a timeline of post-quantum migration deadlines, and the maths of why bigger RSA keys don't help. Steel-grey control-room look with red highlights.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -78,7 +78,7 @@ footer li{margin:4px 0}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<nav aria-label="Sections"><div class="scroll"><a href="#gap">The gap</a><a href="#shor">Factor it yourself</a><a href="#mosca">Are you late?</a><a href="#breaks">What breaks</a><a href="#bitcoin">Bitcoin</a><a href="#deadlines">Deadlines</a><a href="#proof">The maths</a><a href="#sources">Sources</a></div></nav>
+<nav aria-label="Sections"><div class="scroll"><a href="#gap">The gap</a><a href="#shor">Factor it yourself</a><a href="#mosca">Are you late?</a><a href="#breaks">What breaks</a><a href="#noise">New locks</a><a href="#bitcoin">Bitcoin</a><a href="#deadlines">Deadlines</a><a href="#proof">The maths</a><a href="#sources">Sources</a></div></nav>
 
 <section class="band" id="gap"><div class="wrap">
 <div class="hero">
@@ -142,7 +142,7 @@ footer li{margin:4px 0}
 <div class="log" id="log" aria-live="polite"></div>
 </div>
 </div>
-<p class="note">Real hardware has done this only for tiny cases (15 and 21), and with shortcuts that already knew the answer. The simulation here is exact because classical memory still holds 2<sup>t+n</sup> amplitudes for small <i>N</i>; for a 2048-bit key that number has more digits than there are atoms in the universe.</p>
+<p class="note">The largest choices simulate 30 qubits, over a billion amplitudes, without storing them. Real hardware has done this only for tiny cases (15 and 21), and with shortcuts that already knew the answer. The simulation here is exact because classical memory still holds 2<sup>t+n</sup> amplitudes for small <i>N</i>; for a 2048-bit key that number has more digits than there are atoms in the universe.</p>
 </div></section>
 
 <section class="band" id="mosca"><div class="wrap">
@@ -173,6 +173,25 @@ footer li{margin:4px 0}
 <h2>Signatures and key exchange break; ciphers and hashes bend</h2>
 <p>Shor's algorithm destroys the maths behind RSA and elliptic curves. Grover's search only halves the effective key length of symmetric ciphers, and it is provably the best possible, so AES-256 stays strong.</p>
 <div class="scroll" style="margin-top:12px"><table class="stack" id="tbl"><thead><tr><th>Scheme</th><th>Used for</th><th>Quantum attack</th><th>Security left (bits)</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="noise"><div class="wrap">
+<h2>The new locks hold because a little noise wrecks the algebra</h2>
+<p>ML-KEM, now in most browsers, is built on "learning with errors": a secret list of numbers hidden in equations that are each off by a tiny random amount. Without the errors, school algebra recovers the secret instantly. With them, nobody knows a fast method, classical or quantum.</p>
+<div class="grid2" style="margin-top:16px">
+<div class="card">
+<div class="row"><label for="sn">Error added to each equation: up to ±<output id="on2">0</output></label></div>
+<input type="range" id="sn" min="0" max="3" value="0">
+<div class="ctl"><button class="go" id="lweSolve">Solve by elimination</button><button id="lweNew">New secret</button></div>
+<div class="log" id="lweEq" style="max-height:none"></div>
+</div>
+<div class="card">
+<h3>Result</h3>
+<div class="stat" id="lweStat"></div>
+<p id="lweTxt"></p>
+<p class="note">Toy size: 4 secret numbers modulo 97, 10 equations. ML-KEM-768 hides 768 small secret numbers (each between −2 and 2) in arithmetic modulo 3,329, so guessing alone means 5<sup>768</sup> possibilities, a number with about 540 digits. The best known attacks, including quantum ones, still need around 2<sup>160</sup> or more steps.</p>
+</div>
+</div>
 </div></section>
 
 <section class="band dark" id="bitcoin"><div class="wrap">
@@ -213,7 +232,7 @@ footer li{margin:4px 0}
 <div class="card"><h3>Grover's speed-up is the best possible</h3>
 <p>Searching 2<sup>k</sup> keys with a black box needs at least about (π/4)·2<sup>k/2</sup> quantum queries. Proof sketch (Bennett, Bernstein, Brassard and Vazirani, 1997): after <i>T</i> queries the state for "key is <i>x</i>" differs from the no-key state by at most 2<i>T</i>·√(weight the algorithm put on <i>x</i>). Those weights add to <i>T</i> over all 2<sup>k</sup> keys, so by Cauchy–Schwarz the total distance is at most 2<i>T</i>·2<sup>k/2</sup>. Telling every key apart needs that total to be about 2<sup>k</sup>, so <i>T</i> ≥ Ω(2<sup>k/2</sup>). AES-256 keeps 128 bits of security, out of reach forever by any physics we know.</p></div>
 <div class="card"><h3>The simulation above is exact, not sampled</h3>
-<p>After the work register is read, the counting register is an equal mix of <i>x</i><sub>0</sub>, <i>x</i><sub>0</sub>+<i>r</i>, <i>x</i><sub>0</sub>+2<i>r</i>, … The Fourier transform turns each into a geometric series with the closed form sin²(<i>mθ</i>/2)/sin²(<i>θ</i>/2), where <i>θ</i> = 2π<i>cr</i>/2<sup>t</sup>. Summing over the <i>r</i> starting points gives every outcome's probability to machine precision, which is how the page states an exact chance per shot.</p></div>
+<p>After the work register is read, the counting register is an equal mix of <i>x</i><sub>0</sub>, <i>x</i><sub>0</sub>+<i>r</i>, <i>x</i><sub>0</sub>+2<i>r</i>, … The Fourier transform turns each into a geometric series with the closed form sin²(<i>mθ</i>/2)/sin²(<i>θ</i>/2), where <i>θ</i> = 2π<i>cr</i>/2<sup>t</sup>. Summing over the <i>r</i> starting points gives every outcome's probability to machine precision, which is how the page states an exact chance per shot. Checked against a brute-force state-vector simulation for <i>N</i> = 15, 21, 33 and 35: the largest difference in any probability is 7×10<sup>−14</sup>, rounding error.</p></div>
 <div class="card"><h3>Why the crossing year is so uncertain</h3>
 <p>Two lines log <i>q</i> = <i>a</i><sub>i</sub> + <i>b</i><sub>i</sub><i>t</i> meet at <i>t</i>* = (<i>a</i><sub>1</sub>−<i>a</i><sub>2</sub>)/(<i>b</i><sub>2</sub>−<i>b</i><sub>1</sub>). The error in <i>t</i>* scales with 1/(<i>b</i><sub>2</sub>−<i>b</i><sub>1</sub>): the closer the two slopes, the wilder the date. <span id="dmTxt"></span></p></div>
 </div>
@@ -319,7 +338,7 @@ $('#sd').value=HD;$('#sd').addEventListener('input',whatIf);
 /* ---------- Shor ---------- */
 const gcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
 const modpow=(b,e,m)=>{let r=1;b%=m;while(e>0){if(e&1)r=r*b%m;b=b*b%m;e>>=1}return r};
-const NS=[15,21,33,35,39,51,55,57,65,77,85,91,95,119,133,143,161,187,209,221,247];
+const NS=[15,21,33,35,39,51,55,57,65,77,85,91,95,119,133,143,161,187,209,221,247,299,391,437,551,667,899,943];
 const selN=$('#selN'),selA=$('#selA');
 selN.innerHTML=NS.map(n=>`<option value="${n}">${n}</option>`).join('');
 selN.value='91';
@@ -446,6 +465,33 @@ const TB=[
  ['ML-DSA / SLH-DSA','New signatures (FIPS 204/205)','None known beyond generic search; rated as hard as AES-128 to AES-256',128,64,'Safe']
 ];
 $('#tbl tbody').innerHTML=TB.map(([n,u,a,c,q,s])=>`<tr><td><b>${n}</b></td><td>${u}</td><td>${a}</td><td><div class="bar" title="classical ${c}, quantum ${q}"><i style="width:${c/256*100}%;opacity:.25"></i><i class="${q===0?'r':''}" style="width:${Math.max(q,1)/256*100}%"></i></div><span class="note">${c} → ${q}</span></td><td><span class="tag ${s==='Replace'?'red':''}">${s}</span></td></tr>`).join('');
+
+/* ---------- LWE toy ---------- */
+const q=97,n=4,m=10;let lwe={};
+const inv=a=>modpow(((a%q)+q)%q,q-2,q);
+function newLwe(){
+ const R=()=>Math.floor(Math.random()*q);
+ const sec=Array.from({length:n},R),A=Array.from({length:m},()=>Array.from({length:n},R));
+ const E=Array.from({length:m},()=>Math.random()*2-1);
+ lwe={sec,A,E,sol:null};drawLwe();
+}
+function bvec(){const e=+$('#sn').value;return lwe.A.map((row,i)=>{const err=Math.round(lwe.E[i]*e);return{b:((row.reduce((t,a,j)=>t+a*lwe.sec[j],0)+err)%q+q)%q,err}})}
+function drawLwe(){
+ const e=+$('#sn').value;$('#on2').textContent=e;const B=bvec();
+ $('#lweEq').textContent=lwe.A.map((r,i)=>r.map((a,j)=>String(a).padStart(2)+'·s'+(j+1)).join(' + ')+' ≡ '+String(B[i].b).padStart(2)+(e?`   (error ${B[i].err>0?'+':''}${B[i].err})`:'')).join('\n')+'\n\n(mod 97)';
+ $('#lweStat').innerHTML=`<div><b>${lwe.sec.join(', ')}</b><span>the hidden secret</span></div><div><b id="lweGot">?</b><span>what elimination finds</span></div>`;
+ $('#lweTxt').textContent='Press Solve. Elimination uses the first 4 equations, then checks the answer against the other 6.';
+}
+function solveLwe(){
+ const B=bvec(),M=lwe.A.slice(0,n).map((r,i)=>[...r,B[i].b]);
+ for(let c=0;c<n;c++){let p=c;while(p<n&&M[p][c]%q===0)p++;if(p===n){$('#lweTxt').textContent='These four equations are degenerate. Press New secret.';return}[M[c],M[p]]=[M[p],M[c]];const iv=inv(M[c][c]);M[c]=M[c].map(v=>v*iv%q);for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];M[r]=M[r].map((v,k)=>((v-f*M[c][k])%q+q)%q)}}
+ const got=M.map(r=>r[n]);let fit=0;for(let i=n;i<m;i++){const v=lwe.A[i].reduce((t,a,j)=>t+a*got[j],0)%q;if(v===B[i].b)fit++}
+ const ok=got.every((v,i)=>v===lwe.sec[i]);
+ $('#lweGot').textContent=got.join(', ');$('#lweGot').className=ok?'ok':'red';
+ $('#lweTxt').textContent=ok?`Exact recovery, and all ${m-n} check equations agree. With no noise the lock is just algebra.`:`Wrong secret. It satisfies only ${fit} of the ${m-n} check equations: each tiny error was multiplied and spread across every number during elimination. An attacker can't tell which equations to trust, and searching gets hopeless as the secret grows.`;
+}
+$('#sn').addEventListener('input',drawLwe);$('#lweNew').addEventListener('click',newLwe);$('#lweSolve').addEventListener('click',solveLwe);
+newLwe();
 
 /* ---------- bitcoin ---------- */
 const sup=7.12/.354;

@@ -53,16 +53,39 @@
   }
 
   // Price one grade ($/lb) for a given set of anchors. Fixed grades keep their calibrated price.
-  function price(g, a) {
-    return g.base ? ratio(g) * anchorPerLb(g.base, a) : g.yard;
+  // f is an optional map of local factors by group (from localFactors); missing groups use f.all, then 1.
+  function price(g, a, f) {
+    const k = f ? (f[g.group] ?? f.all ?? 1) : 1;
+    return k * (g.base ? ratio(g) * anchorPerLb(g.base, a) : g.yard);
+  }
+
+  function median(xs) {
+    const v = [...xs].sort((x, y) => x - y), n = v.length;
+    return n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
+  }
+  // Calibrate to one yard: quotes = {gradeId: $/lb the yard posts}. Each group's factor is the median of
+  // (yard quote / model price) over that group's quoted grades; f.all is the median over every quote.
+  // Median rather than mean so one typo or odd grade can't drag the whole sheet.
+  function localFactors(quotes, a) {
+    const byId = Object.fromEntries(GRADES.map(g => [g.id, g]));
+    const by = {}, all = [];
+    for (const [id, q] of Object.entries(quotes)) {
+      const g = byId[id]; if (!g || !(q > 0)) continue;
+      const r = q / price(g, a);
+      (by[g.group] = by[g.group] || []).push(r); all.push(r);
+    }
+    if (!all.length) return null;
+    const f = { all: median(all) };
+    for (const [grp, rs] of Object.entries(by)) f[grp] = median(rs);
+    return f;
   }
 
   // Value a load: rows of {id, lb}. spread is the +/- fraction between a stingy and a generous yard.
-  function valueLoad(rows, a, spread) {
+  function valueLoad(rows, a, spread, f) {
     const byId = Object.fromEntries(GRADES.map(g => [g.id, g]));
     let mid = 0, lb = 0;
     const lines = rows.filter(r => byId[r.id] && r.lb > 0).map(r => {
-      const p = price(byId[r.id], a);
+      const p = price(byId[r.id], a, f);
       mid += p * r.lb; lb += r.lb;
       return { id: r.id, name: byId[r.id].name, lb: r.lb, perLb: p, value: p * r.lb };
     });
@@ -163,10 +186,10 @@
     sid: { to: 'sht', how: 'pull nails and steel', share: 1 }
   };
   // For each upgradable line, the money gained. recovery is the copper share for wire.
-  function upgrades(rows, a, recovery) {
+  function upgrades(rows, a, recovery, f) {
     const byId = Object.fromEntries(GRADES.map(g => [g.id, g]));
     return rows.filter(r => UPGRADES[r.id] && r.lb > 0).map(r => {
-      const u = UPGRADES[r.id], from = price(byId[r.id], a), to = price(byId[u.to], a);
+      const u = UPGRADES[r.id], from = price(byId[r.id], a, f), to = price(byId[u.to], a, f);
       const after = u.factor === 'recovery' ? r.lb * recovery * to : r.lb * (u.share || 1) * to + r.lb * (1 - (u.share || 1)) * from;
       return { id: r.id, to: u.to, how: u.how, lb: r.lb, gain: after - r.lb * from };
     }).filter(x => x.gain > 0).sort((x, y) => y.gain - x.gain);
@@ -181,6 +204,39 @@
     }).sort((x, y) => y.swing - x.swing);
   }
 
-  const api = { LB_PER_T, LB_PER_GT, LB_PER_NT, ANCHORS, GRADES, anchorPerLb, ratio, price, valueLoad, wire, rng, normal, realisedVol, yard, yardRisk, dataCentreCopper, trip, UPGRADES, upgrades, sensitivity };
+
+  // What's inside common items, in pounds, mapped to the closest yard grade (null = no metal value here).
+  // Car: average US light vehicle, model year 2011 (ORNL / Wards via US DOE). Server: Lenovo ThinkSystem SR670
+  // recyclability assessment (23.2 kg). Grade mapping is a judgement call, explained on the page.
+  const KG = 2.20462;
+  const TEARDOWNS = {
+    car: { name: '2011-era car', total: 4072, parts: [
+      { m: 'Steel body and frame', lb: 2098, id: 'p2' },
+      { m: 'Iron castings', lb: 275, id: 'castfe' },
+      { m: 'Stainless (mostly magnetic exhaust)', lb: 73, id: 'p2' },
+      { m: 'Aluminium', lb: 355, id: 'cast' },
+      { m: 'Copper and brass (wiring, radiator)', lb: 67, id: 'ins' },
+      { m: 'Lead (battery)', lb: 41, id: 'pb' },
+      { m: 'Zinc castings', lb: 9, id: 'zn' },
+      { m: 'Plastics, rubber, glass, fluids, other', lb: 4072 - 2098 - 275 - 73 - 355 - 67 - 41 - 9 - 0, id: null }
+    ] },
+    server: { name: 'AI rack server', total: 23.229 * KG, parts: [
+      { m: 'Steel chassis and brackets', lb: 16.5 * KG, id: 'p2' },
+      { m: 'Aluminium heatsinks', lb: 0.729 * KG, id: 'cast' },
+      { m: 'Internal cables', lb: 1.359 * KG, id: 'ins', note: 'priced as insulated wire; real recovery is lower' },
+      { m: 'Circuit boards (motherboard, GPUs, RAM)', lb: 2.247 * KG, id: null, note: 'sold to e-scrap specialists by board grade' },
+      { m: 'Power supplies and fans', lb: 2.342 * KG, id: null, note: 'separate e-scrap grades' },
+      { m: 'Plastics and other', lb: (23.229 - 16.5 - 0.729 - 1.359 - 2.247 - 2.342) * KG, id: null }
+    ] }
+  };
+  function teardown(key, a) {
+    const t = TEARDOWNS[key];
+    const byId = Object.fromEntries(GRADES.map(g => [g.id, g]));
+    const parts = t.parts.map(x => ({ ...x, value: x.id ? price(byId[x.id], a) * x.lb : 0 }));
+    const metal = parts.filter(x => x.id).reduce((s, x) => s + x.lb, 0);
+    return { name: t.name, total: t.total, parts, metalLb: metal, value: parts.reduce((s, x) => s + x.value, 0) };
+  }
+
+  const api = { LB_PER_T, LB_PER_GT, LB_PER_NT, ANCHORS, GRADES, anchorPerLb, ratio, price, valueLoad, wire, rng, normal, realisedVol, yard, yardRisk, dataCentreCopper, trip, UPGRADES, upgrades, sensitivity, TEARDOWNS, teardown, median, localFactors };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Scrap = api;
 })(typeof self !== 'undefined' ? self : this);

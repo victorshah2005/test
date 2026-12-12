@@ -11,6 +11,8 @@ Scrap desk is a single-page tool for someone entering the scrap metal business:
 | Weigh ticket | What is this load worth at a typical yard today? |
 | Money left on the table | Which bits of work (cutting, stripping, sorting) would raise the price? |
 | Is the drive worth it? | What's left after fuel and your time? |
+| Match my yard's prices | Reprice everything to one local yard from a few of its posted prices |
+| Teardown | How much metal, by grade, is in a 2011-era car or a GPU server? |
 | Identify a grade | What grade is this piece of metal, and what should I fix before selling? |
 | Strip or sell | Is stripping insulated wire worth my time? |
 | Yard simulator | Would a small yard make money this month, and how risky is it? |
@@ -32,7 +34,7 @@ scrap-desk/
 Run it:
 
 ```sh
-node --test src/model.test.js   # 13 tests
+node --test src/model.test.js   # 17 tests
 ./build.sh                      # regenerate index.html
 open index.html                 # or double-click it
 ```
@@ -92,6 +94,18 @@ Copper volatility comes from the last 10 COMEX closes: log returns, sample stand
 
 Moves each input 10% each way, one at a time, and sorts by swing. This is a "tornado chart". It shows that steel spread and volume dominate a small yard's result, which is a real business insight: a yard lives or dies on ferrous volume and buying discipline.
 
+### localFactors (match my yard)
+
+The user types a few prices their own yard posts. For each, `quote / modelPrice` says how far that yard is from the national average. The factor for a group (Copper, Brass, Aluminium, Steel) is the **median** of those ratios; groups with no quote use the median of all of them. `price(g, a, f)` multiplies by the factor.
+
+Why the median? One typo (4.9 instead of 0.49) would wreck a mean, but barely moves a median. This is a standard robust-statistics choice and a good interview talking point. Steel quotes are typed per net ton and converted to $/lb before calibrating, the same unit trap as before.
+
+Factors are recomputed only when quotes change, not when anchors change. Otherwise moving COMEX would recompute the factor against the new price and snap every grade straight back to the typed quotes, cancelling the repricing.
+
+### teardown
+
+`TEARDOWNS` holds the material breakdown of a 2011 average US car (Oak Ridge / Wards) and a Lenovo SR670 GPU server, each part mapped to the nearest grade or `null` when it has no metal price here (circuit boards, plastics). A test checks the parts sum exactly to the stated total weight, which catches data-entry slips.
+
 ### upgrades and trip
 
 `upgrades` maps lower grades to the grade you could reach with work (cut #2 copper to #1, strip wire, cut steel to size) and returns the gain. `trip` subtracts round-trip fuel and your time from the load value.
@@ -144,7 +158,8 @@ Do these without AI help first; they are sized from 30 minutes to a weekend.
 5. **Hedge the yard.** Add a "hedged %" input to the yard simulator: that share of non-ferrous inventory is sold forward, so price moves on it are cancelled. Show how the loss probability changes.
 6. **CSV export.** Add a button that builds the ticket as CSV and shows it in a text box to copy.
 7. **Command-line version.** Write `cli.js` that reads a load from a JSON file and prints the ticket using `model.js` unchanged. This proves the separation works.
-8. **Accessibility pass.** Navigate the whole page with only the keyboard and a screen reader; fix anything you can't reach or that isn't announced.
+8. **Add a teardown.** Find a published material breakdown for another item (a window air conditioner, a washing machine) and add it to `TEARDOWNS` with a source. The existing test will tell you if the parts don't add up.
+9. **Accessibility pass.** Navigate the whole page with only the keyboard and a screen reader; fix anything you can't reach or that isn't announced.
 
 ## 8. How to talk about this project
 

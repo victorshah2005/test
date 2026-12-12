@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scrap desk</title>
-<meta name="claude:search" content="A working toolkit for buying and selling scrap metal: build a load and get an estimated yard ticket priced from copper, aluminium and steel market anchors, identify a grade with a step-by-step magnet and colour guide, learn trade code names like Barley and Birch, decide whether stripping wire pays, and simulate a small scrap yard's month with price risk. Styled like a copper-toned weigh ticket with market notes and sources. Similar to a scrap price calculator or yard profitability model.">
+<meta name="claude:search" content="A working toolkit for buying and selling scrap metal: build a load and get an estimated yard ticket priced from copper, aluminium and steel market anchors, identify a grade with a step-by-step magnet and colour guide, learn trade code names like Barley and Birch, see the metal inside a car and a GPU server, decide whether stripping wire pays, and simulate a small scrap yard's month with price risk. Styled like a copper-toned weigh ticket with market notes and sources. Similar to a scrap price calculator or yard profitability model.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -80,6 +80,7 @@ label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
 .vgband{background:var(--vg);color:#f2fbf9}
 .vgband p,.vgband .note{color:#d9f1ec}
 .vgband a{color:#fff}
+.vgband button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .vgband .panel{background:light-dark(#f2fbf9,#132422);color:var(--ink)}
 .vgband .panel p,.vgband .panel .note{color:var(--mute)}
 .vgband .panel a{color:var(--vg)}
@@ -104,6 +105,7 @@ label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
 .bar{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px}
 .bar div{height:18px;background:var(--line);border-radius:4px;overflow:hidden}
 .bar div i{display:block;height:100%;background:var(--cu)}
+.td{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:4px 10px;font-size:14px;align-items:center}.td .tb{grid-column:1/-1;height:12px;background:var(--line);border-radius:3px;overflow:hidden}.td .tb i{display:block;height:100%}.td b{text-align:right}.td small{color:var(--mute);grid-column:1/-1;margin-top:-2px}
 .tor{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr) 84px;gap:10px;align-items:center;font-size:14px}.tor .tr{position:relative;height:18px;background:var(--line);border-radius:4px}.tor .tr i{position:absolute;top:0;bottom:0}.tor .tr s{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.tor b{text-align:right;white-space:nowrap}
 .bar b{text-align:right}
 svg text{font:13px Archivo,sans-serif;fill:var(--mute)}
@@ -147,6 +149,12 @@ footer{font-size:14px;color:var(--mute)}
    <div><label for="aFe">#1 HMS to mills, $/gross ton</label><input type="number" id="aFe" step="5"><small>US December settle</small></div>
   </div>
   <div class="chips" id="scen"><button id="resetA">Reset to 11 Dec prices</button><button data-s="oct">Copper at October’s $6.50</button><button data-s="cu-">Copper −10%</button><button data-s="cu+">Copper +10%</button><button data-s="fe-">Steel −$30</button></div>
+  <details id="myYard"><summary>Match my yard's prices</summary>
+   <p class="note" style="margin:6px 0 10px">Type what your local yard posts for any of these (leave the rest blank). Every grade then reprices by your yard's difference from the national average, group by group.</p>
+   <div class="grid4" id="qIn"></div>
+   <p id="qOut" style="margin:10px 0 0;font-weight:700"></p>
+   <div class="chips"><button id="qClear">Use national averages</button></div>
+  </details>
   <label for="spread">How far apart yards are: ±<span id="spreadV"></span>%</label>
   <input type="range" id="spread" min="0" max="30" step="1">
  </div>
@@ -174,11 +182,11 @@ footer{font-size:14px;color:var(--mute)}
    <p id="tripOut" style="margin:12px 0 4px;font-weight:700"></p>
    <p class="note" style="margin:0">Fuel default is the AAA US average for regular on 11 Dec 2026 ($3.45). Assumes 30 mph average and 20 minutes at the scale.</p>
   </div>
-  <p class="note" style="margin-top:18px">Each grade is priced as a fixed share of its market anchor, calibrated to US national-average yard prices on 11 December 2026. Real yards differ by region, volume and how clean your material is. Stainless, lead and zinc are held at their calibrated prices because their markets (nickel, lead, zinc) aren't modelled here.</p>
+  <p class="note" style="margin-top:18px">Each grade is priced as a fixed share of its market anchor, calibrated to US national-average yard prices on 11 December 2026, or to your own yard if you enter its prices. Real yards differ by region, volume and how clean your material is. Stainless, lead and zinc are held at their calibrated prices because their markets (nickel, lead, zinc) aren't modelled here.</p>
  </div>
 </div>
 <nav class="scroll" aria-label="Sections">
- <a href="#ticket">Ticket</a><a href="#identify">Identify a grade</a><a href="#wire">Strip or sell</a><a href="#yard">Yard simulator</a><a href="#market">Market</a><a href="#future">Where scrap comes from</a><a href="#talk">Trade talk</a><a href="#rules">Rules</a><a href="#sources">Sources</a>
+ <a href="#ticket">Ticket</a><a href="#identify">Identify a grade</a><a href="#teardown">Teardown</a><a href="#wire">Strip or sell</a><a href="#yard">Yard simulator</a><a href="#market">Market</a><a href="#future">Where scrap comes from</a><a href="#talk">Trade talk</a><a href="#rules">Rules</a><a href="#sources">Sources</a>
 </nav>
 </div>
 </header>
@@ -193,6 +201,23 @@ footer{font-size:14px;color:var(--mute)}
  <div class="panel">
   <div class="crumbs" id="idCrumbs"></div>
   <div id="idBox"></div>
+ </div>
+</div>
+</section>
+
+<section class="band vgband" id="teardown">
+<div class="wrap">
+ <h2>What's inside: the metal in a car and an AI server</h2>
+ <p>Most scrap arrives as whole things, not neat grades. Taking one apart shows where the value is, and where it isn't.</p>
+ <div class="chips" id="tdTabs"></div>
+ <div class="grid2">
+  <div class="panel"><div class="bars" id="tdBars"></div></div>
+  <div>
+   <div class="verdict" id="tdVerdict"></div>
+   <p id="tdText"></p>
+   <p class="note" id="tdNote"></p>
+   <div class="chips"><button id="tdAdd">Add these metals to my load</button></div>
+  </div>
  </div>
 </div>
 </section>
@@ -389,6 +414,7 @@ footer{font-size:14px;color:var(--mute)}
   <li>Data-centre copper: <a href="https://news.metal.com/newscontent/104160535-ai-data-centers-use-20-40-tonnes-of-copper-per-mw-adding-new-demand">SMM, 16 Oct 2026</a>. EV copper: <a href="https://copper.org/environment/sustainable-energy/electric-vehicles">Copper Development Association</a>.</li>
   <li>E-waste: <a href="https://www.itu.int/en/mediacentre/pages/pr-2024-03-20-e-waste-recycling.aspx">ITU/UNITAR Global E-waste Monitor 2024</a>. Satellite re-entry: <a href="https://news.agu.org/press-release/satellite-megaconstellations-burn-deplete-ozone/">AGU, 12 Jun 2024</a>.</li>
   <li>Grade code names: <a href="https://archive.tms.org/Communities/FTAttachments/Scrap_Specifications_Circular.pdf">ISRI Scrap Specifications Circular 2009</a>. Fuel: <a href="https://gasprices.aaa.com/?fuel=Regular">AAA national average, 11 Dec 2026</a>.</li>
+  <li>Teardowns: <a href="https://www.energy.gov/node/802596">US DOE, material content per light vehicle (ORNL/Wards)</a>; <a href="https://static.lenovo.com/we/pdfs/Dcg/Server%20recyclability%20assessment%2001-06-21.pdf">Lenovo server recyclability assessment</a>; vehicle age: <a href="https://press.spglobal.com/2025-05-21-U-S-Vehicle-Age-Rises-Again-to-12-8-Years-in-2025,-According-to-S-P-Global-Mobility">S&amp;P Global Mobility, May 2025</a>.</li>
   <li>Industry size: <a href="https://www.recycledmaterials.org/press-release/rema-releases-economic-impact-study-on-earth-day-highlighting-recycling-as-a-184-billion-engine-of-u-s-manufacturing-and-environmental-progress/">ReMA, 22 Apr 2026</a>. State theft laws: <a href="https://www.isri.org/docs/default-source/state-program/State-Metals-Theft-Statutes.pdf">ReMA (formerly ISRI) state statutes summary</a>.</li>
  </ul>
  <footer><p>Built with AI assistance (Claude). Prices are estimates for learning and planning, not quotes; call a yard before you load the truck.</p></footer>
@@ -451,16 +477,39 @@ footer{font-size:14px;color:var(--mute)}
   }
 
   // Price one grade ($/lb) for a given set of anchors. Fixed grades keep their calibrated price.
-  function price(g, a) {
-    return g.base ? ratio(g) * anchorPerLb(g.base, a) : g.yard;
+  // f is an optional map of local factors by group (from localFactors); missing groups use f.all, then 1.
+  function price(g, a, f) {
+    const k = f ? (f[g.group] ?? f.all ?? 1) : 1;
+    return k * (g.base ? ratio(g) * anchorPerLb(g.base, a) : g.yard);
+  }
+
+  function median(xs) {
+    const v = [...xs].sort((x, y) => x - y), n = v.length;
+    return n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
+  }
+  // Calibrate to one yard: quotes = {gradeId: $/lb the yard posts}. Each group's factor is the median of
+  // (yard quote / model price) over that group's quoted grades; f.all is the median over every quote.
+  // Median rather than mean so one typo or odd grade can't drag the whole sheet.
+  function localFactors(quotes, a) {
+    const byId = Object.fromEntries(GRADES.map(g => [g.id, g]));
+    const by = {}, all = [];
+    for (const [id, q] of Object.entries(quotes)) {
+      const g = byId[id]; if (!g || !(q > 0)) continue;
+      const r = q / price(g, a);
+      (by[g.group] = by[g.group] || []).push(r); all.push(r);
+    }
+    if (!all.length) return null;
+    const f = { all: median(all) };
+    for (const [grp, rs] of Object.entries(by)) f[grp] = median(rs);
+    return f;
   }
 
   // Value a load: rows of {id, lb}. spread is the +/- fraction between a stingy and a generous yard.
-  function valueLoad(rows, a, spread) {
+  function valueLoad(rows, a, spread, f) {
     const byId = Object.fromEntries(GRADES.map(g => [g.id, g]));
     let mid = 0, lb = 0;
     const lines = rows.filter(r => byId[r.id] && r.lb > 0).map(r => {
-      const p = price(byId[r.id], a);
+      const p = price(byId[r.id], a, f);
       mid += p * r.lb; lb += r.lb;
       return { id: r.id, name: byId[r.id].name, lb: r.lb, perLb: p, value: p * r.lb };
     });
@@ -561,10 +610,10 @@ footer{font-size:14px;color:var(--mute)}
     sid: { to: 'sht', how: 'pull nails and steel', share: 1 }
   };
   // For each upgradable line, the money gained. recovery is the copper share for wire.
-  function upgrades(rows, a, recovery) {
+  function upgrades(rows, a, recovery, f) {
     const byId = Object.fromEntries(GRADES.map(g => [g.id, g]));
     return rows.filter(r => UPGRADES[r.id] && r.lb > 0).map(r => {
-      const u = UPGRADES[r.id], from = price(byId[r.id], a), to = price(byId[u.to], a);
+      const u = UPGRADES[r.id], from = price(byId[r.id], a, f), to = price(byId[u.to], a, f);
       const after = u.factor === 'recovery' ? r.lb * recovery * to : r.lb * (u.share || 1) * to + r.lb * (1 - (u.share || 1)) * from;
       return { id: r.id, to: u.to, how: u.how, lb: r.lb, gain: after - r.lb * from };
     }).filter(x => x.gain > 0).sort((x, y) => y.gain - x.gain);
@@ -579,7 +628,40 @@ footer{font-size:14px;color:var(--mute)}
     }).sort((x, y) => y.swing - x.swing);
   }
 
-  const api = { LB_PER_T, LB_PER_GT, LB_PER_NT, ANCHORS, GRADES, anchorPerLb, ratio, price, valueLoad, wire, rng, normal, realisedVol, yard, yardRisk, dataCentreCopper, trip, UPGRADES, upgrades, sensitivity };
+
+  // What's inside common items, in pounds, mapped to the closest yard grade (null = no metal value here).
+  // Car: average US light vehicle, model year 2011 (ORNL / Wards via US DOE). Server: Lenovo ThinkSystem SR670
+  // recyclability assessment (23.2 kg). Grade mapping is a judgement call, explained on the page.
+  const KG = 2.20462;
+  const TEARDOWNS = {
+    car: { name: '2011-era car', total: 4072, parts: [
+      { m: 'Steel body and frame', lb: 2098, id: 'p2' },
+      { m: 'Iron castings', lb: 275, id: 'castfe' },
+      { m: 'Stainless (mostly magnetic exhaust)', lb: 73, id: 'p2' },
+      { m: 'Aluminium', lb: 355, id: 'cast' },
+      { m: 'Copper and brass (wiring, radiator)', lb: 67, id: 'ins' },
+      { m: 'Lead (battery)', lb: 41, id: 'pb' },
+      { m: 'Zinc castings', lb: 9, id: 'zn' },
+      { m: 'Plastics, rubber, glass, fluids, other', lb: 4072 - 2098 - 275 - 73 - 355 - 67 - 41 - 9 - 0, id: null }
+    ] },
+    server: { name: 'AI rack server', total: 23.229 * KG, parts: [
+      { m: 'Steel chassis and brackets', lb: 16.5 * KG, id: 'p2' },
+      { m: 'Aluminium heatsinks', lb: 0.729 * KG, id: 'cast' },
+      { m: 'Internal cables', lb: 1.359 * KG, id: 'ins', note: 'priced as insulated wire; real recovery is lower' },
+      { m: 'Circuit boards (motherboard, GPUs, RAM)', lb: 2.247 * KG, id: null, note: 'sold to e-scrap specialists by board grade' },
+      { m: 'Power supplies and fans', lb: 2.342 * KG, id: null, note: 'separate e-scrap grades' },
+      { m: 'Plastics and other', lb: (23.229 - 16.5 - 0.729 - 1.359 - 2.247 - 2.342) * KG, id: null }
+    ] }
+  };
+  function teardown(key, a) {
+    const t = TEARDOWNS[key];
+    const byId = Object.fromEntries(GRADES.map(g => [g.id, g]));
+    const parts = t.parts.map(x => ({ ...x, value: x.id ? price(byId[x.id], a) * x.lb : 0 }));
+    const metal = parts.filter(x => x.id).reduce((s, x) => s + x.lb, 0);
+    return { name: t.name, total: t.total, parts, metalLb: metal, value: parts.reduce((s, x) => s + x.value, 0) };
+  }
+
+  const api = { LB_PER_T, LB_PER_GT, LB_PER_NT, ANCHORS, GRADES, anchorPerLb, ratio, price, valueLoad, wire, rng, normal, realisedVol, yard, yardRisk, dataCentreCopper, trip, UPGRADES, upgrades, sensitivity, TEARDOWNS, teardown, median, localFactors };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Scrap = api;
 })(typeof self !== 'undefined' ? self : this);
 
@@ -621,7 +703,7 @@ function drawRows() {
     <button data-del="${i}" aria-label="Remove line ${i + 1}">×</button></div>`).join('');
 }
 function drawTicket() {
-  const v = S.valueLoad(rows, A, spread / 100);
+  const v = S.valueLoad(rows, A, spread / 100, LF);
   $('tkLb').textContent = num(v.lb) + ' lb';
   $('tkLines').innerHTML = v.lines.map(l => `<tr><td>${l.name}</td><td>${num(l.lb)} lb</td><td>${usd(l.perLb, 3)}</td><td>${usd(l.value, 2)}</td></tr>`).join('') || '<tr><td>Add a line to start</td></tr>';
   $('tkMid').textContent = usd(v.mid, 2);
@@ -632,14 +714,14 @@ function drawTicket() {
   $('mix').innerHTML = Object.entries(byG).map(([g, x]) => `<span style="width:${x / tot * 100}%;background:${groupCol[g]}" title="${g}"></span>`).join('');
   $('mixLeg').innerHTML = Object.entries(byG).map(([g, x]) => `<span><i style="background:${groupCol[g]}"></i>${g} ${Math.round(x / tot * 100)}%</span>`).join('');
   store.set('rows', rows);
-  const ups = S.upgrades(rows, A, (W ? W.rec : 80) / 100);
+  const ups = S.upgrades(rows, A, (W ? W.rec : 80) / 100, LF);
   $('upg').innerHTML = ups.length ? ups.map(u => `<div class="upg"><span>${num(u.lb)} lb ${G[u.id].name}: ${u.how} to reach ${G[u.to].name}</span><b>+${usd(u.gain, 2)}</b></div>`).join('')
     : '<p class="note">Nothing obvious: this load is already in its best grades.</p>';
   drawTrip(v.mid);
 }
 let T = store.get('trip', { mi: 12, mpg: 17, fuel: 3.45, hr: 20 });
 function drawTrip(value) {
-  if (value === undefined) value = S.valueLoad(rows, A, 0).mid;
+  if (value === undefined) value = S.valueLoad(rows, A, 0, LF).mid;
   const r = S.trip({ value, miles: T.mi, mpg: T.mpg, fuel: T.fuel, hourly: T.hr, mph: 30, waitMin: 20 });
   $('tripOut').textContent = value ? `After ${usd(r.fuelCost, 2)} of fuel and ${num(r.hours, 1)} h of your time (${usd(r.timeCost)}), you clear ${usd(r.net, 2)}.` + (r.net < 0 ? ' Wait until you have a bigger load.' : '') : '';
   store.set('trip', T);
@@ -665,7 +747,7 @@ $('undo').onclick = () => { if (!hist.length) return; rows = JSON.parse(hist.pop
 $('clear').onclick = () => { snap(); rows = []; drawRows(); drawTicket(); };
 const onAnchor = () => {
   A = { comex: +$('aCu').value || S.ANCHORS.comex, lmeAl: +$('aAl').value || S.ANCHORS.lmeAl, hms: +$('aFe').value || S.ANCHORS.hms };
-  store.set('anchors', A); drawTicket(); drawId(); drawCodes(); drawWire(); drawLadder(); drawFuture(); drawYard();
+  store.set('anchors', A); drawTicket(); drawId(); drawCodes(); drawTd(); drawWire(); drawLadder(); drawFuture(); drawYard();
 };
 ['aCu', 'aAl', 'aFe'].forEach(id => $(id).addEventListener('input', onAnchor));
 $('resetA').onclick = () => { A = { ...S.ANCHORS }; drawAnchors(); onAnchor(); };
@@ -677,7 +759,7 @@ $('scen').addEventListener('click', e => {
 $('spread').addEventListener('input', e => { spread = +e.target.value; $('spreadV').textContent = spread; store.set('spread', spread); drawTicket(); });
 
 /* ---------- grade identifier ---------- */
-const P = id => usd(S.price(G[id], A), 2) + '/lb';
+const P = id => usd(S.price(G[id], A, LF), 2) + '/lb';
 const TREE = {
   start: { q: 'Hold a strong magnet to it. What happens?', o: [
     ['Sticks hard', 'It contains iron', 'fe'],
@@ -752,7 +834,7 @@ const LEAF = {
 const CODE = { bb: 'Barley', cu1: 'Berry / Candy', cu2: 'Birch / Cliff', ins: 'Druid', rad: 'Talk', red: 'Ebony', yel: 'Honey', ext: 'Toto', whl: 'Troma', ubc: 'Taldon (baled)', sht: 'Taint/Tabor', cast: 'Tense' };
 function drawCodes() {
   $('codes').innerHTML = Object.keys(CODE).map(id => {
-    const g = G[id], pr = S.price(g, A);
+    const g = G[id], pr = S.price(g, A, LF);
     const basis = g.base === 'comex' ? `COMEX −${Math.round((A.comex - pr) * 100)}¢` : `${Math.round(S.ratio(g) * 100)}% of LME`;
     return `<tr><td>${g.name}</td><td>${CODE[id]}</td><td>${usd(pr, 2)}</td><td>${basis}</td></tr>`;
   }).join('');
@@ -775,6 +857,56 @@ function drawId() {
 }
 $('idBox').addEventListener('click', e => { const n = e.target.closest('button')?.dataset.n; if (n) { path.push(n); drawId(); } });
 
+
+
+/* ---------- my yard calibration ---------- */
+const QG = [['bb', 'Bare bright $/lb'], ['cu1', '#1 copper $/lb'], ['cu2', '#2 copper $/lb'], ['yel', 'Yellow brass $/lb'], ['ubc', 'Cans $/lb'], ['ext', 'Extrusion $/lb'], ['p1', '#1 steel $/net ton'], ['unp', 'Unprepared steel $/net ton']];
+let Q = store.get('quotes', {});
+let LF = null;
+$('qIn').innerHTML = QG.map(([id, l]) => `<div><label for="q_${id}">${l}</label><input type="number" id="q_${id}" min="0" step="0.01" placeholder="${G[id].group === 'Steel' ? Math.round(S.price(G[id], S.ANCHORS) * 2000) : S.price(G[id], S.ANCHORS).toFixed(2)}"></div>`).join('');
+QG.forEach(([id]) => { if (Q[id]) $('q_' + id).value = Q[id]; });
+if (Object.keys(Q).length) $('myYard').open = true;
+function calib() {
+  const perLb = {};
+  for (const [id, v] of Object.entries(Q)) perLb[id] = G[id].group === 'Steel' ? v / 2000 : v;
+  LF = S.localFactors(perLb, A);
+  $('qOut').textContent = LF ? Object.entries(LF).filter(([k]) => k !== 'all').map(([k, f]) => `${k}: ${f >= 1 ? '+' : '−'}${Math.abs(Math.round((f - 1) * 100))}% vs average`).join(' · ') + ` · other grades ${LF.all >= 1 ? '+' : '−'}${Math.abs(Math.round((LF.all - 1) * 100))}%` : 'Using national averages.';
+  store.set('quotes', Q);
+}
+$('qIn').addEventListener('input', e => { const id = e.target.id.slice(2); const v = +e.target.value; if (v > 0) Q[id] = v; else delete Q[id]; calib(); drawAllPrices(); });
+$('qClear').onclick = () => { Q = {}; QG.forEach(([id]) => { $('q_' + id).value = ''; }); calib(); drawAllPrices(); };
+function drawAllPrices() { drawTicket(); drawId(); drawWire(); drawCodes(); }
+
+/* ---------- teardown ---------- */
+const TDTXT = {
+  car: ['The average car on US roads was 12.8 years old in 2025 (S&P Global Mobility), so the cars reaching yards now were mostly built around 2011 or earlier. Steel and iron are 60% of the weight but under 40% of the metal value; the aluminium and copper, about a tenth of the weight, are worth more. In practice a yard buys a whole car by weight and sends it to a shredder, which separates steel by magnet and the non-ferrous metals by eddy current and sensors; the non-metal 28% becomes shredder residue that costs money to landfill.',
+        'Weights: average US light vehicle, model year 2011 (Oak Ridge National Laboratory and Wards, via US DOE Vehicle Technologies). Car stainless is mostly magnetic 409 exhaust, so it is priced as steel. Wiring is priced as insulated wire and the battery as soft lead, which flatters both. Remove the battery, catalytic converter and fluids before a car is crushed.'],
+  server: ['A 23 kg GPU server is about 70% steel by weight, so as plain metal it is worth very little. Its real value is reuse (resold parts) and the circuit boards, which carry gold, silver, palladium and copper and are sold to specialist e-scrap refiners by board grade. The AI build-out will retire millions of these: this is the scrap stream the AI energy receipt page points to.',
+        'Weights: Lenovo ThinkSystem SR670 product recyclability assessment (23.229 kg). The chassis figure is listed as "other metal", described as mostly steel. Boards, power supplies and fans are left unpriced because board prices vary several-fold by grade and this page has no reliable source for them.']
+};
+let td = store.get('td', 'car');
+$('tdTabs').innerHTML = Object.keys(S.TEARDOWNS).map(k => `<button data-td="${k}">${S.TEARDOWNS[k].name}</button>`).join('');
+function drawTd() {
+  const r = S.teardown(td, A);
+  document.querySelectorAll('#tdTabs button').forEach(b => b.classList.toggle('on', b.dataset.td === td));
+  const mx = Math.max(...r.parts.map(x => x.lb));
+  $('tdBars').innerHTML = r.parts.map(x => `<div class="td"><span>${x.m}: ${num(x.lb, x.lb < 10 ? 1 : 0)} lb</span><b>${x.id ? usd(x.value, 2) : '—'}</b>
+    <div class="tb"><i style="width:${x.lb / mx * 100}%;background:${x.id ? groupCol[G[x.id].group] : 'var(--mute)'}"></i></div>${x.note ? `<small>${x.note}</small>` : ''}</div>`).join('');
+  $('tdVerdict').textContent = `${usd(r.value, r.value < 100 ? 2 : 0)} of metal in ${num(r.total, r.total < 100 ? 1 : 0)} lb`;
+  $('tdText').textContent = TDTXT[td][0];
+  $('tdNote').textContent = TDTXT[td][1];
+  store.set('td', td);
+}
+$('tdTabs').addEventListener('click', e => { const k = e.target.closest('button')?.dataset.td; if (k) { td = k; drawTd(); } });
+$('tdAdd').onclick = () => {
+  snap();
+  S.teardown(td, A).parts.filter(x => x.id).forEach(x => {
+    const ex = rows.find(r => r.id === x.id);
+    if (ex) ex.lb = Math.round(ex.lb + x.lb); else rows.push({ id: x.id, lb: Math.round(x.lb) });
+  });
+  drawRows(); drawTicket(); $('ticket').scrollIntoView({ behavior: 'smooth' });
+};
+
 /* ---------- wire ---------- */
 const WIRE = [
   ['THHN / building wire, single conductor', 80, 25],
@@ -789,7 +921,7 @@ $('wType').innerHTML = WIRE.map((w, i) => `<option value="${i}">${w[0]} (about $
 function wireUI() { $('wType').value = W.t; $('wLb').value = W.lb; $('wRate').value = W.rate; $('wRec').value = W.rec; $('wDisc').value = W.disc; }
 function drawWire() {
   $('wRecV').textContent = W.rec; $('wDiscV').textContent = W.disc;
-  const r = S.wire({ lb: W.lb, recovery: W.rec / 100, rate: W.rate, cu1: S.price(G.cu1, A), bb: S.price(G.bb, A), discount: 1 - W.disc / 100 });
+  const r = S.wire({ lb: W.lb, recovery: W.rec / 100, rate: W.rate, cu1: S.price(G.cu1, A, LF), bb: S.price(G.bb, A, LF), discount: 1 - W.disc / 100 });
   $('wVerdict').innerHTML = r.perHour > 0
     ? `Stripping earns you about ${usd(r.perHour)} an hour`
     : 'Sell it as is: stripping loses money';
@@ -909,12 +1041,12 @@ function drawFuture() {
 
 [['tMi', 'mi'], ['tMpg', 'mpg'], ['tFuel', 'fuel'], ['tHr', 'hr']].forEach(([id, k]) => { $(id).value = T[k]; $(id).addEventListener('input', e => { T[k] = Math.max(0, +e.target.value || 0); if (k === 'mpg') T[k] = Math.max(1, T[k]); drawTrip(); }); });
 $('copyTk').onclick = async () => {
-  const v = S.valueLoad(rows, A, spread / 100);
+  const v = S.valueLoad(rows, A, spread / 100, LF);
   const txt = ['Scrap desk estimate, ' + $('tkDate').textContent, ...v.lines.map(l => `${l.name}: ${num(l.lb)} lb x ${usd(l.perLb, 3)} = ${usd(l.value, 2)}`),
     `Total ${num(v.lb)} lb, about ${usd(v.mid, 2)} (range ${usd(v.low)} to ${usd(v.high)})`, `Anchors: COMEX ${A.comex} $/lb, LME Al ${A.lmeAl} $/t, HMS ${A.hms} $/gt`].join('\n');
   try { await navigator.clipboard.writeText(txt); $('copyMsg').textContent = 'Copied'; } catch (e) { $('copyMsg').textContent = 'Copy was blocked by the browser'; }
 };
-drawAnchors(); drawRows(); drawTicket(); drawId(); wireUI(); drawWire(); yUI(); drawYard(); drawLadder(); drawFuture(); drawCodes();
+calib(); drawAnchors(); drawRows(); drawTicket(); drawId(); wireUI(); drawWire(); yUI(); drawYard(); drawLadder(); drawFuture(); drawCodes(); drawTd();
 }
 </script>
 </body>

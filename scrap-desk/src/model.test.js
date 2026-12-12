@@ -98,3 +98,37 @@ test('sensitivity: a cost input has a negative upside swing and results are sort
   near(rent.hi, -800);
   for (let i = 1; i < s.length; i++) assert.ok(s[i - 1].swing >= s[i].swing);
 });
+
+test('teardowns: parts add up to the stated total weight, and every grade id exists', () => {
+  for (const k of Object.keys(S.TEARDOWNS)) {
+    const t = S.TEARDOWNS[k];
+    near(t.parts.reduce((s, x) => s + x.lb, 0), t.total, 1e-9);
+    for (const x of t.parts) if (x.id) assert.ok(S.GRADES.some(g => g.id === x.id), x.id);
+  }
+});
+
+test('teardown value is the sum of priced parts and ignores unpriced ones', () => {
+  const r = S.teardown('server', S.ANCHORS);
+  const manual = r.parts.filter(x => x.id).reduce((s, x) => s + x.value, 0);
+  near(r.value, manual);
+  assert.ok(r.metalLb < r.total);
+});
+
+test('localFactors: group median, fallback to overall, ignores junk', () => {
+  const A = S.ANCHORS;
+  const p = id => S.price(S.GRADES.find(g => g.id === id), A);
+  const f = S.localFactors({ bb: p('bb') * 1.05, cu1: p('cu1') * 0.95, cu2: p('cu2') * 1.0, ubc: p('ubc') * 0.8, nope: 3, cast: 0 }, A);
+  near(f.Copper, 1.0);
+  near(f.Aluminium, 0.8);
+  near(f.all, (0.95 + 1.0) / 2);
+  const steel = S.GRADES.find(g => g.id === 'p1');
+  near(S.price(steel, A, f), steel.yard * f.all);
+  assert.equal(S.localFactors({}, A), null);
+});
+
+test('median handles odd and even lengths and does not mutate input', () => {
+  const x = [3, 1, 2];
+  assert.equal(S.median(x), 2);
+  assert.deepEqual(x, [3, 1, 2]);
+  assert.equal(S.median([4, 1, 3, 2]), 2.5);
+});

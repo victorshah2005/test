@@ -156,6 +156,11 @@ footer{background:var(--volt);color:#111}
 .snav a{flex:none;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px;min-height:44px}
 .snav a:hover,.snav a:focus-visible{background:var(--zone)}
 @media(min-width:900px){.snav{position:sticky;top:0;z-index:4}}
+.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:22px 28px;margin:22px 0}
+.pf{border-top:3px solid var(--ink);padding-top:12px}
+.pf p{font-size:16px}
+.pf .pv{background:var(--zone);border-radius:10px;padding:12px 14px;font-size:15px;margin:0}
+.pf .pv b{font-family:'IBM Plex Mono',monospace;font-weight:600}
 @media(prefers-reduced-motion:no-preference){.sc .b i,.receipt .bar{transition:width .35s ease}}
 </style>
 </head>
@@ -185,7 +190,7 @@ footer{background:var(--volt);color:#111}
 </div>
 </div>
 </section>
-<nav class="snav scroll" aria-label="Sections"><a href="#agents">Agents</a><a href="#future">2030</a><a href="#everyday">Everyday terms</a><a href="#shrink">Shrink it</a><a href="#at-scale">At scale</a><a href="#disclosures">Disclosures</a><a href="#method">Method</a></nav>
+<nav class="snav scroll" aria-label="Sections"><a href="#agents">Agents</a><a href="#future">2030</a><a href="#everyday">Everyday terms</a><a href="#shrink">Shrink it</a><a href="#at-scale">At scale</a><a href="#disclosures">Disclosures</a><a href="#precision">Precision</a><a href="#method">Method</a></nav>
 
 <section class="band" id="agents">
 <div class="wrap">
@@ -271,6 +276,28 @@ footer{background:var(--volt);color:#111}
 <tr><td>Mistral, Large 2 (Jul 2025)</td><td>Not given</td><td>45 mL</td><td>1.14 g</td><td>A 400-token reply, full life cycle including training and hardware, reviewed with France&rsquo;s ADEME</td></tr>
 </tbody></table></div>
 <p class="note">None of them break figures out for reasoning, video or agent workloads, which is why this page leans on independent measurements for those. OpenAI earlier cited 0.34 Wh per average query (June 2025) with no method; its 2026 study supersedes that.</p>
+</div>
+</section>
+
+<section class="band" id="precision">
+<div class="wrap">
+<h2>Why this receipt can&rsquo;t be more precise</h2>
+<p>The arithmetic here is exact; the uncertainty comes entirely from how little is measured. Here is the proof, worked on your own receipt.</p>
+<div class="proof">
+<div class="pf"><h3>1. The outer bounds are as tight as the evidence allows</h3>
+<p>Your total is <i>T</i> = <i>D</i> &middot; &Sigma; <i>n</i><sub>i</sub><i>e</i><sub>i</sub>, where <i>n</i><sub>i</sub> is your daily count of task <i>i</i>, <i>D</i> your days of use a year, and <i>e</i><sub>i</sub> the true energy per task, known only to lie in [lo<sub>i</sub>, hi<sub>i</sub>]. <i>T</i> rises with every <i>e</i><sub>i</sub>, so its least and greatest values are <i>D</i>&Sigma;<i>n</i><sub>i</sub>lo<sub>i</sub> and <i>D</i>&Sigma;<i>n</i><sub>i</sub>hi<sub>i</sub>. Both are reached by values the published data allow, so any narrower interval would exclude a case the evidence cannot exclude.</p>
+<p class="pv" id="pv1"></p></div>
+<div class="pf"><h3>2. No mix of tasks beats the most certain task</h3>
+<p>The spread is <i>R</i> = &Sigma;<i>n</i><sub>i</sub>hi<sub>i</sub> / &Sigma;<i>n</i><sub>i</sub>lo<sub>i</sub>. If every ratio hi<sub>i</sub>/lo<sub>i</sub> is at least <i>m</i>, then &Sigma;<i>n</i><sub>i</sub>hi<sub>i</sub> &ge; <i>m</i>&Sigma;<i>n</i><sub>i</sub>lo<sub>i</sub>, and likewise for the largest ratio <i>M</i>. So <i>m</i> &le; <i>R</i> &le; <i>M</i>: a ratio of sums always sits between its smallest and largest term ratios (the mediant inequality).</p>
+<p class="pv" id="pv2"></p></div>
+<div class="pf"><h3>3. Averaging narrows it only if errors are independent</h3>
+<p>For a sum, Var(&Sigma;<i>X</i><sub>i</sub>) = &Sigma;&sigma;<sub>i</sub><sup>2</sup> + 2&Sigma;<sub>i&lt;j</sub>&rho;<sub>ij</sub>&sigma;<sub>i</sub>&sigma;<sub>j</sub>, which grows with the correlation &rho;. Independent errors partly cancel; perfectly correlated ones never do. Task estimates share causes (the same chips, data centres and efficiency trend), so &rho; is positive but unpublished, and the honest 80% range lies between the two cases simulated here (20,000 draws, log-triangular around each reference value).</p>
+<p class="pv" id="pv3"></p></div>
+<div class="pf"><h3>4. Most of the digits on the receipt are not knowable</h3>
+<p>Measured from the geometric centre &radic;(<i>T</i><sub>lo</sub><i>T</i><sub>hi</sub>), the bounds sit a factor &radic;<i>R</i> away on each side. Once &radic;<i>R</i> exceeds about 1.1, the second significant digit is unknown; the receipt prints three for readability, not because they are meaningful.</p>
+<p class="pv" id="pv4"></p></div>
+</div>
+<p><b>So the receipt can only get sharper with better measurements, not better maths.</b> The biggest gains would come from providers publishing per-task figures for video generation and coding agents, whose published estimates currently span about 220&times; and 29&times;.</p>
 </div>
 </section>
 
@@ -378,6 +405,22 @@ document.querySelector('.fsc').addEventListener('click',e=>{const b=e.target.clo
 function scen(){document.querySelectorAll('.fsc button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.e===S.e&&+b.dataset.g===S.g)))}
 function val(t){return S.est==='my'?(S.my[t.k]>0?S.my[t.k]:t.ref):t[S.est]}
 $('own').innerHTML=T.map(t=>`<div class="or"><label for="my-${t.k}">${t.n} <small class="note">(reference ${t.ref} Wh)</small></label><input type="number" id="my-${t.k}" min="0" step="any" inputmode="decimal"></div>`).join('');
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function ltri(t,u){if(S.est==='my')return val(t);const a=Math.log(t.lo),b=Math.log(t.hi),c=Math.log(t.ref),F=(c-a)/(b-a);return Math.exp(u<F?a+Math.sqrt(u*(b-a)*(c-a)):b-Math.sqrt((1-u)*(b-a)*(b-c)))}
+function sim(items,days){const N=20000,r=rng(42),ind=new Float64Array(N),cor=new Float64Array(N);
+ for(let k=0;k<N;k++){let a=0,b=0;const uc=r();for(const i of items){a+=i.n*ltri(i.t,r());b+=i.n*ltri(i.t,uc)}ind[k]=a*days/1000;cor[k]=b*days/1000}
+ ind.sort();cor.sort();const q=(v,p)=>v[Math.min(N-1,Math.floor(p*N))];
+ return{i10:q(ind,.1),i90:q(ind,.9),c10:q(cor,.1),c90:q(cor,.9)}}
+function proof(items,tlo,thi,mc){
+ const set=(id,h)=>{$(id).innerHTML=h};
+ if(!items.length){['pv1','pv2','pv3','pv4'].forEach(id=>set(id,'Add some AI use above to see your numbers.'));return}
+ if(S.est==='my'){['pv1','pv2','pv3','pv4'].forEach(id=>set(id,'You are using your own per-task values, which the page treats as exact, so there is no spread to analyse. Switch back to the reference estimate to see the proof applied.'));return}
+ const R=thi/tlo, rs=items.map(i=>({n:i.t.n.toLowerCase(),r:i.t.hi/i.t.lo})).sort((a,b)=>a.r-b.r), lo=rs[0], hi=rs[rs.length-1];
+ set('pv1',`Your receipt: no less than <b>${kwh(tlo)}</b> and no more than <b>${kwh(thi)}</b> a year.`);
+ set('pv2',`Your spread is <b>R = ${R.toFixed(1)}\u00d7</b>, between your most certain task (${lo.n}, ${lo.r.toFixed(1)}\u00d7) and your least certain (${hi.n}, ${hi.r.toFixed(1)}\u00d7). ${rs.length===1?'With one task, R equals its ratio exactly.':''}`);
+ set('pv3',`Independent errors: 80% of draws fall in <b>${kwh(mc.i10)} to ${kwh(mc.i90)}</b>. Fully correlated errors: <b>${kwh(mc.c10)} to ${kwh(mc.c90)}</b>. The receipt shows the first, more hopeful case as its likely range.`);
+ const sq=Math.sqrt(R);set('pv4',`For you, \u221aR = <b>${sq.toFixed(2)}</b>: the centre is about ${kwh(Math.sqrt(tlo*thi))}, and the truth could be ${sq.toFixed(1)} times higher or lower. ${sq>1.1?'Only the first digit of your total is solid.':'Your total is unusually well pinned down.'}`);
+}
 function save(){try{localStorage.setItem('aimeter1',JSON.stringify(S))}catch(e){}}
 function sync(){
  T.forEach(t=>{$('n-'+t.k).value=S.v[t.k]||0;$('r-'+t.k).value=Math.min(S.v[t.k]||0,t.max)});
@@ -392,6 +435,7 @@ function render(){
  const items=T.map(t=>({t,n:S.v[t.k]||0,k:(S.v[t.k]||0)*val(t)*days/1000})).filter(i=>i.n>0);
  const tot=items.reduce((a,i)=>a+i.k,0), co2=tot*g[2], water=tot*1.1;
  const tlo=items.reduce((a,i)=>a+i.n*(S.est==='my'?val(i.t):i.t.lo),0)*days/1000, thi=items.reduce((a,i)=>a+i.n*(S.est==='my'?val(i.t):i.t.hi),0)*days/1000;
+ const mc=sim(items,days);
  curTot=tot;curItems=items;curCo2=co2;curGrid=g[1];
  const daily=tot/365, mx=Math.max(...items.map(i=>i.k),1e-9);
  const top=items.slice().sort((a,b)=>b.k-a.k)[0];
@@ -400,7 +444,8 @@ function render(){
  $('receipt').innerHTML=`<div class="c"><div class="big">AI ENERGY CO.</div><div class="muted">Yearly statement · ${date}</div><div class="muted">${S.d} day${S.d>1?'s':''}/week · ${estN} estimate</div></div><hr>
  <table>${items.length?items.map(i=>`<tr><td>${i.n.toLocaleString('en-US')} × ${i.t.n.toLowerCase()}<div class="bar" style="width:${Math.max(2,i.k/mx*100)}%"></div></td><td>${kwh(i.k)}</td></tr>`).join(''):'<tr><td class="muted">Nothing on the meter yet. Move a slider.</td><td></td></tr>'}</table><hr>
  <table><tr class="tot"><td>TOTAL ELECTRICITY</td><td>${kwh(tot)}</td></tr>
- <tr><td class="muted">Plausible range</td><td class="muted">${kwh(tlo)} to ${kwh(thi)}</td></tr>
+ <tr><td class="muted">Likely range (80%)</td><td class="muted">${kwh(mc.i10)} to ${kwh(mc.i90)}</td></tr>
+ <tr><td class="muted">Possible range</td><td class="muted">${kwh(tlo)} to ${kwh(thi)}</td></tr>
  <tr><td>Carbon, ${g[1]}</td><td>${co2<1?fmt(co2*1000)+' g':fmt(co2)+' kg'} CO₂</td></tr>
  <tr><td>Cooling water, on site</td><td>${water<1?fmt(water*1000)+' mL':fmt(water)+' L'}</td></tr>
  <tr><td>Per day, averaged</td><td>${kwh(daily)}</td></tr>
@@ -415,7 +460,7 @@ function render(){
  const smax=Math.max(...rows.map(r=>r.v));
  $('scaleTitle').textContent=`If a billion people used AI like you: ${fmt(tw)} TWh a year`;
  $('scale').innerHTML=rows.map(r=>`<div class="sc${r.you?' you':''}"><div class="lab">${r.n}</div><div class="b"><i style="width:${Math.max(.4,r.v/smax*100)}%"></i><em style="${r.v/smax<.25?'color:var(--ink);left:calc('+Math.max(.4,r.v/smax*100)+'% + 8px)':''}">${fmt(r.v)} TWh</em></div></div>`).join('');
- drawF();scen();
+ drawF();scen();proof(items,tlo,thi,mc);
  // grids
  const gm=Math.max(...G.map(x=>x[2]))*tot||1;
  $('grids').innerHTML=G.slice().sort((a,b)=>b[2]-a[2]).map(x=>{const c=tot*x[2];return `<button class="gr" data-g="${x[0]}" aria-pressed="${x[0]===S.grid}" aria-current="${x[0]===S.grid}"><span>${x[1]}</span><span class="b"><i style="width:${Math.max(.5,c/gm*100)}%"></i></span><span>${c<1?fmt(c*1000)+' g':fmt(c)+' kg'}</span></button>`}).join('');

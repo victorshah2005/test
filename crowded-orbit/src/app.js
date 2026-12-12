@@ -217,6 +217,9 @@ stage.addEventListener('pointerup',e=>{if(!downXY||e.target.closest('button,inpu
  const r=stage.getBoundingClientRect();const k=nearest(e.clientX-r.left,e.clientY-r.top);selObj=k;card.hidden=k<0;if(k>=0)card.innerHTML=describe(k)});
 stage.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||drag)return;const r=stage.getBoundingClientRect();hovObj=nearest(e.clientX-r.left,e.clientY-r.top);stage.style.cursor=hovObj>=0?'pointer':''});
 stage.addEventListener('pointerdown',()=>{follow=false},true);
+let reAcc=.6,reN=0,firstFlare=true;const flares=[];
+function spawnFlare(now){let best=null,bs=-9;for(let i=0;i<12;i++){const inc=(30+rnd()*70)*D2R,O=rnd()*TAU,u=rnd()*TAU,a=RE+105,q=view(pos(a,Math.cos(inc),Math.sin(inc),O,u));if(q[2]>bs){bs=q[2];best={a,ci:Math.cos(inc),si:Math.sin(inc),O,u,t:now}}}flares.push(best);
+ if(firstFlare&&cap.hidden){firstFlare=false;say('That streak was a dead satellite or rocket stage burning up as it fell back. ESA counts more than three intact objects re-entering every day.')}}
 let last=performance.now(),fc=0,LB=null,LF=null;
 function mkLayer(){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');const id=x.createImageData(c.width,c.height);return{c,x,id,u:new Uint32Array(id.data.buffer),w:c.width,h:c.height}}
 const RGBC={};function rgba(hex,a){const k=hex+a;if(RGBC[k])return RGBC[k];const n=parseInt(hex.slice(1),16);return RGBC[k]=((Math.round(a*255)<<24)|((n&255)<<16)|(((n>>8)&255)<<8)|(n>>16))>>>0}
@@ -306,10 +309,12 @@ function frame(now){
   for(let pass=0;pass<2;pass++){octx.globalAlpha=pass?.9:.25;octx.beginPath();let pen=false;for(let t=0;t<=128;t++){const p=pos(a,CI[so],SI[so],O,u0+t/128*2*Math.PI),q=view(p);const hid=q[2]<0&&q[0]*q[0]+q[1]*q[1]<R2;const want=pass?q[2]>=0:!hid&&q[2]<0;if(!want){pen=false;continue}const X=cx+q[0]*S,Y=cyy-q[1]*S;pen?octx.lineTo(X,Y):octx.moveTo(X,Y);pen=true}octx.stroke()}
   octx.globalAlpha=1;const p=view(pos(a,CI[so],SI[so],O,u0)),X=cx+p[0]*S,Y=cyy-p[1]*S;octx.beginPath();octx.arc(X,Y,6,0,7);octx.stroke();
   if(selObj>=0&&!card.hidden){card.style.left=Math.min(W-card.offsetWidth-10,Math.max(10,X+14))+'px';card.style.top=Math.min(H-card.offsetHeight-70,Math.max(60,Y-20))+'px'}}
+ reAcc+=dt*speed*3.3/86400;while(reAcc>=1){reAcc--;reN++;if(globeVis&&speed<3e4&&flares.length<6)spawnFlare(now)}
+ for(let i=flares.length-1;i>=0;i--){const f=flares[i],age=(now-f.t)/1000;if(age>1.8){flares.splice(i,1);continue}const p=view(pos(f.a,f.ci,f.si,f.O,f.u+age*.02)),q=view(pos(f.a,f.ci,f.si,f.O,f.u+age*.02-.09));if(p[2]<0)continue;const X=cx+p[0]*S,Y=cyy-p[1]*S,X2=cx+q[0]*S,Y2=cyy-q[1]*S;const al=Math.min(1,age*4)*(1-age/1.8);const lg=octx.createLinearGradient(X2,Y2,X,Y);lg.addColorStop(0,'rgba(255,140,90,0)');lg.addColorStop(1,`rgba(255,220,180,${al})`);octx.strokeStyle=lg;octx.lineWidth=3;octx.lineCap='round';octx.beginPath();octx.moveTo(X2,Y2);octx.lineTo(X,Y);octx.stroke();const rg=octx.createRadialGradient(X,Y,0,X,Y,14);rg.addColorStop(0,`rgba(255,245,230,${al})`);rg.addColorStop(.3,`rgba(255,170,110,${al*.6})`);rg.addColorStop(1,'rgba(255,120,80,0)');octx.fillStyle=rg;octx.beginPath();octx.arc(X,Y,14,0,7);octx.fill()}
  if(flash){const age=(now-flash.t)/1000;if(age>2.5)flash=null;else{const q=view(flash.p);const X=cx+q[0]*S,Y=cyy-q[1]*S;octx.strokeStyle='#ff5c8a';octx.lineWidth=2;octx.globalAlpha=1-age/2.5;octx.beginPath();octx.arc(X,Y,6+age*40,0,7);octx.stroke();octx.globalAlpha=1}}
  skyFrame(now,th,kEnd);
  if(fc%240===0){let a=0,d0=0;for(let i=0;i<5;i++)a+=BUF[i].f.n+BUF[i].s.n;d0=BUF[5].f.n+BUF[5].s.n+BUF[6].f.n;cv.setAttribute('aria-label',`Globe of Earth seen from space, time running at ${fmtX(speed)}. On the side facing you: about ${a.toLocaleString()} working satellites and ${d0.toLocaleString()} pieces of debris.${plansOn?' Filed plans are shown.':''}`)}
- if(fc%10===0){const d=new Date(T0+simT*1000);clock.textContent=d.toLocaleString(undefined,{day:'numeric',month:'short',year:simT>2e7?'numeric':undefined,hour:'2-digit',minute:'2-digit'})+'  ·  '+fmtT(simT)}
+ if(fc%10===0){const d=new Date(T0+simT*1000);clock.textContent=d.toLocaleString(undefined,{day:'numeric',month:'short',year:simT>2e7?'numeric':undefined,hour:'2-digit',minute:'2-digit'})+'  ·  '+fmtT(simT)+(reN?`  ·  ${reN.toLocaleString()} burned up`:'')}
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

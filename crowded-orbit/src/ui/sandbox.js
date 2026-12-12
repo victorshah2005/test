@@ -5,6 +5,7 @@
  */
 import { runModel, totalOf, SHELLS } from "../sim/kessler.js";
 import { runEnsembleAsync } from "../sim/ensemble.js";
+import { requirementsAsync } from "../sim/requirements.js";
 import { formatCount as fmtN } from "./format.js";
 
 const AVOID = [0, 0.9, 0.99, 0.999],
@@ -71,6 +72,7 @@ export function createSandbox({ reduceMotion }) {
     RC = null, // comparison: same launches with strong clean-up
     MC = null, // Monte Carlo summary
     cancelMC = () => {},
+    cancelReq = () => {},
     reveal = 1, // 0..1 for the left-to-right reveal animation
     revealRaf = 0;
 
@@ -120,6 +122,9 @@ export function createSandbox({ reduceMotion }) {
         : runModel({ ...p, pmd: 0.99, adr: Math.max(p.adr, 50), avoid: Math.max(p.avoid, 0.99) });
     MC = null;
     cancelMC();
+    cancelReq();
+    el("need").innerHTML = '<span class="note">Working out what it would take to hold steady…</span>';
+    cancelReq = requirementsAsync(p, { onDone: (r) => renderNeed(r, p) });
     cancelMC = runEnsembleAsync(p, {
       onDone: (summary) => {
         MC = summary;
@@ -276,6 +281,24 @@ export function createSandbox({ reduceMotion }) {
  ${MC ? `<div class="fig"><b>${fmtN(MC.lo[mid])} to ${fmtN(MC.hi[mid])}</b><span>${START_YEAR + 100} range across 30 randomised runs, middle 80%</span></div>` : '<div class="fig"><b>…</b><span>running 30 randomised futures</span></div>'}
  <div class="fig"><b>${crashesCentury < 10 ? crashesCentury.toFixed(1) : Math.round(crashesCentury)}</b><span>catastrophic collisions this century</span></div>
  <div class="fig ${lateRate > 1 ? "hot" : ""}"><b>${lateRate < 1 ? "1 per " + Math.max(1, Math.round(1 / Math.max(lateRate, 0.001))) + " yr" : lateRate.toFixed(0) + " a year"}</b><span>crash rate by ${START_YEAR + 200}</span></div>`;
+  }
+
+  /** "What would it take?" panel, from the bisection in sim/requirements.js. */
+  function renderNeed(r, p) {
+    const end = START_YEAR + p.years;
+    if (r.growth <= 1) {
+      el("need").innerHTML =
+        `<b>These rules hold the line.</b> <span>Junk in ${end} ends at ${r.growth.toFixed(2)}× today's level.</span>`;
+      return;
+    }
+    const pmd = r.pmd.reachable
+      ? `remove at least <em>${(r.pmd.value * 100).toFixed(1)}%</em> of retired satellites`
+      : `even removing <em>100%</em> of retired satellites is not enough`;
+    const adr = r.adr.reachable
+      ? `tow away <em>${Math.ceil(r.adr.value).toLocaleString()}</em> dead satellites a year`
+      : `even <em>3,000</em> tows a year are not enough`;
+    el("need").innerHTML =
+      `<b>What would it take to keep junk at today's level until ${end}?</b><span>Junk grows ${r.growth.toFixed(1)}× under these rules. Keeping everything else the same, you would need to ${pmd}, or at the current ${Math.round(p.pmd * 100)}% disposal rate ${adr}.</span>`;
   }
 
   new ResizeObserver(() => {

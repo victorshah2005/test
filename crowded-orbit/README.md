@@ -12,10 +12,10 @@
 
 - **Globe of every tracked object.** About 17,000 working satellites and 30,000 pieces of debris, built from public counts per constellation and debris family, orbiting in real time. Drag, pinch or use the arrow keys; speed time up to 2 million×.
 - **Tap any dot** to see what it is, its orbit ring, period, speed, how long it would stay up, and its yearly odds of being hit.
-- **Break something.** Trigger a collision (or replay 2007 Fengyun-1C and 2009 Iridium–Cosmos) and watch the cloud spread into a ring and then, through J2 precession, a shell around the planet.
+- **Break something.** Trigger a collision (or replay 2007 Fengyun-1C and 2009 Iridium–Cosmos) and watch the cloud spread into a ring and then, through J2 precession, a shell around the planet. Each fragment gets its own drag lifetime, so a cloud at 550 km thins out and falls back within years while one at 865 km lingers.
 - **Your sky.** Pick a city to see what is overhead right now, or open the all-sky "long exposure" view to see why dusk and dawn are the worst times for telescopes.
 - **Show the future.** Add every filed megaconstellation (+59,000 satellites) or ESA's 1.5 million untracked 1–10 cm fragments.
-- **Play 200 years forward.** A shell model of the Kessler syndrome with launch rate, disposal, collision avoidance, debris removal and solar activity sliders, plus a 30-run Monte Carlo uncertainty band.
+- **Play 200 years forward.** A shell model of the Kessler syndrome with launch rate, disposal, collision avoidance, debris removal and solar activity sliders, plus a 30-run Monte Carlo uncertainty band and a "what would it take?" solver that bisects for the disposal rate or tow-truck count that holds the junk population steady.
 
 | Globe                    | Fragment shell after 120 days             |
 | ------------------------ | ----------------------------------------- |
@@ -31,7 +31,7 @@
 cd crowded-orbit
 npm install
 npm run dev        # http://localhost:5173 with hot reload
-npm test           # 78 unit tests (Vitest)
+npm test           # 86 unit tests (Vitest)
 npm run build      # dist/index.html, one self-contained ~112 KB file
 ```
 

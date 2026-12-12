@@ -838,3 +838,24 @@ footer li {
     transition: none;
   }
 }
+
+.need {
+  display: grid;
+  gap: 4px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--deep);
+  font-size: 15px;
+}
+.need b {
+  font-weight: 600;
+}
+.need span {
+  color: var(--mute);
+}
+.need em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--sky);
+}

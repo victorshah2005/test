@@ -121,16 +121,16 @@
               likely if every operator stopped manoeuvring at once, say after a severe solar storm knocked out tracking.
               The margin has collapsed.
             </p>
-            <div class="clockbars">
-              <div class="cb">
-                <span class="y">2018</span>
-                <div class="t" style="width: 100%">164 days</div>
-              </div>
-              <div class="cb">
-                <span class="y">June 2025</span>
-                <div class="t hot" style="width: 3.35%">5.5 days</div>
-              </div>
-            </div>
+            <div class="clockbars" id="clockbars"></div>
+            <p class="note">
+              The last two bars are the same calculation run on this page's catalogue, with the paper's rules: two
+              intact objects count as a collision within 10 m, debris on an intact object within 5 m, and debris on
+              debris within 10 cm. That they land near the published number is a check on the catalogue.
+            </p>
+            <button class="chip boom" id="noSteer" type="button">Stop all steering</button>
+            <p class="note" id="noSteerStatus" aria-live="polite">
+              Plays the wait out on the globe and sets off a collision at a randomly drawn moment and height.
+            </p>
           </div>
         </div>
       </div>

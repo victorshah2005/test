@@ -667,7 +667,7 @@ select.chip {
 }
 .cb {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-columns: 150px minmax(0, 1fr);
   gap: 12px;
   align-items: center;
 }
@@ -921,4 +921,12 @@ footer li {
   .mission {
     grid-template-columns: 1fr;
   }
+}
+
+.cb .t.mine {
+  background: #ffd479;
+  color: #2a1c00;
+}
+#noSteer {
+  margin-top: 6px;
 }

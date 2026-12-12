@@ -199,11 +199,12 @@ export function populateFiledPlans(cat) {
 
 /**
  * Count working vs dead objects in 50 km altitude bins from 250 to 2,000 km.
+ * Pass `start` to count only objects from that index on (e.g. just the filed plans).
  * @returns {{lo:number, a:number, d:number}[]} a = active, d = debris/dead
  */
-export function altitudeCensus(cat, end, groups = GROUP_DEFS, { h0 = 250, dh = 50, n = 35 } = {}) {
+export function altitudeCensus(cat, end, groups = GROUP_DEFS, { h0 = 250, dh = 50, n = 35, start = 0 } = {}) {
   const bins = Array.from({ length: n }, (_, k) => ({ lo: h0 + k * dh, a: 0, d: 0 }));
-  for (let k = 0; k < end; k++) {
+  for (let k = start; k < end; k++) {
     const b = Math.floor((cat.a[k] - RE - h0) / dh);
     if (b < 0 || b >= n) continue;
     if (groups[cat.group[k]].active) bins[b].a++;

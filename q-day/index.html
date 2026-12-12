@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Q-Day countdown</title>
+<meta name="claude:search" content="An interactive explainer on when quantum computers could break today's public-key encryption. It charts falling estimates of the qubits needed to crack RSA-2048 against the growth of real machines, runs an exact in-browser simulation of Shor's factoring algorithm on small numbers, has a harvest-now-decrypt-later risk calculator based on Mosca's inequality, a look at how much bitcoin has exposed keys, a timeline of post-quantum migration deadlines, and the maths of why bigger RSA keys don't help. Steel-grey control-room look with red highlights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1f2327);--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#4a535b,#9aa4ad);--line:light-dark(#b5bec6,#343a40);--red:#e8251a;--hw:light-dark(#0b0d0f,#eef1f3);--soft:light-dark(#eef1f3,#262b30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,4.6vw,52px);max-width:22ch}
+h2{font-size:clamp(26px,3.4vw,40px);max-width:26ch}
+h3{font-size:19px;line-height:1.2}
+p{max-width:68ch;margin:.5em 0}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--panel)}
+.dark{background:#0b0d0f;color:#eef1f3;--mute:#9aa4ad;--line:#343a40;--panel:#16191c;--soft:#1f2327;--ink:#eef1f3}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+nav a{padding:12px 12px;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:var(--red);color:#fff;outline:none}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+.hero{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:clamp(20px,3vw,48px);align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.big{font:700 clamp(56px,9vw,112px)/.9 "Inter Tight",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big small{font-size:.32em;letter-spacing:0;font-weight:600}
+.red{color:var(--red)}
+.mute{color:var(--mute)}
+.strips{display:grid;gap:2px;margin-top:20px;background:var(--line);border:2px solid var(--ink)}
+.strip{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 14px;background:var(--panel)}
+.strip b{font:700 22px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.strip span{font-size:14px;color:var(--mute)}
+.chartbox{background:var(--panel);border:2px solid var(--ink);padding:12px}
+svg{display:block;width:100%;overflow:visible}
+svg text{font:12px Inter,sans-serif;fill:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button,select{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:0;cursor:pointer}
+select{font-size:16px}
+button[aria-pressed=true],button.go{background:var(--ink);color:var(--panel)}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--red);height:44px}
+.note{font-size:13px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(16px,2.5vw,36px)}
+.card{background:var(--panel);border:2px solid var(--ink);padding:16px}
+canvas{display:block;width:100%}
+.steps{display:grid;gap:10px}
+.log{font:14px/1.5 ui-monospace,Menlo,monospace;background:var(--soft);padding:12px;max-height:260px;overflow:auto;white-space:pre-wrap}
+.ok{color:#1a8f3c}.bad{color:var(--red)}
+.stat{display:flex;flex-wrap:wrap;gap:8px 24px;margin:8px 0}
+.stat div b{display:block;font:700 26px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.stat div span{font-size:13px;color:var(--mute)}
+label{font-weight:600;display:block}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.row output{font:700 20px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font-size:14px;min-height:40px;padding:6px 10px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.tag{display:inline-block;padding:2px 8px;font-size:13px;font-weight:600;border:1.5px solid currentColor;white-space:nowrap}
+.bar{height:14px;background:var(--soft);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.bar i.r{background:var(--red)}
+footer{font-size:13px}
+footer li{margin:4px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav aria-label="Sections"><div class="scroll"><a href="#gap">The gap</a><a href="#shor">Factor it yourself</a><a href="#mosca">Are you late?</a><a href="#breaks">What breaks</a><a href="#bitcoin">Bitcoin</a><a href="#deadlines">Deadlines</a><a href="#proof">The maths</a><a href="#sources">Sources</a></div></nav>
+
+<section class="band" id="gap"><div class="wrap">
+<div class="hero">
+<div>
+<h1>The bar for breaking RSA keeps falling toward the machines</h1>
+<p>In 2012 cracking a 2048-bit RSA key looked like a billion-qubit job. In October 2026 a published design needs <b>22,593</b>. The largest machines are climbing from below.</p>
+<div class="big red" id="gapX">14×<small> gap</small></div>
+<p class="mute" style="margin-top:6px">between the leanest published RSA-2048 design and the biggest qubit array reported, December 2026</p>
+<div class="strips">
+<div class="strip"><span>Qubits needed, Alice &amp; Bob design, Oct 2026</span><b class="red">22,593</b></div>
+<div class="strip"><span>Largest machine, physical qubits (Infleqtion)</span><b>1,600</b></div>
+<div class="strip"><span>Most verified error-corrected logical qubits (QuEra)</span><b>96</b></div>
+<div class="strip"><span>Browser traffic to Cloudflare already post-quantum</span><b>70%+</b></div>
+</div>
+</div>
+<div>
+<div class="chartbox">
+<svg id="gapChart" height="420" role="img" aria-label="Log chart: estimated qubits to break RSA-2048 falling from a billion in 2012 to 22,593 in 2026, while the largest machines rise from 5 qubits in 2016 to 1,600 in 2026"></svg>
+</div>
+<div class="ctl" role="group" aria-label="Which estimates to fit">
+<button id="setAll" aria-pressed="true">All estimates</button>
+<button id="setSurf" aria-pressed="false">Surface-code only</button>
+<button id="setLean" aria-pressed="false">2026 designs only</button>
+</div>
+<p id="crossTxt" style="font-weight:600"></p>
+<div class="card" style="margin:10px 0">
+<label for="sd">What if machines double in size every <output id="od">14</output> months?</label>
+<input type="range" id="sd" min="6" max="48" value="14">
+<div class="ctl" role="group" aria-label="Do estimates keep falling"><button id="kf" aria-pressed="true">Estimates keep falling</button><button id="ks" aria-pressed="false">Estimates freeze at 22,593</button></div>
+<p id="wiTxt" style="margin:0;font-weight:600"></p>
+</div>
+<p class="note">Straight lines on a log chart are a habit, not a law. Physical qubits from different technologies are not equal: the cat-qubit design assumes bit-flips almost never happen, and neutral-atom designs run a thousand times slower per step. The shaded band is the 80% range of the crossing year from the scatter of the points themselves, which understates the real uncertainty.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="shor"><div class="wrap">
+<h2>Factor a number the way a quantum computer would</h2>
+<p>Shor's algorithm turns factoring into finding the period of <i>a<sup>x</sup></i> mod <i>N</i>. A quantum computer evaluates every <i>x</i> at once, then a quantum Fourier transform makes the wrong answers cancel and the multiples of 1/period pile up. This panel simulates the whole register exactly, every amplitude, in your browser.</p>
+<div class="grid2" style="margin-top:18px">
+<div class="card">
+<div class="ctl">
+<label for="selN" style="display:inline">Number <i>N</i></label>
+<select id="selN"></select>
+<label for="selA" style="display:inline">base <i>a</i></label>
+<select id="selA"></select>
+</div>
+<h3>1. The pattern hidden in <i>a<sup>x</sup></i> mod <i>N</i></h3>
+<canvas id="cvPer" height="120" aria-label="Values of a to the x mod N, repeating with the period"></canvas>
+<p class="note" id="perTxt"></p>
+<h3 style="margin-top:14px">2. The counting register, <span id="phase">after</span> the Fourier transform</h3>
+<div class="ctl" role="group" aria-label="Register view"><button id="vb" aria-pressed="false">Before: a comb, period hidden</button><button id="va" aria-pressed="true">After: peaks at multiples of 2<sup>t</sup>/r</button></div>
+<canvas id="cvQ" height="200" aria-label="Probability of each measurement outcome after the quantum Fourier transform"></canvas>
+<div class="stat" id="qStat"></div>
+</div>
+<div class="card">
+<h3>3. Measure, then finish on a classical computer</h3>
+<p class="note">Each measurement gives one number <i>c</i>. Continued fractions turn <i>c</i>/2<sup>t</sup> into a guess for the period; a greatest common divisor turns the period into factors.</p>
+<div class="ctl"><button class="go" id="btnMeasure">Measure once</button><button id="btn20">Measure 20 times</button><button id="btnClear">Clear</button></div>
+<div class="stat" id="mStat"></div>
+<div class="log" id="log" aria-live="polite"></div>
+</div>
+</div>
+<p class="note">Real hardware has done this only for tiny cases (15 and 21), and with shortcuts that already knew the answer. The simulation here is exact because classical memory still holds 2<sup>t+n</sup> amplitudes for small <i>N</i>; for a 2048-bit key that number has more digits than there are atoms in the universe.</p>
+</div></section>
+
+<section class="band" id="mosca"><div class="wrap">
+<h2>Your secrets may already be late</h2>
+<p>Encrypted traffic can be recorded today and decrypted once a large quantum computer exists. Michele Mosca's rule: if the years your data must stay secret plus the years it takes you to switch exceed the years until such a machine, you are already exposed.</p>
+<div class="grid2" style="margin-top:18px">
+<div class="card">
+<div class="presets" role="group" aria-label="Examples">
+<button data-x="1" data-y="2">Chat messages</button>
+<button data-x="7" data-y="4">Company plans</button>
+<button data-x="30" data-y="5">Mortgage records</button>
+<button data-x="50" data-y="8">Medical records</button>
+<button data-x="75" data-y="10">State secrets</button>
+</div>
+<div style="margin-top:14px"><label for="sx">Years the data must stay secret (x)</label><div class="row"><input type="range" id="sx" min="0" max="75" value="10"><output id="ox">10</output></div></div>
+<div><label for="sy">Years to switch every system to new encryption (y)</label><div class="row"><input type="range" id="sy" min="0" max="20" value="5"><output id="oy">5</output></div></div>
+<div class="big" id="pBig" style="margin-top:12px">0%</div>
+<p id="pTxt" style="font-weight:600"></p>
+<p class="note">Chance that a cryptographically relevant quantum computer arrives within x + y years of early 2026, from the range given by 26 experts to the Global Risk Institute (2025 report: 28–49% within 10 years, 51–70% within 15), fitted with log-normal curves. Red is the more alarmed end of that range, black the calmer end.</p>
+</div>
+<div class="card">
+<svg id="moscaChart" height="320" role="img" aria-label="Probability of a cryptographically relevant quantum computer by year, with your exposure window marked"></svg>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="breaks"><div class="wrap">
+<h2>Signatures and key exchange break; ciphers and hashes bend</h2>
+<p>Shor's algorithm destroys the maths behind RSA and elliptic curves. Grover's search only halves the effective key length of symmetric ciphers, and it is provably the best possible, so AES-256 stays strong.</p>
+<div class="scroll" style="margin-top:12px"><table class="stack" id="tbl"><thead><tr><th>Scheme</th><th>Used for</th><th>Quantum attack</th><th>Security left (bits)</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band dark" id="bitcoin"><div class="wrap">
+<h2>A third of all bitcoin sits behind a key anyone can already read</h2>
+<p>A bitcoin address hides its public key until the coins are spent. Coins on reused addresses, the oldest pay-to-public-key outputs and Taproot outputs have their keys on the chain right now, waiting for a machine that can run Shor on secp256k1.</p>
+<div class="grid2" style="margin-top:16px">
+<div>
+<div class="big red">7.12 M<small> BTC</small></div>
+<p class="mute" style="margin-top:6px">with exposed keys: about 35.4% of supply, Glassnode estimate via Binance Research, 4 Dec 2026</p>
+<div id="btcBar" style="margin-top:16px"></div>
+<p class="note">BIP 360 and BIP 361, which would move coins to quantum-safe outputs, are proposals only; contributors aim for draft signature specs by end of January 2027.</p>
+</div>
+<div>
+<h3>The race against the next block</h3>
+<p>Even an unexposed coin reveals its key the moment it is spent, then waits for a block, about 10 minutes. An attacker who can solve a key faster than that can steal coins in flight.</p>
+<div id="raceBars"></div>
+<p class="note">Published 2026 designs for breaking 256-bit elliptic-curve keys; runtimes per key as reported in the qubit estimate tracker. None of these machines exists.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="deadlines"><div class="wrap">
+<h2>The switch is already under way, with hard dates</h2>
+<p>Key exchange went first because recorded traffic is the risk today. Signatures and certificates come next, because a forged signature only matters once the machine exists.</p>
+<div id="tl" style="margin-top:16px"></div>
+</div></section>
+
+<section class="band alt" id="proof"><div class="wrap">
+<h2>Why bigger keys can't save RSA, and why AES survives</h2>
+<div class="grid2" style="margin-top:12px">
+<div>
+<h3>Classical cost explodes; quantum cost barely grows</h3>
+<p>The best classical attack, the number field sieve, costs about exp(1.923·(ln N)<sup>1/3</sup>(ln ln N)<sup>2/3</sup>) operations: sub-exponential in the key length. Shor's algorithm needs a number of gates that grows only like the cube of the key length. Doubling a key multiplies the classical work by billions and the quantum work by eight.</p>
+<div class="chartbox"><svg id="costChart" height="300" role="img" aria-label="Years to break RSA by key size: classical number field sieve on a million cores versus a quantum computer"></svg></div>
+<p class="note">Classical curve calibrated to RSA-250 (829 bits), factored in 2020 with about 2,700 core-years, run on a million cores. Quantum curve calibrated to Gidney 2025 (2048 bits in under a week) and scaled as bits³, with a matching machine for each size.</p>
+</div>
+<div class="steps">
+<div class="card"><h3>Grover's speed-up is the best possible</h3>
+<p>Searching 2<sup>k</sup> keys with a black box needs at least about (π/4)·2<sup>k/2</sup> quantum queries. Proof sketch (Bennett, Bernstein, Brassard and Vazirani, 1997): after <i>T</i> queries the state for "key is <i>x</i>" differs from the no-key state by at most 2<i>T</i>·√(weight the algorithm put on <i>x</i>). Those weights add to <i>T</i> over all 2<sup>k</sup> keys, so by Cauchy–Schwarz the total distance is at most 2<i>T</i>·2<sup>k/2</sup>. Telling every key apart needs that total to be about 2<sup>k</sup>, so <i>T</i> ≥ Ω(2<sup>k/2</sup>). AES-256 keeps 128 bits of security, out of reach forever by any physics we know.</p></div>
+<div class="card"><h3>The simulation above is exact, not sampled</h3>
+<p>After the work register is read, the counting register is an equal mix of <i>x</i><sub>0</sub>, <i>x</i><sub>0</sub>+<i>r</i>, <i>x</i><sub>0</sub>+2<i>r</i>, … The Fourier transform turns each into a geometric series with the closed form sin²(<i>mθ</i>/2)/sin²(<i>θ</i>/2), where <i>θ</i> = 2π<i>cr</i>/2<sup>t</sup>. Summing over the <i>r</i> starting points gives every outcome's probability to machine precision, which is how the page states an exact chance per shot.</p></div>
+<div class="card"><h3>Why the crossing year is so uncertain</h3>
+<p>Two lines log <i>q</i> = <i>a</i><sub>i</sub> + <i>b</i><sub>i</sub><i>t</i> meet at <i>t</i>* = (<i>a</i><sub>1</sub>−<i>a</i><sub>2</sub>)/(<i>b</i><sub>2</sub>−<i>b</i><sub>1</sub>). The error in <i>t</i>* scales with 1/(<i>b</i><sub>2</sub>−<i>b</i><sub>1</sub>): the closer the two slopes, the wilder the date. <span id="dmTxt"></span></p></div>
+</div>
+</div>
+</div></section>
+
+<footer class="band dark" id="sources"><div class="wrap">
+<h3>Sources</h3>
+<ul id="src"></ul>
+<p class="mute">Built December 2026. Every estimate is a design on paper; none of them has been run. Figures are rounded as published.</p>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color};
+const fmt=n=>n>=1e9?(n/1e9).toFixed(n>=1e10?0:1).replace(/\.0$/,'')+' bn':n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace(/\.0$/,'')+' M':Math.round(n).toLocaleString('en-US');
+
+/* ---------- data ---------- */
+const EST=[
+ {y:2012.6,q:1e9,who:'Fowler et al.',t:'~27 h',code:'surface',lab:'1 bn'},
+ {y:2019.4,q:2e7,who:'Gidney & Ekerå',t:'8 h',code:'surface',lab:'20 M'},
+ {y:2025.4,q:9e5,who:'Gidney (Google)',t:'< 1 week',code:'surface',lab:'< 1 M'},
+ {y:2026.2,q:1e5,who:'Webster et al. (Iceberg)',t:'~1 month',code:'qLDPC',lab:'100 k'},
+ {y:2026.45,q:1.02e5,who:'Cain et al. (neutral atoms)',t:'~97 days',code:'qLDPC',lab:''},
+ {y:2026.83,q:22593,who:'Pappalardo et al. (Alice & Bob)',t:'3.1 days',code:'cat',lab:'22,593'}
+];
+const HW=[
+ {y:2016.3,q:5,who:'IBM'},{y:2017.9,q:50,who:'IBM'},{y:2019.8,q:53,who:'Google Sycamore'},
+ {y:2021.9,q:127,who:'IBM Eagle'},{y:2022.9,q:433,who:'IBM Osprey'},{y:2023.8,q:1180,who:'Atom Computing'},
+ {y:2023.95,q:1121,who:'IBM Condor'},{y:2026.88,q:1600,who:'Infleqtion'}
+];
+const ARR={y:2025.7,q:6100,who:'Caltech atom array (not yet computing)'};
+let estSet='all';
+
+/* ---------- regression ---------- */
+function fit(pts){
+ const n=pts.length,xs=pts.map(p=>p.y),ys=pts.map(p=>Math.log10(p.q));
+ const mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;
+ let sxx=0,sxy=0;xs.forEach((x,i)=>{sxx+=(x-mx)**2;sxy+=(x-mx)*(ys[i]-my)});
+ const b=sxy/sxx;let rss=0;xs.forEach((x,i)=>{rss+=(ys[i]-my-b*(x-mx))**2});
+ const s2=n>2?rss/(n-2):0.25;
+ return{mx,my,b,sa:Math.sqrt(s2/n),sb:Math.sqrt(s2/sxx),f:x=>my+b*(x-mx)};
+}
+let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const gauss=()=>{let u=0,v=0;while(!u)u=rnd();v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+function crossing(A,B){
+ const solve=(a1,b1,m1,a2,b2,m2)=>{const d=b2-b1;return d<=0?Infinity:(a1-a2-b1*m1+b2*m2)/d};
+ const c=solve(A.my,A.b,A.mx,B.my,B.b,B.mx);
+ seed=7;const s=[];
+ for(let i=0;i<4000;i++){s.push(solve(A.my+gauss()*A.sa,A.b+gauss()*A.sb,A.mx,B.my+gauss()*B.sa,B.b+gauss()*B.sb,B.mx))}
+ s.sort((a,b)=>a-b);
+ return{c,lo:s[400],hi:s[3600]};
+}
+
+/* ---------- gap chart ---------- */
+const svg=$('#gapChart');
+function drawGap(){
+ const W=svg.clientWidth;if(W<50)return;const H=svg.clientHeight||420,L=46,R=12,T=14,B=30;
+ const x0=2011,x1=2040,yMin=0,yMax=10;
+ const X=x=>L+(x-x0)/(x1-x0)*(W-L-R),Y=v=>T+(yMax-v)/(yMax-yMin)*(H-T-B);
+ const est=EST.filter(p=>estSet==='all'||(estSet==='surf'?p.code==='surface':p.y>2026));
+ const A=fit(est),Bf=fit(HW),cr=crossing(A,Bf);lastFit=A;if(typeof whatIf==='function')setTimeout(whatIf);
+ const red=css('--red'),ink=css('--hw'),line=css('--line');
+ let g='';
+ for(let v=0;v<=10;v+=1){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${line}" stroke-width="${v%3?0.5:1}"/>`;if(v%1===0&&(W>500||v%2===0))g+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${['1','10','100','1k','10k','100k','1M','10M','100M','1bn','10bn'][v]}</text>`}
+ for(let x=2015;x<=2040;x+=5)g+=`<text x="${X(x)}" y="${H-8}" text-anchor="middle">${x}</text><line x1="${X(x)}" x2="${X(x)}" y1="${H-B}" y2="${H-B+4}" stroke="${line}"/>`;
+ const cy=Number.isFinite(cr.c)?Math.min(cr.c,x1):x1;
+ if(Number.isFinite(cr.lo)&&cr.lo<x1){const lo=Math.max(cr.lo,2026.9),hi=Math.min(Number.isFinite(cr.hi)?cr.hi:x1,x1);g+=`<rect x="${X(lo)}" y="${T}" width="${Math.max(0,X(hi)-X(lo))}" height="${H-T-B}" fill="${red}" opacity=".1"/>`}
+ // fit lines
+ const ln=(F,xa,xb,c,dash)=>`<line x1="${X(xa)}" y1="${Y(F.f(xa))}" x2="${X(xb)}" y2="${Y(F.f(xb))}" stroke="${c}" stroke-width="2" ${dash?'stroke-dasharray="6 5"':''}/>`;
+ const ea=Math.min(...est.map(p=>p.y));
+ g+=ln(A,ea,cy,red,true)+ln(Bf,2016.3,cy,ink,true);
+ if(cy<x1){g+=`<line x1="${X(cy)}" x2="${X(cy)}" y1="${T}" y2="${H-B}" stroke="${red}" stroke-width="1.5"/><text x="${X(cy)+(X(cy)>W-120?-6:6)}" y="${T+14}" text-anchor="${X(cy)>W-120?'end':'start'}" style="fill:${red};font-weight:600">lines cross ${Math.round(cy)}</text>`}
+ // points
+ EST.forEach(p=>{const on=est.includes(p);g+=`<circle cx="${X(p.y)}" cy="${Y(Math.log10(p.q))}" r="6" fill="${on?red:'none'}" stroke="${red}" stroke-width="2"><title>${p.who}: ${fmt(p.q)} qubits, ${p.t}</title></circle>`;if(p.lab)g+=`<text x="${X(p.y)+9}" y="${Y(Math.log10(p.q))+(p.y>2026.5?20:-8)}" text-anchor="start" style="fill:${red};font-weight:600">${p.lab}</text>`});
+ HW.forEach(p=>{g+=`<rect x="${X(p.y)-5}" y="${Y(Math.log10(p.q))-5}" width="10" height="10" fill="${ink}"><title>${p.who}: ${fmt(p.q)} physical qubits</title></rect>`});
+ g+=`<rect x="${X(ARR.y)-5}" y="${Y(Math.log10(ARR.q))-5}" width="10" height="10" fill="none" stroke="${ink}" stroke-width="1.5"><title>${ARR.who}: 6,100 atoms</title></rect>`;
+ g+=`<text x="${X(2016.6)}" y="${Y(0.7)}" style="fill:${ink};font-weight:600">biggest machines</text>`;
+ g+=`<text x="${X(2015)}" y="${Y(9.35)}" style="fill:${red};font-weight:600">qubits needed for RSA-2048</text>`;
+ svg.innerHTML=g;
+ const yr=Number.isFinite(cr.c)?Math.round(cr.c):null;
+ const dm=document.getElementById('dmTxt');if(dm)dm.textContent=`With the points currently selected, the estimates fall ${Math.abs(A.b).toFixed(2)} orders of magnitude a year and machines grow ${Bf.b.toFixed(2)}, a combined closing speed of ${(Bf.b-A.b).toFixed(2)} per year. The ${est.length} estimates leave a slope uncertainty of ±${A.sb.toFixed(2)}, which alone moves the crossing by years. Pick "2026 designs only" above to watch the range blow up: three points from one year barely pin a slope.`;
+ $('#crossTxt').textContent=yr?`Extrapolated naively, the lines meet around ${yr} (80% range ${Math.round(Math.max(cr.lo,2026))}–${Number.isFinite(cr.hi)&&cr.hi<2100?Math.round(cr.hi):'never'}). Treat that as the earliest date worth planning for, not a forecast.`:'With these points the lines do not meet.';
+}
+const roGap=new ResizeObserver(drawGap);roGap.observe(svg);
+[['#setAll','all'],['#setSurf','surf'],['#setLean','lean']].forEach(([id,v])=>$(id).addEventListener('click',()=>{estSet=v;document.querySelectorAll('#gap .ctl button').forEach(b=>b.setAttribute('aria-pressed',b.id===id.slice(1)));drawGap()}));
+
+let freeze=false,lastFit=null;const HD=Math.round(12*Math.log10(2)/fit(HW).b);
+function whatIf(){
+ const d=+$('#sd').value;$('#od').textContent=d;
+ const g=Math.log10(2)/(d/12),now=2026.9,h0=Math.log10(1600);
+ const F=lastFit;let yr;
+ if(freeze||!F||F.b>=0){yr=now+(Math.log10(22593)-h0)/g}
+ else{const e0=F.f(now);yr=now+(e0-h0)/(g-F.b)}
+ const m=Math.round(yr*12),y=Math.floor(m/12);
+ $('#wiTxt').textContent=`Then the machine and the requirement meet in about ${y}. `+`The record has historically doubled every ${HD} months, ${d<HD?'so this is faster than history':d>HD?'so this is slower than history':'which is this setting'}.`+' Size alone is not enough: the qubits must also hit the error rates each design assumes.';
+}
+$('#sd').value=HD;$('#sd').addEventListener('input',whatIf);
+[['#kf',false],['#ks',true]].forEach(([id,v])=>$(id).addEventListener('click',()=>{freeze=v;$('#kf').setAttribute('aria-pressed',!v);$('#ks').setAttribute('aria-pressed',v);whatIf()}));
+
+/* ---------- Shor ---------- */
+const gcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
+const modpow=(b,e,m)=>{let r=1;b%=m;while(e>0){if(e&1)r=r*b%m;b=b*b%m;e>>=1}return r};
+const NS=[15,21,33,35,39,51,55,57,65,77,85,91,95,119,133,143,161,187,209,221,247];
+const selN=$('#selN'),selA=$('#selA');
+selN.innerHTML=NS.map(n=>`<option value="${n}">${n}</option>`).join('');
+selN.value='91';
+let st={};
+function order(a,N){let x=a%N,r=1;while(x!==1){x=x*a%N;r++}return r}
+function fillA(){
+ const N=+selN.value,as=[];for(let a=2;a<N;a++)if(gcd(a,N)===1)as.push(a);
+ selA.innerHTML=as.map(a=>`<option value="${a}">${a} (period ${order(a,N)})</option>`).join('');
+ const nice=as.find(a=>{const r=order(a,N);return r>4&&r%2===0&&modpow(a,r/2,N)!==N-1});
+ selA.value=String(nice||as[0]);
+}
+function setup(){
+ const N=+selN.value,a=+selA.value,n=Math.ceil(Math.log2(N)),t=2*n,Q=2**t,r=order(a,N);
+ // exact probabilities: P(c)=sum_{x0<r} |1/Q sum_{k<m(x0)} w^{c(x0+kr)}|^2
+ const mHi=Math.ceil(Q/r),cntHi=Q-(mHi-1)*r,cntLo=r-cntHi,mLo=mHi-1;
+ const P=new Float64Array(Q);
+ const g=(m,th)=>{const s=Math.sin(th/2);if(Math.abs(s)<1e-12)return m*m;const v=Math.sin(m*th/2)/s;return v*v};
+ let tot=0;
+ for(let c=0;c<Q;c++){const th=2*Math.PI*((c*r)%Q)/Q;P[c]=(cntHi*g(mHi,th)+(cntLo>0?cntLo*g(mLo,th):0))/(Q*Q);tot+=P[c]}
+ const cdf=new Float64Array(Q);let acc=0;for(let c=0;c<Q;c++){acc+=P[c]/tot;cdf[c]=acc}
+ st={N,a,n,t,Q,r,P,cdf,tries:0,wins:0,found:null,logLines:[]};
+ let ps=0;const half=r%2===0?modpow(a,r/2,N):-1,good=r%2===0&&half!==N-1;
+ if(good)for(let c=1;c<Q;c++){if(P[c]/tot<1e-12)continue;for(const [,k] of cf(c,Q,N)){if(k>0&&modpow(a,k,N)===1){if(k===r)ps+=P[c]/tot;break}}}
+ st.ps=ps;
+ $('#perTxt').innerHTML=`${a}<sup>x</sup> mod ${N} repeats every <b>${r}</b> steps. Finding that number classically means trying powers one by one; for big <i>N</i> the period is astronomically long.`;
+ $('#qStat').innerHTML=`<div><b>${t+n}</b><span>qubits (${t} counting + ${n} work)</span></div><div><b>${(2**(t+n)).toLocaleString('en-US')}</b><span>amplitudes simulated</span></div><div><b>${r}</b><span>peaks, ${ (Q/r).toFixed(1)} apart</span></div><div><b class="${ps?'':'red'}">${ps?(ps*100).toFixed(1)+'%':'0%'}</b><span>${ps?'exact chance one shot gives the factors':'this a can never work: pick another'}</span></div>`;
+ $('#log').textContent='Press Measure. Each press collapses the register to one outcome.';
+ updStats();drawPer();drawQ();
+}
+function dpr(cv){const w=cv.clientWidth,h=+cv.getAttribute('height'),d=devicePixelRatio||1;cv.width=w*d;cv.height=h*d;cv.style.height=h+'px';const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,w,h]}
+function drawPer(){
+ const cv=$('#cvPer'),[x,w,h]=dpr(cv),{N,a,r}=st,cnt=Math.min(64,Math.max(3*r+1,24)),bw=w/cnt;
+ x.clearRect(0,0,w,h);const ink=css('--ink'),red=css('--red');
+ for(let i=0;i<cnt;i++){const v=modpow(a,i,N),bh=(v/N)*(h-18);x.fillStyle=(i%r===0)?red:ink;x.globalAlpha=(i%r===0)?1:.75;x.fillRect(i*bw+1,h-14-bh,Math.max(1,bw-2),bh)}
+ x.globalAlpha=1;x.fillStyle=css('--mute');x.font='12px Inter';
+ for(let i=0;i<cnt;i+=r){x.fillText('x='+i,i*bw+2,h-1)}
+}
+let view='after';
+function drawQ(mark){
+ if(view==='before')return drawBefore();
+ const cv=$('#cvQ'),[x,w,h]=dpr(cv),{Q,P,r}=st;x.clearRect(0,0,w,h);
+ const bins=Math.min(Q,Math.floor(w/2)),per=Q/bins,B=new Float64Array(bins);
+ for(let c=0;c<Q;c++){const b=Math.min(bins-1,Math.floor(c/per));B[b]+=P[c]}
+ let mx=0;for(const v of B)mx=Math.max(mx,v);
+ const ink=css('--ink'),red=css('--red'),bw=w/bins;
+ x.fillStyle=ink;for(let i=0;i<bins;i++){const bh=B[i]/mx*(h-22);x.fillRect(i*bw,h-16-bh,Math.max(1,bw-(bins<200?1:0)),bh)}
+ x.fillStyle=css('--mute');x.font='12px Inter';x.fillText('0',0,h-2);x.textAlign='right';x.fillText((Q-1).toLocaleString('en-US'),w,h-2);x.textAlign='center';x.fillText('measured value c',w/2,h-2);
+ if(mark!=null){const px=(mark/Q)*w;x.strokeStyle=red;x.lineWidth=2;x.beginPath();x.moveTo(px,0);x.lineTo(px,h-16);x.stroke();x.fillStyle=red;x.textAlign=px>w-60?'right':'left';x.fillText('c = '+mark,px+(px>w-60?-4:4),12)}
+}
+function drawBefore(){
+ const cv=$('#cvQ'),[x,w,h]=dpr(cv),{Q,r,N,a}=st;x.clearRect(0,0,w,h);
+ if(st.x0==null)st.x0=Math.floor(Math.random()*r);
+ const x0=st.x0,span=Math.min(Q,Math.max(r*16,64)),ink=css('--ink'),red=css('--red');
+ for(let v=x0;v<span;v+=r){const px=v/span*w;x.fillStyle=red;x.fillRect(px,20,Math.max(2,w/span-1),h-36)}
+ x.fillStyle=css('--mute');x.font='12px Inter';x.textAlign='left';x.fillText('0',0,h-2);x.textAlign='right';x.fillText(`first ${span.toLocaleString('en-US')} of ${Q.toLocaleString('en-US')} values`,w,h-2);
+ x.textAlign='left';x.fillStyle=ink;x.fillText(`work register read as ${modpow(a,x0,N)}: only x = ${x0}, ${x0+r}, ${x0+2*r}, … survive`,0,12);
+}
+function cf(num,den,maxD){const out=[];let a=num,b=den,h0=0,h1=1,k0=1,k1=0;while(b){const q=Math.floor(a/b);const h2=q*h1+h0,k2=q*k1+k0;if(k2>maxD)break;out.push([h2,k2]);[a,b]=[b,a-q*b];h0=h1;h1=h2;k0=k1;k1=k2}return out}
+function measure(){
+ if(view!=='after'){view='after';$('#vb').setAttribute('aria-pressed',false);$('#va').setAttribute('aria-pressed',true);$('#phase').textContent='after'}
+ const {N,a,Q,cdf}=st,u=Math.random();let lo=0,hi=Q-1;while(lo<hi){const m=(lo+hi)>>1;if(cdf[m]<u)lo=m+1;else hi=m}
+ const c=lo;st.tries++;
+ const conv=cf(c,Q,N);let r=null;
+ for(const [,k] of conv){if(k>0&&modpow(a,k,N)===1){r=k;break}}
+ let line=`#${st.tries}  c = ${c}   c/2^${st.t} ≈ ${(c/Q).toFixed(5)}\n   continued fraction → `+(conv.length?conv.map(([h,k])=>h+'/'+k).join(', '):'0')+'\n';
+ if(c===0){line+='   c = 0 tells us nothing. Try again.'}
+ else if(!r){line+='   no convergent gives a^d ≡ 1. Unlucky outcome.'}
+ else if(r%2){line+=`   period ${r} is odd, so the trick fails for this a.`}
+ else{const y=modpow(a,r/2,N);if(y===N-1){line+=`   ${a}^${r/2} ≡ −1 mod ${N}: no factor from this a.`}else{const f1=gcd(y-1,N),f2=gcd(y+1,N);line+=`   period ${r}: gcd(${a}^${r/2}−1, ${N}) = ${f1}, gcd(${a}^${r/2}+1, ${N}) = ${f2}\n   ✔ ${N} = ${f1} × ${N/f1}`;st.wins++;st.found=[f1,N/f1]}}
+ st.logLines.unshift(line);if(st.logLines.length>40)st.logLines.pop();
+ $('#log').textContent=st.logLines.join('\n\n');
+ drawQ(c);updStats();
+}
+function updStats(){$('#mStat').innerHTML=`<div><b>${st.tries}</b><span>measurements</span></div><div><b class="${st.wins?'ok':''}">${st.wins}</b><span>gave the factors</span></div><div><b>${st.found?st.found.join(' × '):'—'}</b><span>result</span></div>`}
+selN.addEventListener('change',()=>{fillA();setup()});selA.addEventListener('change',setup);
+$('#btnMeasure').addEventListener('click',measure);
+$('#btn20').addEventListener('click',()=>{for(let i=0;i<20;i++)measure()});
+$('#btnClear').addEventListener('click',setup);
+const setView=v=>{view=v;$('#vb').setAttribute('aria-pressed',v==='before');$('#va').setAttribute('aria-pressed',v==='after');$('#phase').textContent=v;st.x0=null;drawQ()};
+$('#vb').addEventListener('click',()=>setView('before'));$('#va').addEventListener('click',()=>setView('after'));
+fillA();setup();
+const roShor=new ResizeObserver(()=>{drawPer();drawQ()});roShor.observe($('#cvQ'));
+
+/* ---------- Mosca ---------- */
+const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return s*y};
+const Phi=z=>.5*(1+erf(z/Math.SQRT2));
+const invPhi=p=>{let lo=-8,hi=8;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m}return(lo+hi)/2};
+const logn=(t1,p1,t2,p2)=>{const z1=invPhi(p1),z2=invPhi(p2),s=(Math.log(t2)-Math.log(t1))/(z2-z1),m=Math.log(t1)-s*z1;return t=>t<=0?0:Phi((Math.log(t)-m)/s)};
+const hot=logn(10,.49,15,.70),calm=logn(10,.28,15,.51);
+const msvg=$('#moscaChart');
+function mosca(){
+ const x=+$('#sx').value,y=+$('#sy').value,w=x+y;$('#ox').textContent=x;$('#oy').textContent=y;
+ const ph=hot(w),pc=calm(w);
+ $('#pBig').innerHTML=`${Math.round(pc*100)}–${Math.round(ph*100)}<small>%</small>`;
+ $('#pTxt').textContent=w===0?'Nothing to protect for any time: no exposure.':`Data recorded today must stay safe until ${2026+w}. The experts' range puts the chance of a code-breaking machine by then at ${Math.round(pc*100)} to ${Math.round(ph*100)} percent.`+(ph>.5?' You should already be migrating.':ph>.2?' Start planning the switch now.':'');
+ drawMosca(w);
+}
+function drawMosca(w){
+ const W=msvg.clientWidth;if(W<50)return;const H=320,L=40,R=10,T=12,B=30,X=t=>L+t/50*(W-L-R),Y=p=>T+(1-p)*(H-T-B);
+ const red=css('--red'),ink=css('--hw'),line=css('--line');let g='';
+ for(let p=0;p<=1;p+=.25)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(p)}" y2="${Y(p)}" stroke="${line}"/><text x="${L-6}" y="${Y(p)+4}" text-anchor="end">${p*100}%</text>`;
+ for(let t=0;t<=50;t+=10)g+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle">${2026+t}</text>`;
+ const ww=Math.min(w,50);
+ g+=`<rect x="${X(0)}" y="${T}" width="${X(ww)-X(0)}" height="${H-T-B}" fill="${red}" opacity=".08"/>`;
+ const path=f=>{let d='';for(let t=0;t<=50;t+=.5)d+=(t?'L':'M')+X(t).toFixed(1)+' '+Y(f(t)).toFixed(1);return d};
+ g+=`<path d="${path(hot)}" fill="none" stroke="${red}" stroke-width="2.5"/><path d="${path(calm)}" fill="none" stroke="${ink}" stroke-width="2.5"/>`;
+ [[10,.28],[10,.49],[15,.51],[15,.70]].forEach(([t,p])=>g+=`<circle cx="${X(t)}" cy="${Y(p)}" r="4" fill="var(--panel)" stroke="${ink}" stroke-width="1.5"><title>Survey range point: ${p*100}% within ${t} years</title></circle>`);
+ if(w<=50)g+=`<line x1="${X(w)}" x2="${X(w)}" y1="${T}" y2="${H-B}" stroke="${red}" stroke-width="2"/><text x="${X(w)+(X(w)>W-110?-6:6)}" y="${T+14}" text-anchor="${X(w)>W-110?'end':'start'}" style="fill:${red};font-weight:600">safe until ${2026+w}?</text>`;
+ msvg.innerHTML=g;
+}
+['#sx','#sy'].forEach(s=>$(s).addEventListener('input',mosca));
+document.querySelectorAll('.presets button').forEach(b=>b.addEventListener('click',()=>{$('#sx').value=b.dataset.x;$('#sy').value=b.dataset.y;mosca()}));
+const roM=new ResizeObserver(mosca);roM.observe(msvg);
+
+/* ---------- table ---------- */
+const TB=[
+ ['RSA-2048','Web certificates, email, code signing','Shor: broken outright',112,0,'Replace'],
+ ['ECC P-256 / X25519','Most TLS handshakes, phones, passkeys','Shor: broken, fewer qubits than RSA',128,0,'Replace'],
+ ['secp256k1','Bitcoin and Ethereum signatures','Shor: about 26k–500k qubits in 2026 designs',128,0,'Replace'],
+ ['AES-128','Disk and traffic encryption','Grover: square-root speed-up on paper; parallelises badly',128,64,'Fine for now'],
+ ['AES-256','Disk and traffic encryption','Grover: square-root speed-up',256,128,'Safe'],
+ ['SHA-256','Hashing, Bitcoin mining','Grover / BHT: modest speed-up',256,128,'Safe'],
+ ['ML-KEM-768','New key exchange (FIPS 203)','None known beyond generic search; rated as hard as AES-192',192,96,'Safe'],
+ ['ML-DSA / SLH-DSA','New signatures (FIPS 204/205)','None known beyond generic search; rated as hard as AES-128 to AES-256',128,64,'Safe']
+];
+$('#tbl tbody').innerHTML=TB.map(([n,u,a,c,q,s])=>`<tr><td><b>${n}</b></td><td>${u}</td><td>${a}</td><td><div class="bar" title="classical ${c}, quantum ${q}"><i style="width:${c/256*100}%;opacity:.25"></i><i class="${q===0?'r':''}" style="width:${Math.max(q,1)/256*100}%"></i></div><span class="note">${c} → ${q}</span></td><td><span class="tag ${s==='Replace'?'red':''}">${s}</span></td></tr>`).join('');
+
+/* ---------- bitcoin ---------- */
+const sup=7.12/.354;
+const BTC=[['Reused addresses at exchanges',11.6,'var(--red)'],['Other reused addresses',14.2,'#f07a72'],['Pay-to-public-key and Taproot',9.6,'#f6b3ae'],['Key still hidden',64.6,'#343a40']];
+$('#btcBar').innerHTML=`<div style="display:flex;height:44px;border:2px solid #eef1f3">${BTC.map(([t,v,c])=>`<span title="${t}: ${v}%" style="width:${v}%;background:${c}"></span>`).join('')}</div>`+BTC.map(([t,v,c])=>`<div style="display:flex;gap:10px;align-items:center;margin-top:8px"><span style="width:14px;height:14px;flex:none;background:${c};border:1px solid #9aa4ad"></span><span style="flex:1">${t}</span><b>${v}%</b><span class="mute" style="width:6.5em;text-align:right">${(sup*v/100).toFixed(2)} M BTC</span></div>`).join('');
+const RACE=[['Google Quantum AI design, under 500k qubits',8,'minutes'],['Alice & Bob, about 30k cat qubits',62,'about 1 hour'],['Cain et al. neutral atoms, 26k qubits',14400,'about 10 days'],['IonQ trapped ions, 19,397 qubits',37440,'about 26 days']];
+const lg=m=>Math.log10(m),lmax=lg(60*24*60);
+$('#raceBars').innerHTML=`<div style="position:relative;margin-top:10px">${RACE.map(([t,m,l])=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${t}</span><b class="${m<10?'red':''}">${l}</b></div><div class="bar" style="background:#262b30"><i class="${m<10?'r':''}" style="width:${lg(m)/lmax*100}%;background:${m<10?'var(--red)':'#eef1f3'}"></i><i style="left:${lg(10)/lmax*100}%;width:0;inset-block:-4px;border-left:3px solid var(--red);background:none"></i></div></div>`).join('')}<p class="note" style="margin-top:4px">Log scale from 1 minute to 60 days. Red tick: one 10-minute block. The Google figure is stated only as "minutes"; it is drawn at 8.</p></div>`;
+
+/* ---------- timeline ---------- */
+const TL=[
+ [2023.7,'Sep 2023','Signal adds post-quantum key agreement (PQXDH)'],
+ [2024.15,'Feb 2024','Apple ships PQ3 for iMessage'],
+ [2024.62,'Aug 2024','NIST publishes the first post-quantum standards: FIPS 203 (ML-KEM), 204 (ML-DSA), 205 (SLH-DSA)'],
+ [2024.86,'Nov 2024','Chrome makes ML-KEM hybrid key exchange the default'],
+ [2025.27,'Apr 2025','OpenSSH 10 makes post-quantum key exchange the default'],
+ [2026.94,'Dec 2026','Over 70% of browser traffic reaching Cloudflare is post-quantum; about 30% of its traffic to origin servers'],
+ [2027.0,'Jan 2027','US national security systems: new purchases must meet NSA CNSA 2.0'],
+ [2027.5,'2027','Cloudflare targets a fully post-quantum network, pulled forward from 2029'],
+ [2030,'2030','NIST plan: RSA and elliptic-curve keys at 112-bit strength deprecated'],
+ [2033,'2033','CNSA 2.0: browsers, servers and cloud services in national security systems post-quantum only'],
+ [2035,'2035','NIST plan: all quantum-vulnerable public-key algorithms disallowed; US federal migration goal']
+];
+const NOW=2026.95;
+$('#tl').innerHTML=TL.map(([y,d,t])=>`<div style="display:grid;grid-template-columns:minmax(0,7em) 18px minmax(0,1fr);gap:12px;align-items:start;padding:8px 0;border-top:1px solid var(--line)"><b style="font:700 18px 'Inter Tight',sans-serif;${y>NOW?'color:var(--red)':''}">${d}</b><span style="margin-top:5px;width:14px;height:14px;border:2px solid ${y>NOW?'var(--red)':'var(--ink)'};background:${y>NOW?'transparent':'var(--ink)'}"></span><span>${t}</span></div>`).join('')+`<p class="note">Filled squares have happened; open squares are deadlines and targets still ahead.</p>`;
+
+/* ---------- cost chart ---------- */
+const csvg=$('#costChart');
+const Lc=b=>{const l=b*Math.LN2;return 1.923*Math.cbrt(l)*Math.pow(Math.log(l),2/3)};
+const clsY=b=>2700*Math.exp(Lc(b)-Lc(829))/1e6, qY=b=>(5/365)*(b/2048)**3;
+function drawCost(){
+ const W=csvg.clientWidth;if(W<50)return;const H=300,L=80,R=12,T=12,B=30,b0=512,b1=4096,ymin=-5,ymax=21;
+ const X=b=>L+(b-b0)/(b1-b0)*(W-L-R),Y=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
+ const red=css('--red'),ink=css('--hw'),line=css('--line');let g='';
+ const lab={'-5':'5 min','-3':'9 h','0':'1 yr','3':'1,000 yr','6':'1 M yr','9':'1 bn yr','12':'1 trillion yr','15':'','18':'10¹⁸ yr','21':'10²¹ yr'};
+ for(let v=ymin;v<=ymax;v+=1){if(lab[v]===undefined)continue;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${line}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${lab[v]}</text>`}
+ [512,1024,2048,3072,4096].forEach(b=>g+=`<text x="${X(b)}" y="${H-8}" text-anchor="middle">${b} bits</text>`);
+ const uni=Math.log10(1.38e10);g+=`<line x1="${L}" x2="${W-R}" y1="${Y(uni)}" y2="${Y(uni)}" stroke="${ink}" stroke-dasharray="3 4"/><text x="${L+4}" y="${Y(uni)-5}">age of the universe</text>`;
+ const path=f=>{let d='';for(let b=b0;b<=b1;b+=32)d+=(b>b0?'L':'M')+X(b).toFixed(1)+' '+Y(Math.max(ymin,Math.log10(f(b)))).toFixed(1);return d};
+ g+=`<path d="${path(clsY)}" fill="none" stroke="${ink}" stroke-width="2.5"/><path d="${path(qY)}" fill="none" stroke="${red}" stroke-width="2.5"/>`;
+ g+=`<text x="${X(2700)+6}" y="${Y(Math.log10(clsY(2700)))+18}" style="fill:${ink};font-weight:600">classical, a million cores</text>`;
+ g+=`<text x="${X(2600)}" y="${Y(Math.log10(qY(2600)))-10}" style="fill:${red};font-weight:600">quantum</text>`;
+ [[829,'RSA-250, 2020']].forEach(([b,t])=>{const v=Math.log10(clsY(b));g+=`<circle cx="${X(b)}" cy="${Y(v)}" r="5" fill="${ink}"/><text x="${X(b)+8}" y="${Y(v)+14}">${t}</text>`});
+ const c2=clsY(2048),q2=qY(2048);
+ g+=`<circle cx="${X(2048)}" cy="${Y(Math.log10(c2))}" r="5" fill="${ink}"/><text x="${X(2048)+8}" y="${Y(Math.log10(c2))+4}" style="fill:${ink}">${'~'+fmt(c2).replace(' bn',' billion').replace(' M',' million')} yr</text>`;
+ g+=`<circle cx="${X(2048)}" cy="${Y(Math.log10(q2))}" r="5" fill="${red}"/><text x="${X(2048)+8}" y="${Y(Math.log10(q2))+16}" style="fill:${red}">5 days</text>`;
+ csvg.innerHTML=g;
+}
+const roC=new ResizeObserver(drawCost);roC.observe(csvg);
+
+const redrawAll=()=>{drawGap();drawPer();drawQ();mosca();drawCost()};
+const moTheme=new MutationObserver(redrawAll);moTheme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+/* ---------- sources ---------- */
+const SRC=[
+ ['Qubit estimate tracker (all RSA/ECC estimates)','https://www.postquantumsecurity.org/trackers/qubit-estimates.html'],
+ ['Alice & Bob: 22,593 qubits for RSA-2048 (Quantum Insider, 29 Oct 2026)','https://thequantuminsider.com/2026/10/29/alice-bob-22593-qubits-break-rsa-2048/'],
+ ['Qubit Tracker 2026 (machine sizes, logical qubits)','https://qrlhub.com/en/qubits'],
+ ['Global Risk Institute, Quantum Threat Timeline Report 2025','https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/'],
+ ['Gidney 2025, How to factor 2048 bit RSA integers with less than a million noisy qubits','https://arxiv.org/abs/2505.15917'],
+ ['NIST IR 8547 (draft), Transition to Post-Quantum Cryptography Standards','https://csrc.nist.gov/pubs/ir/8547/ipd'],
+ ['Binance Research: 7.12 M BTC exposed (Crypto Times, 4 Dec 2026)','https://www.cryptotimes.io/2026/12/04/binance-says-7-12-million-btc-could-face-future-quantum-security-risks/'],
+ ['Cloudflare post-quantum transition (Crypto Times, 12 Dec 2026)','https://www.cryptotimes.io/2026/12/12/cloudflares-cryptography-overhaul-sets-a-post-quantum-path-for-2027/']
+];
+$('#src').innerHTML=SRC.map(([t,u])=>`<li><a href="${u}">${t}</a></li>`).join('');
+}
+</script>
+</body>
+</html>

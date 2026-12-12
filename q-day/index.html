@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Q-Day countdown</title>
-<meta name="claude:search" content="An interactive explainer on when quantum computers could break today's public-key encryption. It charts falling estimates of the qubits needed to crack RSA-2048 against the growth of real gate-based processors, compares physical, logical and error-rate gaps with a surface-code calculator, calculates exactly what Shor's factoring algorithm would measure on small numbers, has a harvest-now-decrypt-later risk calculator based on Mosca's inequality, a toy learning-with-errors puzzle showing why the new post-quantum locks hold, a look at how much bitcoin has exposed keys, a ranked to-do list, a timeline of post-quantum migration deadlines, and the maths of why bigger RSA keys don't help. Steel-grey control-room look with red highlights.">
+<meta name="claude:search" content="An interactive explainer on when quantum computers could break today's public-key encryption. It charts falling estimates of the qubits needed to crack RSA-2048 against the growth of real gate-based processors, compares physical, logical and error-rate gaps with a surface-code calculator, calculates exactly what Shor's factoring algorithm would measure on small numbers, has a harvest-now-decrypt-later risk calculator based on Mosca's inequality, a step-by-step Grover search, a toy learning-with-errors puzzle showing why the new post-quantum locks hold, a look at how much bitcoin has exposed keys, a ranked to-do list, a timeline of post-quantum migration deadlines, and the maths of why bigger RSA keys don't help. Steel-grey control-room look with red highlights.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -197,6 +197,22 @@ footer li{margin:4px 0}
 <section class="band alt" id="breaks"><div class="wrap">
 <h2>Signatures and key exchange break; ciphers and hashes bend</h2>
 <p>Shor's algorithm destroys the maths behind RSA and elliptic curves. Grover's search only halves the effective key length of symmetric ciphers, and it is provably the best possible, so AES-256 stays strong.</p>
+<div class="grid2" style="margin:18px 0 24px">
+<div class="card">
+<h3>Watch Grover's search find one key</h3>
+<p class="note">Each step flips the sign of the right answer, then reflects every amplitude about the average. The right answer's amplitude grows a little each time, but only for about (π/4)√N steps; push on and it shrinks again.</p>
+<label for="gk">Search space: 2<sup><output id="gko">10</output></sup> = <output id="gn">1,024</output> keys</label>
+<input type="range" id="gk" min="2" max="40" value="10">
+<div class="ctl"><button class="go" id="gStep">One step</button><button id="gBest">Jump to best stop</button><button id="gReset">Reset</button></div>
+<div class="stat" id="gStat"></div>
+<canvas id="cvG" height="150" aria-label="Amplitudes of the right key and of every other key"></canvas>
+</div>
+<div class="card">
+<h3>Chance of the right key against steps taken</h3>
+<svg id="gChart" height="230" role="img" aria-label="Probability of measuring the right key rises as a sine squared curve, peaking near pi over 4 root N steps"></svg>
+<p id="gTxt" style="font-weight:600"></p>
+</div>
+</div>
 <div class="scroll" style="margin-top:12px"><table class="stack" id="tbl"><thead><tr><th>Scheme</th><th>Used for</th><th>Quantum attack</th><th>Security left (bits)</th><th>Status</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
@@ -427,6 +443,25 @@ const QM = (() => {
   const classicalYears = (bits, cores = 1e6) => 2700 * Math.exp(nfsExp(bits) - nfsExp(829)) / cores; // RSA-250: 2,700 core-years
   const quantumYears = bits => (5 / 365) * (bits / 2048) ** 3; // Gidney 2025: under a week for 2048 bits
 
+  /* ---------- Grover search ---------- */
+  // One marked item among N. With sin(th) = 1/sqrt(N), after t iterations (oracle + inversion about the mean)
+  // the marked amplitude is sin((2t+1) th) and each other amplitude is cos((2t+1) th)/sqrt(N-1).
+  function grover(N, t) {
+    const th = Math.asin(1 / Math.sqrt(N)), ang = (2 * t + 1) * th;
+    return { marked: Math.sin(ang), other: Math.cos(ang) / Math.sqrt(N - 1), p: Math.sin(ang) ** 2 };
+  }
+  const groverBest = N => Math.floor(Math.PI / (4 * Math.asin(1 / Math.sqrt(N))));
+  // Explicit state-vector reference for tests: returns all N amplitudes after t steps.
+  function groverBrute(N, t, target = 0) {
+    let v = new Float64Array(N).fill(1 / Math.sqrt(N));
+    for (let s = 0; s < t; s++) {
+      v[target] = -v[target];
+      const mean = v.reduce((a, b) => a + b) / N;
+      v = v.map(x => 2 * mean - x);
+    }
+    return v;
+  }
+
   /* ---------- learning with errors toy ---------- */
   // Gauss-Jordan elimination mod prime q on the first n equations of A s = b.
   function solveMod(A, b, q) {
@@ -442,7 +477,7 @@ const QM = (() => {
     return M.map(r => r[n]);
   }
 
-  return { checkN, modDist, fit, anchor, crossOf, crossRange, gcd, modpow, order, cf, shorDist, shorDistBrute, postprocess, successProb, sample, cumulative, Phi, invPhi, lognormalThrough, surfaceCode, nfsExp, classicalYears, quantumYears, solveMod };
+  return { grover, groverBest, groverBrute, checkN, modDist, fit, anchor, crossOf, crossRange, gcd, modpow, order, cf, shorDist, shorDistBrute, postprocess, successProb, sample, cumulative, Phi, invPhi, lognormalThrough, surfaceCode, nfsExp, classicalYears, quantumYears, solveMod };
 })();
 </script>
 <script>
@@ -634,6 +669,41 @@ function drawMosca(w){
 document.querySelectorAll('.presets button').forEach(b=>b.addEventListener('click',()=>{$('#sx').value=b.dataset.x;$('#sy').value=b.dataset.y;mosca()}));
 const roM=new ResizeObserver(mosca);roM.observe(msvg);
 
+/* ---------- Grover ---------- */
+let gt=0;
+const gsvg=$('#gChart');
+function gN(){return 2**+$('#gk').value}
+function drawG(){
+ const k=+$('#gk').value,N=gN(),G=QM.grover(N,gt),best=QM.groverBest(N);
+ $('#gko').textContent=k;$('#gn').textContent=N<1e7?N.toLocaleString('en-US'):'about '+fmt(N).replace(' bn',' billion').replace(' M',' million');
+ $('#gStat').innerHTML=`<div><b>${gt.toLocaleString('en-US')}</b><span>steps taken</span></div><div><b class="${G.p>.5?'ok':''}">${(G.p*100).toFixed(G.p>.9999?4:1)}%</b><span>chance a measurement gives the key</span></div><div><b>${best.toLocaleString('en-US')}</b><span>best stop, about (π/4)√N</span></div>`;
+ // amplitudes: up to 32 bars, right key in red
+ const cv=$('#cvG'),[x,w,h]=dpr(cv),bars=Math.min(N,32),bw=w/bars,mid=h/2,sc=(h/2-14);
+ x.clearRect(0,0,w,h);const ink=css('--ink'),red=css('--red');
+ const amax=Math.max(Math.abs(G.marked),Math.abs(G.other),1e-9);
+ x.strokeStyle=css('--line');x.beginPath();x.moveTo(0,mid);x.lineTo(w,mid);x.stroke();
+ for(let i=0;i<bars;i++){const a=i===0?G.marked:G.other,bh=a/amax*sc;x.fillStyle=i===0?red:ink;x.fillRect(i*bw+1,bh>0?mid-bh:mid,Math.max(1,bw-2),Math.abs(bh))}
+ x.fillStyle=css('--mute');x.font='12px Inter';x.textAlign='left';x.fillText(N>32?`right key plus 31 of the other ${(N-1).toLocaleString('en-US')} (each the same)`:'right key first, then every other key',0,h-2);
+ // curve
+ const W=gsvg.clientWidth;if(W<50)return;const H=230,L=40,R=10,T=10,B=28,tmax=Math.max(3*best,6);
+ const X=t=>L+t/tmax*(W-L-R),Y=pp=>T+(1-pp)*(H-T-B),line=css('--line');let g='';
+ for(let pp=0;pp<=1;pp+=.5)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(pp)}" y2="${Y(pp)}" stroke="${line}"/><text x="${L-6}" y="${Y(pp)+4}" text-anchor="end">${pp*100}%</text>`;
+ [0,best,2*best,3*best].forEach(t=>g+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle">${t.toLocaleString('en-US')}</text>`);
+ let d='';for(let i=0;i<=300;i++){const t=i/300*tmax;d+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(QM.grover(N,t).p).toFixed(1)}
+ g+=`<path d="${d}" fill="none" stroke="${ink}" stroke-width="2"/>`;
+ const cl=Math.min(1,(gt+1)/N);
+ g+=`<line x1="${X(0)}" y1="${Y(1/N)}" x2="${X(tmax)}" y2="${Y(Math.min(1,(tmax+1)/N))}" stroke="${ink}" stroke-dasharray="4 4" opacity=".6"/><text x="${X(tmax)}" y="${Y(Math.min(1,(tmax+1)/N))+(N>4*tmax?14:-6)}" text-anchor="end">guessing one key per step</text>`;
+ if(gt<=tmax)g+=`<circle cx="${X(gt)}" cy="${Y(G.p)}" r="6" fill="${red}"/>`;
+ gsvg.innerHTML=g;
+ const cls=N/2;
+ $('#gTxt').textContent=`Classical search needs about ${fmt(cls)} guesses on average; Grover needs about ${fmt(best)} steps. That square-root saving is the whole quantum advantage here, and it is provably the best possible. For AES-128 (k = 128) it still means about 2⁶⁴ steps run one after another; for AES-256, 2¹²⁸.`+(cl>0&&gt>0?` After ${gt.toLocaleString('en-US')} guesses a classical searcher would have a ${(cl*100).toPrecision(2)}% chance.`:'');
+}
+$('#gk').addEventListener('input',()=>{gt=0;drawG()});
+$('#gStep').addEventListener('click',()=>{gt++;drawG()});
+$('#gBest').addEventListener('click',()=>{gt=QM.groverBest(gN());drawG()});
+$('#gReset').addEventListener('click',()=>{gt=0;drawG()});
+const roG=new ResizeObserver(drawG);roG.observe(gsvg);
+
 /* ---------- table ---------- */
 const TB=[
  ['RSA-2048','Web certificates, email, code signing','Shor: broken outright',112,0,'Replace'],
@@ -731,7 +801,7 @@ function drawCost(){
 }
 const roC=new ResizeObserver(drawCost);roC.observe(csvg);
 
-const redrawAll=()=>{drawGap();drawPer();drawQ();mosca();drawCost()};
+const redrawAll=()=>{drawGap();drawPer();drawQ();mosca();drawCost();drawG()};
 const moTheme=new MutationObserver(redrawAll);moTheme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
 /* ---------- sources ---------- */

@@ -148,6 +148,25 @@ const QM = (() => {
   const classicalYears = (bits, cores = 1e6) => 2700 * Math.exp(nfsExp(bits) - nfsExp(829)) / cores; // RSA-250: 2,700 core-years
   const quantumYears = bits => (5 / 365) * (bits / 2048) ** 3; // Gidney 2025: under a week for 2048 bits
 
+  /* ---------- Grover search ---------- */
+  // One marked item among N. With sin(th) = 1/sqrt(N), after t iterations (oracle + inversion about the mean)
+  // the marked amplitude is sin((2t+1) th) and each other amplitude is cos((2t+1) th)/sqrt(N-1).
+  function grover(N, t) {
+    const th = Math.asin(1 / Math.sqrt(N)), ang = (2 * t + 1) * th;
+    return { marked: Math.sin(ang), other: Math.cos(ang) / Math.sqrt(N - 1), p: Math.sin(ang) ** 2 };
+  }
+  const groverBest = N => Math.floor(Math.PI / (4 * Math.asin(1 / Math.sqrt(N))));
+  // Explicit state-vector reference for tests: returns all N amplitudes after t steps.
+  function groverBrute(N, t, target = 0) {
+    let v = new Float64Array(N).fill(1 / Math.sqrt(N));
+    for (let s = 0; s < t; s++) {
+      v[target] = -v[target];
+      const mean = v.reduce((a, b) => a + b) / N;
+      v = v.map(x => 2 * mean - x);
+    }
+    return v;
+  }
+
   /* ---------- learning with errors toy ---------- */
   // Gauss-Jordan elimination mod prime q on the first n equations of A s = b.
   function solveMod(A, b, q) {
@@ -163,6 +182,6 @@ const QM = (() => {
     return M.map(r => r[n]);
   }
 
-  return { checkN, modDist, fit, anchor, crossOf, crossRange, gcd, modpow, order, cf, shorDist, shorDistBrute, postprocess, successProb, sample, cumulative, Phi, invPhi, lognormalThrough, surfaceCode, nfsExp, classicalYears, quantumYears, solveMod };
+  return { grover, groverBest, groverBrute, checkN, modDist, fit, anchor, crossOf, crossRange, gcd, modpow, order, cf, shorDist, shorDistBrute, postprocess, successProb, sample, cumulative, Phi, invPhi, lognormalThrough, surfaceCode, nfsExp, classicalYears, quantumYears, solveMod };
 })();
 if (typeof module !== 'undefined') module.exports = QM;

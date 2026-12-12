@@ -75,6 +75,8 @@ The number field sieve costs `exp((64/9)^(1/3) (ln N)^(1/3) (ln ln N)^(2/3))`. `
 
 Grover's lower bound (Bennett, Bernstein, Brassard, Vazirani 1997) is the reason AES-256 survives: any quantum search over 2ᵏ keys needs Ω(2^(k/2)) queries.
 
+The Grover panel is exact too. With one marked item among N and sin θ = 1/√N, each step (flip the marked sign, reflect about the mean) is a rotation by 2θ in the plane spanned by the marked state and the uniform mix of the rest. After t steps the marked amplitude is sin((2t+1)θ) and every other is cos((2t+1)θ)/√(N−1) (`grover`). The best stop is ⌊π/(4θ)⌋ ≈ (π/4)√N (`groverBest`); going further rotates past the target and the odds fall again. `groverBrute` applies the two reflections to an explicit vector, and the test checks they agree.
+
 ## 8. Learning with errors
 
 `solveMod` is Gauss–Jordan elimination mod a prime (inverses by Fermat: a^(q−2)). With exact equations it recovers the secret. Add an error of ±1 or ±2 to each equation and elimination multiplies and mixes those errors through every row, so the answer fails the check equations. Real ML-KEM-768 uses 768 small secret coefficients mod 3,329; the best known attacks are lattice reduction, still around 2¹⁶⁰ or more operations, with no Shor-like quantum shortcut known.
@@ -82,7 +84,7 @@ Grover's lower bound (Bennett, Bernstein, Brassard, Vazirani 1997) is the reason
 ## 9. Build, tests, CI
 
 - `node scripts/build.mjs` writes `index.html`; `--check` fails when it is stale.
-- `node --test test/*.test.cjs` runs 13 tests in about a second, most of it the brute-force Shor check.
+- `node --test test/*.test.cjs` runs the tests in about a second, most of it the brute-force Shor check.
 - `.github/workflows/q-day-ci.yml` runs both on any change under `q-day/`.
 - Publishing: the artifact is the built `index.html`.
 

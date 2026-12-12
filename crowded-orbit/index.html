@@ -1,905 +1,445 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Crowded orbit</title>
-<meta name="claude:search" content="An interactive simulator of low Earth orbit in December 2026: a spinning night globe carrying about 17,000 working satellites and 30,000 pieces of tracked debris, colour-coded by constellation. Visitors take a guided tour, tap any dot to see its orbit, see the sky over a city, add every filed megaconstellation or 1.5 million untracked fragments, smash satellites to watch a fragment cloud become a shell, watch long-exposure satellite streaks across the night sky above a city, and run a 200-year Kessler syndrome sandbox. Space debris explorer, satellite tracker style visualization, orbital cascade model.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#0a2540;--deep:#061a2f;--ink:#f4f8fc;--mute:#a9bfd6;--sky:#8fd3ff;--pink:#ff5c8a;--line:rgba(143,211,255,.18);--lav:#c9b3ff;--teal:#7ef0d2}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-a{color:var(--sky)}
-h1,h2,h3{font-weight:300;line-height:1.05;margin:0}
-h1{font-size:clamp(34px,5.2vw,54px);letter-spacing:-.01em}
-h2{font-size:clamp(28px,3.6vw,42px)}
-h3{font-size:19px;font-weight:600;line-height:1.25}
-p{margin:.6em 0;max-width:68ch}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-section{padding:56px 0;border-top:1px solid var(--line)}
-.lede{color:var(--mute);font-size:17px}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 28px;margin:22px 0 0}
-.fig b{display:block;font-size:clamp(26px,3vw,36px);font-weight:300;line-height:1.1}
-.fig span{color:var(--mute);font-size:14px;display:block}
-.fig.hot b{color:var(--pink)}
-header.wrap{padding:44px 20px 22px}
-/* globe */
-.stage{position:relative;height:min(78vh,760px);min-height:460px;background:radial-gradient(ellipse at 50% 55%,#0e3157 0%,var(--deep) 70%);touch-action:none;cursor:grab;overflow:hidden}
-.stage:active{cursor:grabbing}
-#globe,#gl,#ov{position:absolute;inset:0;width:100%;height:100%;display:block}#gl,#ov{pointer-events:none}#globe{z-index:0}#gl{z-index:1}#ov{z-index:2}.hud,.toast,.cap,.card,.skyinfo{z-index:3}
-.hud{position:absolute;left:16px;right:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
-.hud>*{pointer-events:auto}
-.hud.top{top:14px}.hud.bot{bottom:64px}.hud.bot2{bottom:14px}
-.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:999px;background:rgba(6,26,47,.78);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;backdrop-filter:blur(6px)}
-.chip:hover{border-color:var(--sky)}
-.chip[aria-pressed=false]{opacity:.45}
-.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
-.chip.act{background:var(--sky);color:#06213a;border-color:var(--sky)}
-.chip.boom{border-color:rgba(255,92,138,.6)}
-.chip.boom:hover{background:var(--pink);color:#2a0612}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
-.clock{font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute);padding:6px 12px;background:rgba(6,26,47,.78);border-radius:999px;border:1px solid var(--line)}
-.speed{display:flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:rgba(6,26,47,.78);border:1px solid var(--line);font-size:14px}
-.speed input{width:140px}
-input[type=range]{accent-color:var(--sky);height:32px}
-.toast{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;bottom:118px;background:rgba(6,26,47,.9);border:1px solid var(--pink);padding:10px 16px;border-radius:12px;font-size:15px;max-width:min(560px,90%);text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
-.toast.on{opacity:1}
-.spacer{flex:1}
-.card{position:absolute;display:grid;gap:2px;max-width:260px;padding:10px 14px;border-radius:12px;background:rgba(6,26,47,.92);border:1px solid var(--line);font-size:14px;pointer-events:none}
-.card .risk{color:var(--ink);border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-size:13px}.card{max-width:300px}.card b{font-weight:600;line-height:1.25;margin-bottom:2px}.card span{color:var(--mute)}
-.skyinfo{position:absolute;right:16px;top:64px;max-width:300px;display:grid;gap:4px;padding:12px 16px;border-radius:12px;background:rgba(6,26,47,.88);border:1px solid var(--line);font-size:14px}
-.skyinfo span{color:var(--mute)}.skyinfo em{font-style:normal;font-weight:600;font-size:18px}
-select.chip{appearance:none;padding-right:14px;font-size:16px}
-@media(max-width:700px){.skyinfo{left:16px;right:16px;top:auto;bottom:116px;max-width:none}}
-.cap{position:absolute;left:16px;top:64px;max-width:min(440px,calc(100% - 32px));display:grid;gap:10px;justify-items:start;padding:16px 18px;border-radius:14px;background:rgba(6,26,47,.9);border:1px solid var(--sky);font-size:18px;line-height:1.4}
-.cap .chip{min-height:36px;font-size:13px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.stage:focus-visible{outline:2px solid var(--sky);outline-offset:-2px}
-.grow{display:grid;gap:8px;margin:20px 0 8px}
-.gr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
-.gr .y{color:var(--mute);font-variant-numeric:tabular-nums}
-.gr .b{height:26px;border-radius:3px;background:var(--sky);color:#06213a;font-weight:600;display:flex;align-items:center;padding-left:8px;white-space:nowrap;min-width:max-content;padding-right:8px}
-.gr .b.now{background:#fff}
-.tl{list-style:none;margin:16px 0 0;padding:0 0 0 18px;border-left:2px solid var(--line);display:grid;gap:16px}
-.tl li{position:relative;font-size:15px;color:var(--mute)}
-.tl li::before{content:"";position:absolute;left:-25px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--sky)}
-.tl li.hot::before{border-color:var(--pink);background:var(--pink)}
-.tl b{display:block;color:var(--ink);font-weight:600}
-.lookup{align-items:center}
-.skywrap{max-width:600px;width:100%;justify-self:center}
-#sky{width:100%;aspect-ratio:1;display:block;border-radius:50%}
-.skyctl{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
-.skyctl input{accent-color:var(--sky);width:18px;height:18px}
-.skystat{display:grid;gap:4px;font-size:15px;min-height:120px;padding:14px 16px;border:1px solid var(--line);border-radius:12px}
-.skystat span{color:var(--mute)}.skystat em{font-style:normal;font-weight:600;font-size:20px}
-.astro{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-top:22px}
-.astro .fig b{font-size:30px}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:24px}
-.steps div{display:grid;gap:4px;padding:16px;border-radius:12px;background:var(--deep)}
-.steps b{font-weight:600}.steps span{color:var(--mute);font-size:15px}
-.gr .b.l{background:var(--lav)}
-.jump{display:flex;gap:6px;padding:8px 16px;background:var(--bg);border-top:1px solid var(--line);position:relative;z-index:5}
-.jump a{flex:none;padding:8px 12px;border-radius:999px;color:var(--mute);text-decoration:none;font-size:14px}
-.jump a:hover{color:var(--ink);background:rgba(143,211,255,.1)}
-@media(min-width:900px){.jump{position:sticky;top:0}}
-.proofs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-top:22px}
-.proofs article{padding:20px;border-radius:14px;background:var(--deep)}
-.proofs h3{margin-bottom:6px}
-.proofs p{font-size:15px;color:var(--mute)}
-.eq{color:var(--ink)!important;padding:10px 12px;background:rgba(143,211,255,.07);border-radius:8px;font-variant-numeric:tabular-nums}
-.tbl{margin-top:18px}.tbl summary{cursor:pointer;color:var(--sky);min-height:44px;display:flex;align-items:center}
-.tbl table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
-.tbl th,.tbl td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}.tbl th:first-child,.tbl td:first-child{text-align:left}
-.tbl th{color:var(--mute);font-weight:600}
-/* census */
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px;align-items:start}
-@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
-.census{display:grid;gap:2px;font-size:13px}
-.crow{display:grid;grid-template-columns:62px minmax(0,1fr) 64px;gap:10px;align-items:center;min-height:15px;cursor:pointer;border-radius:4px;padding:0 4px;background:none;border:0;color:inherit;font:inherit;text-align:left}
-.crow:hover,.crow.sel{background:rgba(143,211,255,.1)}
-.crow .lab{color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
-.crow .bar{display:flex;height:11px}
-.crow .bar span{display:block;height:100%}
-.crow .n{font-variant-numeric:tabular-nums;color:var(--mute)}
-.key{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin:6px 0 12px}
-.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-/* dodge */
-.dodge{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:40px}
-.big{font-size:clamp(56px,9vw,104px);font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
-.ring{position:relative;height:10px;background:rgba(143,211,255,.12);border-radius:5px;overflow:hidden;margin:14px 0 6px}
-.ring span{position:absolute;inset:0 auto 0 0;background:var(--sky);width:0}
-.clockbars{display:grid;gap:14px;margin-top:16px}
-.cb{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
-.cb .t{height:30px;background:var(--sky);border-radius:3px;display:flex;align-items:center;padding-left:10px;color:#06213a;font-weight:600;font-size:14px;white-space:nowrap}
-.cb .t.hot{background:var(--pink);color:#2a0612;min-width:max-content;padding-right:10px}
-.cb .y{color:var(--mute);font-size:14px}
-/* sandbox */
-.sand{display:grid;grid-template-columns:320px minmax(0,1fr);gap:36px;margin-top:26px}
-@media(max-width:900px){.sand{grid-template-columns:minmax(0,1fr)}}
-.ctrl{display:grid;gap:18px}
-.ctrl label{display:grid;gap:2px;font-size:15px}
-.ctrl label b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--sky)}
-.ctrl small{color:var(--mute);font-size:13px;line-height:1.35}
-.row{display:flex;justify-content:space-between;gap:10px}
-.presets{display:flex;flex-wrap:wrap;gap:8px}
-.chart{position:relative}
-#heat{width:100%;height:280px;display:block;border-radius:6px;background:var(--deep)}
-#line{width:100%;height:200px;display:block;margin-top:14px;overflow:visible}
-.axis{fill:var(--mute);font-size:12px}
-.tip{position:absolute;pointer-events:none;background:rgba(6,26,47,.94);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;display:none;white-space:nowrap}
-.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:18px}
-.verdict .fig b{font-size:30px}
-.vtag{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:600;font-size:15px}
-.note{color:var(--mute);font-size:14px}
-footer{padding:40px 0 60px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
-footer ul{padding-left:18px;margin:8px 0}
-footer li{margin:4px 0}
-@media(max-width:700px){.hud{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;left:0;right:0;padding:0 12px}.hud::-webkit-scrollbar{display:none}.hud>*{flex:none}.hud .spacer{display:none}.chip{font-size:13px}.stage{height:82vh}.toast{bottom:116px;font-size:14px}.cap{font-size:15px;padding:12px 14px;top:58px}}
-@media(prefers-reduced-motion:reduce){.toast{transition:none}}
-</style>
-</head>
-<body>
-<header class="wrap">
-  <h1>Low orbit is filling faster than it can clean itself</h1>
-  <p class="lede">This is the sky above you on 12 December 2026, rebuilt from public counts: every working satellite and every tracked piece of junk, in roughly the orbits where they really fly. Drag to turn the planet, speed up time, then break something.</p>
-  <div class="figs">
-    <div class="fig"><b>16,925</b><span>working satellites</span></div>
-    <div class="fig"><b>11,158</b><span>of them Starlink, two in three</span></div>
-    <div class="fig hot"><b>~47,500</b><span>tracked objects, mostly dead</span></div>
-    <div class="fig hot"><b>~1.5 million</b><span>untracked fragments, 1 to 10 cm</span></div>
-  </div>
-</header>
-
-<nav class="jump scroll" aria-label="Sections"><a href="#stage">Globe</a><a href="#shells">Where it's crowded</a><a href="#dodge">Dodging</a><a href="#nightsky">Night sky</a><a href="#growth">Growth</a><a href="#future">200 years</a><a href="#limits">Limits</a></nav>
-<div class="stage" id="stage" tabindex="0" aria-describedby="keys">
-  <p class="sr" id="keys">Interactive globe. Use arrow keys to turn it and plus or minus to zoom. Tap or click a dot to identify it.</p>
-  <canvas id="gl" aria-hidden="true"></canvas><canvas id="ov" aria-hidden="true"></canvas>
-  <canvas id="globe" role="img" aria-label="Animated globe showing satellites and debris in orbit"></canvas>
-  <div class="hud top" id="layers"></div>
-  <div class="toast" id="toast" role="status"></div>
-  <div class="cap" id="cap" role="status" hidden><span id="capT"></span><button class="chip" id="capX">End tour</button></div>
-  <div class="hud bot">
-    <button class="chip act" id="tour">Play the 60-second tour</button>
-    <div class="speed"><label for="spd">Time</label><input id="spd" type="range" min="0" max="6" step="0.01" value="2.3"><span id="spdv">200×</span></div>
-    <span class="clock" id="clock">+0 s</span>
-    <button class="chip" id="viewLow">Low orbit</button>
-    <button class="chip" id="viewAll">Out to geostationary</button>
-  </div>
-  <div class="hud bot2">
-    <button class="chip" id="small">Show 1.5 million untracked fragments</button>
-    <button class="chip" id="plans">Add every filed plan</button>
-    <button class="chip boom" data-b="0">Break up at 550 km</button>
-    <button class="chip boom" data-b="1">Repeat 2009 crash, 790 km</button>
-    <button class="chip boom" data-b="2">Repeat 2007 missile test, 865 km</button>
-  </div>
-</div>
-
-<section id="shells">
-  <div class="wrap two">
-    <div>
-      <h2>Almost everything lives in one thin shell</h2>
-      <p>Low Earth orbit runs from about 200 to 2,000 km up, but traffic is wildly uneven. ESA's 2026 environment report puts the densest band of working, manoeuvrable satellites between 400 and 600 km, where Starlink flies. Above about 700 km the air is too thin to drag junk down, so debris from collisions in the 2000s is still circling, and will be for centuries.</p>
-      <p>SpaceX is moving roughly 4,400 satellites from 550 km down to 480 km during 2026, where a dead satellite falls out of the sky in a few years rather than decades.</p>
-      <p class="note">Tap an altitude band to light it up on the globe. Tap again to clear.</p>
-    </div>
-    <div>
-      <div class="key"><span><i style="background:var(--sky)"></i>Working satellites</span><span><i style="background:var(--pink)"></i>Debris, dead satellites and rocket bodies</span></div>
-      <div class="census" id="census"></div>
-    </div>
-  </div>
-</section>
-
-<section id="dodge">
-  <div class="wrap">
-    <h2>Every 76 seconds, a Starlink satellite swerves</h2>
-    <div class="dodge">
-      <div>
-        <p>SpaceX told the FCC its satellites fired thrusters <b>207,152 times</b> to avoid collisions in the six months to May 2026. That works out to about 1,140 dodges a day, with each satellite stepping aside every eight to ten days. They move when the chance of a hit passes 3 in 10 million, far stricter than the industry's usual 1 in 10,000.</p>
-        <div class="big" id="dodges" aria-live="off">0</div>
-        <div class="note">estimated Starlink avoidance burns since you opened this page</div>
-        <div class="ring"><span id="dodgeBar"></span></div>
-        <div class="note" id="dodgeNext">next one in about 76 s</div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Crowded orbit</title>
+    <meta
+      name="description"
+      content="An interactive simulator of low Earth orbit: ~47,000 satellites and debris objects propagated in real time with WebGL, a city sky view, break-up simulation and a 200-year Kessler syndrome sandbox."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="wrap">
+      <h1>Low orbit is filling faster than it can clean itself</h1>
+      <p class="lede">
+        This is the sky above you on 12 December 2026, rebuilt from public counts: every working satellite and every
+        tracked piece of junk, in roughly the orbits where they really fly. Drag to turn the planet, speed up time, then
+        break something.
+      </p>
+      <div class="figs">
+        <div class="fig"><b>16,925</b><span>working satellites</span></div>
+        <div class="fig"><b>11,158</b><span>of them Starlink, two in three</span></div>
+        <div class="fig hot"><b>~47,500</b><span>tracked objects, mostly dead</span></div>
+        <div class="fig hot"><b>~1.5 million</b><span>untracked fragments, 1 to 10 cm</span></div>
       </div>
-      <div>
-        <h3>If everyone stopped steering, how long until a crash?</h3>
-        <p>Astronomers behind the CRASH Clock estimate how long it would take for a catastrophic collision to become likely if every operator stopped manoeuvring at once, say after a severe solar storm knocked out tracking. The margin has collapsed.</p>
-        <div class="clockbars">
-          <div class="cb"><span class="y">2018</span><div class="t" style="width:100%">164 days</div></div>
-          <div class="cb"><span class="y">June 2025</span><div class="t hot" style="width:3.35%">5.5 days</div></div>
+    </header>
+
+    <nav class="jump scroll" aria-label="Sections">
+      <a href="#stage">Globe</a><a href="#shells">Where it's crowded</a><a href="#dodge">Dodging</a
+      ><a href="#nightsky">Night sky</a><a href="#growth">Growth</a><a href="#future">200 years</a
+      ><a href="#limits">Limits</a>
+    </nav>
+    <div class="stage" id="stage" tabindex="0" aria-describedby="keys">
+      <p class="sr" id="keys">
+        Interactive globe. Use arrow keys to turn it and plus or minus to zoom. Tap or click a dot to identify it.
+      </p>
+      <canvas id="gl" aria-hidden="true"></canvas><canvas id="ov" aria-hidden="true"></canvas>
+      <canvas id="globe" role="img" aria-label="Animated globe showing satellites and debris in orbit"></canvas>
+      <div class="hud top" id="layers"></div>
+      <div class="toast" id="toast" role="status"></div>
+      <div class="cap" id="cap" role="status" hidden>
+        <span id="capT"></span><button class="chip" id="capX">End tour</button>
+      </div>
+      <div class="hud bot">
+        <button class="chip act" id="tour">Play the 60-second tour</button>
+        <div class="speed">
+          <label for="spd">Time</label><input id="spd" type="range" min="0" max="6" step="0.01" value="2.3" /><span
+            id="spdv"
+            >200×</span
+          >
+        </div>
+        <span class="clock" id="clock">+0 s</span>
+        <button class="chip" id="viewLow">Low orbit</button>
+        <button class="chip" id="viewAll">Out to geostationary</button>
+      </div>
+      <div class="hud bot2">
+        <button class="chip" id="small">Show 1.5 million untracked fragments</button>
+        <button class="chip" id="plans">Add every filed plan</button>
+        <button class="chip boom" data-b="0">Break up at 550 km</button>
+        <button class="chip boom" data-b="1">Repeat 2009 crash, 790 km</button>
+        <button class="chip boom" data-b="2">Repeat 2007 missile test, 865 km</button>
+      </div>
+    </div>
+
+    <section id="shells">
+      <div class="wrap two">
+        <div>
+          <h2>Almost everything lives in one thin shell</h2>
+          <p>
+            Low Earth orbit runs from about 200 to 2,000 km up, but traffic is wildly uneven. ESA's 2026 environment
+            report puts the densest band of working, manoeuvrable satellites between 400 and 600 km, where Starlink
+            flies. Above about 700 km the air is too thin to drag junk down, so debris from collisions in the 2000s is
+            still circling, and will be for centuries.
+          </p>
+          <p>
+            SpaceX is moving roughly 4,400 satellites from 550 km down to 480 km during 2026, where a dead satellite
+            falls out of the sky in a few years rather than decades.
+          </p>
+          <p class="note">Tap an altitude band to light it up on the globe. Tap again to clear.</p>
+        </div>
+        <div>
+          <div class="key">
+            <span><i style="background: var(--sky)"></i>Working satellites</span
+            ><span><i style="background: var(--pink)"></i>Debris, dead satellites and rocket bodies</span>
+          </div>
+          <div class="census" id="census"></div>
         </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<section id="nightsky">
-  <div class="wrap two lookup">
-    <div>
-      <h2>Look up: what this does to the night sky</h2>
-      <p>This is the whole sky above one city, horizon at the edge, straight up in the middle, simulated live from the same catalogue. Satellites shine only while sunlight reaches them and the ground below is dark, so the hours after dusk and before dawn are the brightest. Each line is the streak a long-exposure camera would record.</p>
-      <div class="skyctl">
-        <select id="skyCity" class="chip" aria-label="City"></select>
-        <button class="chip" data-j="dusk">Jump to dusk</button>
-        <button class="chip" data-j="mid">Midnight</button>
-        <button class="chip" data-j="dawn">Before dawn</button>
-        <label class="chip"><input type="checkbox" id="skyShadow"> Show ones in shadow</label>
-      </div>
-      <div class="skystat" id="skyStat" aria-live="off"></div>
-      <div class="astro">
-        <div class="fig"><b>4.3%</b><span>of Hubble images crossed by a satellite trail in 2021, up from under 3% in the 2000s</span></div>
-        <div class="fig hot"><b>1 in 3</b><span>Hubble images would carry a trail if the 560,000 planned satellites fly, per a NASA-led study from December 2025</span></div>
-        <div class="fig hot"><b>Up to 40%</b><span>of images from the new Vera C. Rubin Observatory's ten-year survey could carry streaks</span></div>
-      </div>
-    </div>
-    <div class="skywrap"><canvas id="sky" role="img" aria-label="All-sky view above the chosen city, with streaks of sunlit satellites"></canvas></div>
-  </div>
-</section>
-
-<section id="growth">
-  <div class="wrap two">
-    <div>
-      <h2>Working satellites have grown twelvefold in a decade</h2>
-      <p>For sixty years the count crept up by a few hundred a year. Then reusable rockets and mass-produced satellites arrived. Nearly all the growth since 2020 is broadband constellations.</p>
-      <div class="grow" id="grow"></div>
-      <h3 style="margin-top:28px">Rockets reaching for orbit each year</h3>
-      <div class="grow" id="launch"></div>
-      <p class="note">2026 counts launches up to 12 December: 293 so far, slightly behind 2025's pace (307 by the same date). SpaceX flew 136 of them, China 91.</p>
-      <p class="note">Working satellites at the start of each year, from Jonathan McDowell's catalogue; the last bar is his count for 26 November 2026. CelesTrak's tally, used above, is a little lower because it counts differently.</p>
-    </div>
-    <div>
-      <h3>How orbit got crowded</h3>
-      <ol class="tl" id="tl"></ol>
-    </div>
-  </div>
-</section>
-
-<section id="future">
-  <div class="wrap">
-    <h2>Play 200 years forward: does it cascade?</h2>
-    <p class="lede">In 1978 Donald Kessler warned that past a certain density, collisions make debris faster than the atmosphere removes it, and each crash seeds the next. This sandbox is a simplified version of the shell models researchers use. Set the rules and watch the altitude map fill, or drain.</p>
-    <div class="steps">
-      <div><b>A collision makes a cloud</b><span>Two objects meeting at 10 km/s shatter into hundreds or thousands of pieces, each one a new bullet.</span></div>
-      <div><b>The cloud raises the odds</b><span>Within months the pieces spread into a shell around the planet, so every satellite crossing that height is now more likely to be hit.</span></div>
-      <div><b>Above 700 km, nothing cleans it</b><span>Air drag removes debris in a few years near 500 km but takes centuries higher up. When crashes add pieces faster than drag removes them, the loop feeds itself.</span></div>
-    </div>
-    <div class="sand">
-      <div class="ctrl">
-        <div class="presets" id="presets"></div>
-        <label for="pL"><span class="row"><span>Satellites launched each year</span><b id="vL"></b></span><input id="pL" type="range" min="0" max="20000" step="250"><small>About 4,000 went up in 2025. Filed plans add up to Starlink's 42,000, China's Guowang (13,000) and Qianfan (14,000), Amazon Leo (3,236).</small></label>
-        <label for="pP"><span class="row"><span>Retired satellites safely removed</span><b id="vP"></b></span><input id="pP" type="range" min="50" max="100" step="1"><small>Share that de-orbit or move away at end of life. The rest stay up as dead hulks.</small></label>
-        <label for="pA"><span class="row"><span>Collision avoidance</span><b id="vA"></b></span><input id="pA" type="range" min="0" max="3" step="1"><small>How many dangerous approaches working satellites dodge. Dead objects never dodge.</small></label>
-        <label for="pR"><span class="row"><span>Dead satellites removed by tow trucks, per year</span><b id="vR"></b></span><input id="pR" type="range" min="0" max="200" step="5"><small>Active debris removal is still at the demonstration stage.</small></label>
-        <label for="pS"><span class="row"><span>Solar activity</span><b id="vS"></b></span><input id="pS" type="range" min="0" max="2" step="1"><small>A busy Sun heats and puffs up the upper atmosphere, dragging junk down faster.</small></label>
-      </div>
-      <div>
-        <div class="chart" id="heatWrap">
-          <canvas id="heat" aria-label="Altitude versus time map of object density"></canvas>
-          <div class="tip" id="tip"></div>
+    <section id="dodge">
+      <div class="wrap">
+        <h2>Every 76 seconds, a Starlink satellite swerves</h2>
+        <div class="dodge">
+          <div>
+            <p>
+              SpaceX told the FCC its satellites fired thrusters <b>207,152 times</b> to avoid collisions in the six
+              months to May 2026. That works out to about 1,140 dodges a day, with each satellite stepping aside every
+              eight to ten days. They move when the chance of a hit passes 3 in 10 million, far stricter than the
+              industry's usual 1 in 10,000.
+            </p>
+            <div class="big" id="dodges" aria-live="off">0</div>
+            <div class="note">estimated Starlink avoidance burns since you opened this page</div>
+            <div class="ring"><span id="dodgeBar"></span></div>
+            <div class="note" id="dodgeNext">next one in about 76 s</div>
+          </div>
+          <div>
+            <h3>If everyone stopped steering, how long until a crash?</h3>
+            <p>
+              Astronomers behind the CRASH Clock estimate how long it would take for a catastrophic collision to become
+              likely if every operator stopped manoeuvring at once, say after a severe solar storm knocked out tracking.
+              The margin has collapsed.
+            </p>
+            <div class="clockbars">
+              <div class="cb">
+                <span class="y">2018</span>
+                <div class="t" style="width: 100%">164 days</div>
+              </div>
+              <div class="cb">
+                <span class="y">June 2025</span>
+                <div class="t hot" style="width: 3.35%">5.5 days</div>
+              </div>
+            </div>
+          </div>
         </div>
-        <svg id="line" role="img" aria-label="Objects larger than 10 cm over time"></svg>
-        <div class="verdict" id="verdict"></div>
-        <details class="tbl"><summary>Show these numbers as a table</summary><div class="scroll"><table id="mtab"></table></div></details>
       </div>
-    </div>
-    <p class="note">Toy model, not a forecast: three populations (working, dead, fragments) in 50 km shells, with drag, retirement, launches and random collisions. Its catastrophic collision rate today is about one every 15 years, similar to the historical record. Real studies use far more detail, but tell the same story: what happens to dead satellites matters more than how many live ones fly.</p>
-  </div>
-</section>
+    </section>
 
-<section id="limits">
-  <div class="wrap">
-    <h2>What this page can't do better, and the maths of why</h2>
-    <p class="lede">Each round of work on this page asked what could still be improved. Three limits come from physics or arithmetic rather than effort, so no amount of code removes them.</p>
-    <div class="proofs">
-      <article>
-        <h3>It cannot show which real satellite is above you right now</h3>
-        <p>A published page can't download live orbit data (its security policy blocks outside requests), so any catalogue inside it is frozen when it is published. Frozen data goes stale faster than satellites are spaced.</p>
-        <p class="eq">Spacing: about 5,000 objects share the 50 km shell at 550 km, of volume V = 4π(6,921 km)² × 50 km ≈ 3.0 × 10¹⁰ km³, so the typical gap between neighbours is (V / N)<sup>1/3</sup> ≈ 180 km.</p>
-        <p class="eq">Drift: an along-track burn of Δv puts a satellite ahead of or behind its predicted spot by about 3·Δv·t (Hill–Clohessy–Wiltshire equations). For a small 0.1 m/s dodge, after one day that is 3 × 0.1 m/s × 86,400 s ≈ 26 km. After ten days it is about 260 km.</p>
-        <p>Each Starlink satellite burns about once every 9 days on average (SpaceX's own figures). To be off by more than the 180 km gap, a satellite needs one burn at least 7 days before you look. Treating burns as random, a month after publishing the chance of that is 1 − e<sup>−23/9</sup> ≈ 92%. So within weeks almost every dot would be in the wrong place, and "this dot is that satellite" stops being true. A faithful statistical sky, which is what this page draws, is the most a static page can honestly show.</p>
-      </article>
-      <article>
-        <h3>It cannot draw every piece of debris as a dot</h3>
-        <p>ESA models about 130 million fragments between 1 mm and 1 cm. The limit is screen pixels, not speed.</p>
-        <p class="eq">On a phone the globe is about 180 CSS pixels across in radius, roughly 540 device pixels at 3× density, so the disc holds π × 540² ≈ 9.2 × 10⁵ pixels.</p>
-        <p class="eq">Even counting only the half on the near side, 65,000,000 ÷ 920,000 ≈ 70 fragments per pixel. By the pigeonhole principle, at least one pixel would have to hold 71 or more.</p>
-        <p>Past about one object per pixel, extra dots can only make the picture brighter, never show anything new. The 1.5 million 1–10 cm fragments already put about 0.8 per pixel on the near side on a phone, so they are the last layer worth drawing as dots. They run on the graphics chip: about 60 arithmetic operations per object per frame, or 1.5 × 10⁶ × 60 × 60 fps ≈ 5.4 × 10⁹ operations a second, well inside what a modern phone GPU can do.</p>
-      </article>
-      <article>
-        <h3>It cannot predict exactly when the next crash will happen</h3>
-        <p>Catastrophic collisions are rare, independent events, so their count over any period follows a Poisson distribution. For a Poisson count with mean λ, the standard deviation is √λ, so the relative uncertainty is 1/√λ, whatever model you use.</p>
-        <p class="eq">Under today's rules the sandbox expects λ ≈ 2.3 catastrophic collisions in the next 25 years. Relative uncertainty is 1/√2.3 ≈ 66%, and the chance of none at all is e<sup>−2.3</sup> ≈ 10%.</p>
-        <p>Better code can't narrow that spread, because it comes from chance rather than missing knowledge. So instead of one confident line, the sandbox now runs 30 randomised futures and shades the middle 80% of them. Only fewer objects in orbit (a smaller λ) shrinks the risk itself.</p>
-      </article>
-    </div>
-  </div>
-</section>
+    <section id="nightsky">
+      <div class="wrap two lookup">
+        <div>
+          <h2>Look up: what this does to the night sky</h2>
+          <p>
+            This is the whole sky above one city, horizon at the edge, straight up in the middle, simulated live from
+            the same catalogue. Satellites shine only while sunlight reaches them and the ground below is dark, so the
+            hours after dusk and before dawn are the brightest. Each line is the streak a long-exposure camera would
+            record.
+          </p>
+          <div class="skyctl">
+            <select id="skyCity" class="chip" aria-label="City"></select>
+            <button class="chip" data-j="dusk">Jump to dusk</button>
+            <button class="chip" data-j="mid">Midnight</button>
+            <button class="chip" data-j="dawn">Before dawn</button>
+            <label class="chip"><input type="checkbox" id="skyShadow" /> Show ones in shadow</label>
+          </div>
+          <div class="skystat" id="skyStat" aria-live="off"></div>
+          <div class="astro">
+            <div class="fig">
+              <b>4.3%</b
+              ><span>of Hubble images crossed by a satellite trail in 2021, up from under 3% in the 2000s</span>
+            </div>
+            <div class="fig hot">
+              <b>1 in 3</b
+              ><span
+                >Hubble images would carry a trail if the 560,000 planned satellites fly, per a NASA-led study from
+                December 2025</span
+              >
+            </div>
+            <div class="fig hot">
+              <b>Up to 40%</b
+              ><span>of images from the new Vera C. Rubin Observatory's ten-year survey could carry streaks</span>
+            </div>
+          </div>
+        </div>
+        <div class="skywrap">
+          <canvas
+            id="sky"
+            role="img"
+            aria-label="All-sky view above the chosen city, with streaks of sunlit satellites"
+          ></canvas>
+        </div>
+      </div>
+    </section>
 
-<footer>
-  <div class="wrap">
-    <h3>How this was made</h3>
-    <p>The globe is a synthetic catalogue, not live tracking: each object is placed on a circular orbit drawn from the real shell, inclination and count of its constellation or debris family, then flown with Earth's oblateness (J2) so orbital planes drift as they really do. Fragment clouds get a random kick of about 60 m/s, which is why they smear into a ring and, over weeks, a shell.</p>
-    <ul>
-      <li>Satellite and constellation counts, 11 Dec 2026: <a href="https://azmth.space/stats">azmth.space</a> (CelesTrak data), with ESA's tracked-object estimate</li>
-      <li><a href="https://www.esa.int/Space_Safety/Space_Debris/ESA_Space_Environment_Report_2026">ESA Space Environment Report 2026</a> and the <a href="https://www.sdo.esoc.esa.int/publications/Space_Environment_Report_I10R0_20260501.pdf">full report</a></li>
-      <li>Starlink avoidance manoeuvres, Dec 2025 to May 2026: <a href="https://www.gigazine.net/gsc_news/en/20260706-spacex-starlink-satelite">SpaceX FCC report via Gigazine</a>; 2025 figures and the 480 km move via <a href="https://www.altagrove.com/grovewire-news/spacex-148696-starlink-collision-maneuvers-in-6-months-ending-nov-30-continued-issues-with-operators-slipshod-reporting">Grovewire</a></li>
-      <li>Satellite trails in Hubble images: Kruk et al., Nature Astronomy 2023; projections: Borlaff et al., Dec 2025, via <a href="https://www.space.com/space-exploration/satellites/satellite-constellations-could-obscure-most-space-telescope-observations-by-late-2030s-that-part-of-the-image-will-be-forever-lost">Space.com</a>; Rubin estimate via <a href="https://www.space.com/astronomy/satellite-streaks-can-the-huge-new-vera-rubin-observatory-function-in-the-megaconstellation-age">Space.com</a></li>
-      <li>Launch counts: <a href="https://www.flightatlas.org/history/2026/statistics">Flight Atlas</a> (2023 to 2026) and Wikipedia's yearly spaceflight summaries (2020 to 2022)</li>
-      <li>Working-satellite history: McDowell catalogue figures via <a href="https://aerocorner.com/blog/how-many-satellites-are-in-space/">AeroCorner</a> and <a href="https://www.planet4589.org/stats/acdec.html">planet4589.org</a></li>
-      <li>Chinese constellation altitudes (Guowang 508 to 1,145 km, Qianfan about 800 to 1,160 km): <a href="https://orbitalradar.com/satellite-internet/guowang-qianfan">Orbital Radar</a></li>
-      <li>CRASH Clock: <a href="https://arxiv.org/abs/2512.09643">Thiele et al., arXiv 2512.09643</a></li>
-      <li>Starlink deorbiting about 1,000 satellites: <a href="https://www.theregister.com/offbeat/2026/12/02/starlink-raises-the-safety-bar-sending-1000-satellites-back-to-earth/5314032">The Register, 2 Dec 2026</a></li>
-    </ul>
-    <p>Hit odds on the satellite card use kinetic-gas flux: rate = n·σ·v, with n the number of objects per km³ in the satellite's 50 km shell, σ = 10 m² and v = 10 km/s typical closing speed. Untracked 1–10 cm fragments are assumed to follow the tracked debris, about 50 for every tracked piece (1.5 million ÷ roughly 30,000). Real risk tools such as NASA's ORDEM model this in far more detail.</p>
-    <p>Orbits for Qianfan, Guowang and the general "other" and debris families are approximate.</p>
-  </div>
-</footer>
-<script>
-// ---- MODEL START ----
-var MB={h0:250,dh:50,n:35};
-function tauYears(h,solar){return 0.1*Math.exp((h-300)/62)/solar}
-function initPop(){
-  const S=new Float64Array(MB.n),D=new Float64Array(MB.n),N=new Float64Array(MB.n);
-  const add=(arr,h,cnt,sd)=>{let w=[],t=0;for(let k=0;k<MB.n;k++){const c=MB.h0+MB.dh*(k+.5);const v=sd?Math.exp(-((c-h)**2)/(2*sd*sd)):(Math.abs(c-h)<25?1:0);w.push(v);t+=v}if(!t)return;for(let k=0;k<MB.n;k++)arr[k]+=cnt*w[k]/t};
-  [[480,3000],[550,2700],[540,1500],[530,2600],[570,700],[560,658],[1200,651],[630,427],[800,275],[1100,249],[780,80],[1414,48]].forEach(([h,c])=>add(S,h,c,0));
-  add(S,600,2000,90);add(S,700,1200,200);
-  add(D,800,2200,120);add(D,1000,900,150);add(D,1450,300,60);add(D,600,600,100);
-  add(N,800,12500,110);add(N,550,4000,80);add(N,1000,4500,120);add(N,1450,1600,60);add(N,420,2000,60);
-  return{S,D,N};
-}
-function samp(m,r){if(m<=0)return 0;if(m<.3)return r()<m?1:0;if(m<30){const L=Math.exp(-m);let k=0,p=1;do{k++;p*=r()}while(p>L);return k-1}let u=0;while(!u)u=r();return Math.max(0,Math.round(m+Math.sqrt(m)*Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*r())))}
-function mkRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const LAUNCH_PROFILE=[[480,.25],[530,.2],[560,.15],[630,.1],[1100,.12],[800,.08],[600,.1]];
-function runModel(p){
-  // p: launches/yr, pmd 0..1, avoid 0..1, adr/yr, years, solar factor, breakups/yr explosions
-  const {S,D,N}=initPop();const dt=p.rng?0.1:0.05,steps=Math.round(p.years/dt);
-  const Re=6371,yr=3.156e7,v=10;
-  const V=[],res=[],resN=[],lw=new Float64Array(MB.n);
-  for(let k=0;k<MB.n;k++){const h=MB.h0+MB.dh*(k+.5);V[k]=4*Math.PI*(Re+h)**2*MB.dh;
-    res[k]=tauYears(h+25,p.solar)-tauYears(h-25,p.solar);resN[k]=res[k]*0.5}
-  LAUNCH_PROFILE.forEach(([h,w])=>{lw[Math.floor((h-MB.h0)/MB.dh)]+=w});
-  const yearsOut=[],tot=[],col=[],heat=[];let cum=0,colYear=0;
-  const spread=[[0,.5],[-1,.18],[1,.18],[-2,.07],[2,.07]];
-  for(let s=0;s<=steps;s++){
-    const add=new Float64Array(MB.n);
-    // collisions
-    for(let k=0;k<MB.n;k++){
-      const K=p.kf*1e-5*v*yr/V[k], Ks=K*0.3, Kn=K*0.1;
-      const a=1-p.avoid;
-      const cSS=0.5*K*S[k]*S[k]*a*0.05, cSD=K*S[k]*D[k]*a, cDD=0.5*K*D[k]*D[k];
-      const cNS=Ks*N[k]*S[k]*a, cND=Ks*N[k]*D[k], cNN=0.5*Kn*N[k]*N[k];
-      let nSS=cSS*dt,nSD=cSD*dt,nDD=cDD*dt,nNS=cNS*dt,nND=cND*dt;
-      if(p.rng){const m=nSS+nSD+nDD+nNS+nND;let n=samp(m,p.rng);nSS=nSD=nDD=nNS=nND=0;
-        while(n-->0){let x=p.rng()*m;if((x-=cSS*dt)<0)nSS++;else if((x-=cSD*dt)<0)nSD++;else if((x-=cDD*dt)<0)nDD++;else if((x-=cNS*dt)<0)nNS++;else nND++}}
-      const c=nSS+nSD+nDD+nNS+nND;
-      cum+=c;colYear+=c;
-      const frag=nSS*1000+nSD*1200+nDD*1500+nNS*150+nND*150+cNN*5*dt;
-      S[k]=Math.max(0,S[k]-(2*nSS+nSD+nNS));D[k]=Math.max(0,D[k]-(nSD+2*nDD+nND));
-      N[k]=Math.max(0,N[k]-(cNN)*dt);
-      spread.forEach(([o,w])=>{const j=k+o;if(j>=0&&j<MB.n)add[j]+=frag*w});
-    }
-    // ops: launches, retirement
-    let retire=new Float64Array(MB.n);
-    for(let k=0;k<MB.n;k++){S[k]+=p.launches*lw[k]*dt;const r=S[k]/5*dt;S[k]-=r;D[k]+=r*(1-p.pmd);
-      add[k]+=p.explode*dt*D[k]/8000*200;}
-    // ADR: remove derelicts from fullest bins
-    let rem=p.adr*dt;
-    while(rem>1e-9){let bi=0;for(let k=1;k<MB.n;k++)if(D[k]>D[bi])bi=k;if(D[bi]<1)break;const x=Math.min(rem,D[bi]-0.5);D[bi]-=x;rem-=x;if(x<=0)break}
-    // drag: flow down
-    for(let k=0;k<MB.n;k++){const fd=Math.min(1,dt/res[k]),fn=Math.min(1,dt/resN[k]);
-      const od=D[k]*fd,on=N[k]*fn;D[k]-=od;N[k]-=on;if(k>0){D[k-1]+=od;N[k-1]+=on}}
-    for(let k=0;k<MB.n;k++)N[k]+=add[k];
-    if(s%Math.round(1/dt)===0){
-      let tS=0,tD=0,tN=0;for(let k=0;k<MB.n;k++){tS+=S[k];tD+=D[k];tN+=N[k]}
-      yearsOut.push(s*dt);tot.push({S:tS,D:tD,N:tN});col.push(s?colYear:0);colYear=0;
-      if(!p.rng)heat.push(Array.from(S,(x,k)=>x+D[k]+N[k]));
-    }
-  }
-  return{years:yearsOut,tot,col,heat,cum};
-}
-// ---- MODEL END ----
-{
-const RE=6371,MU=398600.4418,J2=1.08263e-3,WE=7.2921159e-5,D2R=Math.PI/180;
-let seed=20261212;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const gauss=()=>{let u=0,v=0;while(!u)u=rnd();v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+    <section id="growth">
+      <div class="wrap two">
+        <div>
+          <h2>Working satellites have grown twelvefold in a decade</h2>
+          <p>
+            For sixty years the count crept up by a few hundred a year. Then reusable rockets and mass-produced
+            satellites arrived. Nearly all the growth since 2020 is broadband constellations.
+          </p>
+          <div class="grow" id="grow"></div>
+          <h3 style="margin-top: 28px">Rockets reaching for orbit each year</h3>
+          <div class="grow" id="launch"></div>
+          <p class="note">
+            2026 counts launches up to 12 December: 293 so far, slightly behind 2025's pace (307 by the same date).
+            SpaceX flew 136 of them, China 91.
+          </p>
+          <p class="note">
+            Working satellites at the start of each year, from Jonathan McDowell's catalogue; the last bar is his count
+            for 26 November 2026. CelesTrak's tally, used above, is a little lower because it counts differently.
+          </p>
+        </div>
+        <div>
+          <h3>How orbit got crowded</h3>
+          <ol class="tl" id="tl"></ol>
+        </div>
+      </div>
+    </section>
 
-/* ---------- catalogue ---------- */
-const GROUPS=[
- {id:'starlink',name:'Starlink',col:'#8fd3ff',on:true,active:1},
- {id:'oneweb',name:'OneWeb',col:'#c9b3ff',on:true,active:1},
- {id:'leo',name:'Amazon Leo',col:'#ffffff',on:true,active:1},
- {id:'china',name:'Qianfan and Guowang',col:'#7ef0d2',on:true,active:1},
- {id:'other',name:'Other working satellites',col:'#d7e3f0',on:true,active:1},
- {id:'debris',name:'Debris and dead objects',col:'#ff5c8a',on:true,active:0},
- {id:'frag',name:'New fragments',col:'#ffe066',on:true,active:0,hidden:true},
- {id:'none',name:'',col:'#000',on:false,active:0,hidden:true}
-];
-const CAP=130000,FRAGCAP=6000;
-const A=new Float32Array(CAP),CI=new Float32Array(CAP),SI=new Float32Array(CAP),O0=new Float32Array(CAP),OD=new Float32Array(CAP),U0=new Float32Array(CAP),NN=new Float32Array(CAP),G=new Uint8Array(CAP);
-let count=0,cf=0;const F=new Uint8Array(CAP),FAMS=[];const fam=n=>{FAMS.push(n);cf=FAMS.length-1};
-function addObj(g,h,incDeg,raan,u){if(count>=CAP)return -1;const a=RE+h,n=Math.sqrt(MU/a**3),i=incDeg*D2R;
- A[count]=a;CI[count]=Math.cos(i);SI[count]=Math.sin(i);O0[count]=raan;U0[count]=u;NN[count]=n;OD[count]=-1.5*n*J2*(RE/a)**2*Math.cos(i);G[count]=g;F[count]=cf;return count++}
-// constellation shells: planes x slots, evenly phased
-function shell(g,cnt,h,inc,planes,jitH=3){const per=Math.ceil(cnt/planes);let k=0;const off=rnd()*6.28;
- for(let p=0;p<planes&&k<cnt;p++)for(let s=0;s<per&&k<cnt;s++,k++)addObj(g,h+gauss()*jitH,inc+gauss()*.05,off+p*2*Math.PI/planes,(s+p*.37)*2*Math.PI/per+gauss()*.01)}
-function cloud(g,cnt,h,sdH,inc,sdI){for(let k=0;k<cnt;k++){let hh=h+gauss()*sdH;if(hh<190)hh=190+rnd()*40;addObj(g,hh,inc+gauss()*sdI,rnd()*2*Math.PI,rnd()*2*Math.PI)}}
-fam('Starlink');shell(0,3000,480,53,72);shell(0,2700,550,53,72);shell(0,1500,540,53.2,72);shell(0,2600,530,43,48);shell(0,700,570,70,36);shell(0,658,560,97.6,12);
-fam('OneWeb (Eutelsat)');shell(1,651,1200,87.9,18,4);
-fam('Amazon Leo, formerly Kuiper');shell(2,427,630,51.9,34);
-fam('Qianfan (Spacesail)');shell(3,275,800,89,18,5);fam('Guowang (China SatNet)');shell(3,249,1100,50,16,8);
-fam('Earth-observation satellite, sun-synchronous');cloud(4,1900,560,90,97.6,.6);fam('Working satellite');cloud(4,800,700,220,60,25);fam('Iridium');shell(4,80,780,86.4,6);fam('Globalstar');shell(4,48,1414,52,8);
-fam('Space station neighbourhood: ISS, Tiangong, cubesats');cloud(4,450,420,15,51.6,.2);
-fam('Navigation satellite (GPS, Galileo, BeiDou)');shell(4,130,20200,55,6,30);shell(4,30,23222,56,3,30);shell(4,30,21528,55,3,30);fam('Geostationary satellite');cloud(4,577,35786,8,0.05,.6);fam('Working satellite');cloud(4,100,1000,300,80,15);
-fam('Fengyun-1C fragment, 2007 missile test');cloud(5,2500,865,110,98.6,.6);fam('Cosmos 2251 fragment, 2009 collision');cloud(5,1000,790,90,74,.4);fam('Iridium 33 fragment, 2009 collision');cloud(5,300,790,90,86.4,.4);fam('Sun-synchronous debris or dead satellite');cloud(5,7000,800,140,98.3,.8);
-fam('Soviet-era rocket body or debris');cloud(5,2600,850,170,74,1.5);cloud(5,2400,850,170,82.5,1.5);fam('Rocket body or dead satellite');cloud(5,800,1450,70,52,2);cloud(5,700,1450,70,82,2);fam('Long March 6A stage fragment, 2024 breakup');cloud(5,700,810,60,98.5,.5);
-fam('Debris');cloud(5,7000,900,420,65,25);cloud(5,3000,500,90,60,30);fam('Dead geostationary satellite or fragment');cloud(5,800,35786,150,1.5,2.5);fam('Rocket stage on a stretched orbit');cloud(5,1000,8000,6000,30,20);
-const BASE=count;
-const LS='05001g0a001g07f01w0b401w0et01w0ij01w0m801w0px01w0tn01w0xc01w11101w14r01w18g01w1c501w1fv01w1jk01w1n901w1qz01w1uo01w1yd01w22301w25s01w29h01w2d701w2gw01w2kl01w2ob01w09302c0c402c0f502c0i702c0l802c0o902c0ra02c0ub02c13e02c16f02c19g02c1ch02c1fj02c1ik02c1ll02c1om02c1rn02c1uo02c1xp02c20q02c23r02c26s02c29t02c2cv02c2fw02c2ix02c2ly02c0a902s0cu02s0fe02s0hy02s0ki02s0n302s0pn02s0s702s0xc02s0zw02s17l02s1a602s1cq02s1fa02s1hu02s1kf02s1mz02s1pj02s1s402s1uo02s1x802s1zt02s22d02s24x02s27i02s2a202s2cm02s2f602s2hr02s2kb02s06o03808w0380b40380dc0380fk0380hs0380k00380m80380og0380qo03816803818g0381ao0381cw0381f40381hc0381jk0381ls0381o00381q80381sg0381uo0381ww0381z403821c03823k03825s0382800382a80382cg0382eo0382gw0382j40382lc0382nk03809t03o0bs03o0dq03o0fp03o0hn03o0jm03o0lk03o0nj03o0pi03o0rg03o17503o19403o1b203o1d103o1ez03o1gy03o1iw03o1kv03o1mu03o1os03o1qr03o1sp03o1uo03o1wn03o1yl03o20k03o22i03o24h03o26g03o28e03o2ad03o2cb03o2ea03o2g803o2i703o2k603o2m403o0aj0440ca0440e10440fs0440hk0440jb0440l20440mt0440ok0440qb0440s30440tu0440vl04419m0441bd0441d40441ew0441gn0441ie0441k50441lw0441nn0441pf0441r60441sx0441uo0441wf0441y60441zx04421p04423g04425704426y04428p0442ag0442c80442dz0442fq0442hh0442j80442kz0442mr0440lw04k0ng04k0p004k0qk04k0s504k0tp04k0v904k0wt04k1aw04k1cg04k1e004k1fk04k1h504k1ip04k1k904k1lt04k1ne04k1oy04k1qi04k1s204k1tn04k1v704k1wr04k1yb04k1zw04k21g04k23004k24k04k26504k27p04k29904k2at04k2ce04k2dy04k2fi04k2h204k2in04k2k704k2lr04k2nb04k2ow04k0u00500vf0500wv0501b50501cl0501e00501ff0501gv0501ia0501jq0501l50501ml0501o00501pf0501qv0501sa0501tq0501v50501wl0501y00501zf05020v05022a05023q05025505026l05028005029f0502av0502ca0502dq0502f50502gl0502i00502jf0502kv0502ma0502nq0502p50500uo05g0w005g1g005g1io05g1k005g1mo05g1o005g1pc05g1qo05g1s005g1tc05g1uo05g1w005g1yo05g20005g21c05g22o05g24005g25c05g26o05g28005g29c05g2ao05g2c005g2dc05g2eo05g2g005g2hc05g2io05g2k005g2lc05g2mo05g0w405w1pq05w1qz05w1s705w1tg05w1uo05w1vw05w1x505w20u05w22305w23b05w24k05w25s05w27005w28905w29h05w2aq05w2by05w2d705w2ef05w2fo05w2gw05w2i405w2jd05w1sd06c1tj06c21k06c22q06c23v06c26606c27b06c28h06c29m06c2ar06c2bx06c2d206c2e706c2fd06c2gi06c2ho06c0w906s0xc0780uj09w0vb09w0u50ac0uw0ac0ts0as0ui0as0tg0b80u50b80uu0b81x60b80t50bo0tt0bo0uh0bo0v50bo0to0c40uc0c40uz0c42os0c40te0ck0u00ck0un0ck0v90ck2ow0ck2pi0ck0tw0d00ui0d00v40d00vp0d02iv0d02pk0d00tr0dg0ud0dg0uy0dg0vk0dg2ih0dg2j30dg2q80dg0tn0dw0u80dw0ut0dw0ve0dw0vz0dw0wk0dw2qu0dw0u40ec0up0ec0v90ec0vt0ec0we0ec0wy0ec0xj0ec2hs0ec2ic0ec2qv0ec2rg0ec0u00es0uk0es0v40es0vo0es0w80es0ws0es0xc0es0xw0es2gw0es2hg0es2i00es2ik0es2j40es2jo0es0tw0f80ug0f80uz0f80vj0f80w20f80wm0f80x50f80xp0f82g20f82gl0f82h50f82ho0f82i80f82ir0f82jb0f82jv0f82qd0f80uh0fo0v10fo0vk0fo0w30fo0wm0fo0x60fo0xp0fo0y80fo0yr0fo1j30fo1jm0fo1k50fo1kp0fo1l80fo2ad0fo2aw0fo2bf0fo2by0fo2fp0fo2gs0fo2hb0fo2hu0fo2id0fo2ix0fo2jg0fo2jz0fo0ud0g40uw0g40vf0g40vy0g40wh0g40wz0g40xi0g40y10g40yk0g40z30g41ji0g41k10g41kk0g41l20g41ll0g42a70g42aq0g42b90g42bs0g42cb0g42ct0g42dc0g42ex0g42fg0g42fy0g42gh0g42h00g42hj0g42i20g42il0g42j40g42jm0g42k50g40uf0gk0ux0gk0vg0gk0vz0gk0wh0gk0x00gk0xi0gk0y10gk0yj0gk0z20gk0zk0gk1j60gk1jo0gk1k70gk1kp0gk1l80gk1lq0gk1m90gk2ah0gk2b00gk2bi0gk2c10gk2cj0gk2d20gk2dk0gk2e30gk2em0gk2f40gk2fn0gk2g50gk2go0gk2h60gk2hp0gk2i70gk2iq0gk2j90gk2jr0gk2ka0gk0ug0h00uz0h00vh0h00vz0h00wi0h00x00h00xi0h00y00h00yj0h00z10h00zj0h01010h01iu0h01jc0h01ju0h01kc0h01kv0h01ld0h01lv0h01me0h01mw0h02a80h02ar0h02b90h02br0h02ca0h02cs0h02da0h02ds0h02eb0h02et0h02fb0h02ft0h02gc0h02gu0h02hc0h02hv0h02id0h02iv0h02jd0h02jw0h02ke0h00ui0hg0v00hg0vi0hg0w00hg0wi0hg0x00hg0xi0hg0y00hg0yi0hg0z00hg0zi0hg1000hg10i0hg1ii0hg1j00hg1ji0hg1k00hg1ki0hg1l00hg1li0hg1m00hg1mi0hg1n00hg2a00hg2ai0hg2b00hg2bi0hg2c00hg2ci0hg2d00hg2di0hg2e00hg2ei0hg2f00hg2fi0hg2g00hg2gi0hg2h00hg2hi0hg2i00hg2ii0hg2j00hg2ji0hg2k00hg2ki0hg0uk0hw0v10hw0vj0hw0w10hw0wi0hw0x00hw0xi0hw0y00hw0yh0hw0yz0hw0zh0hw0zz0hw10g0hw1i70hw1io0hw1j60hw1jo0hw1k60hw1kn0hw1l50hw1ln0hw1m50hw1mm0hw29s0hw2aa0hw2ar0hw2b90hw2br0hw2c90hw2cq0hw2d80hw2dq0hw2e70hw2ep0hw2f70hw2fp0hw2g60hw2go0hw2h60hw2ho0hw2i50hw2in0hw2j50hw2jn0hw2k40hw0ul0ic0v20ic0vk0ic0w10ic0wj0ic0x00ic0xi0ic0xz0ic0yh0ic0yy0ic0zg0ic0zx0ic10f0ic10w0ic1id0ic1iv0ic1jc0ic1ju0ic1kb0ic1kt0ic1la0ic1ls0ic1m90ic1mr0ic1n80ic1nq0ic1qm0ic1r40ic29k0ic2a10ic2aj0ic2b00ic2bi0ic2bz0ic2ch0ic2cy0ic2dg0ic2dx0ic2ef0ic2ew0ic2fe0ic2fv0ic2gd0ic2gu0ic2hc0ic2ht0ic2ia0ic2is0ic2j90ic2jr0ic0us0is0v90is0vq0is0w80is0wp0is0x60is0xo0is0y50is0ym0is0z30is0zl0is1020is10j0is1110is11i0is11z0is1ic0is1it0is1ja0is1js0is1k90is1kq0is1l80is1lp0is1m60is1mo0is1n50is1nm0is1qi0is1qz0is2a80is2ap0is2b60is2bo0is2c50is2cm0is2d30is2dl0is2e20is2ej0is2f10is2fi0is2fz0is2gh0is2gy0is2hf0is2hx0is2ie0is2iv0is2jc0is0uy0j80vf0j80vx0j80we0j80wv0j80xc0j80xt0j80ya0j80yr0j80z90j80zq0j81070j810o0j81150j811m0j81230j812l0j81ht0j81ia0j81ir0j81j90j81jq0j81k70j81ko0j81l50j81lm0j81m30j81ml0j81n20j81nj0j81qe0j81qv0j81rc0j82ae0j82av0j82bc0j82bt0j82ca0j82cr0j82d90j82dq0j82e70j82eo0j82f50j82fm0j82g30j82gl0j82h20j82hj0j82i00j82ih0j82iy0j82nq0j80uo0jo0v50jo0vm0jo0w30jo0wk0jo0x10jo0xi0jo0xz0jo0yg0jo0yx0jo0ze0jo0zv0jo10c0jo10t0jo11a0jo11q0jo1270jo12o0jo1hs0jo1i90jo1iq0jo1j70jo1jo0jo1k50jo1km0jo1l30jo1lk0jo1m10jo1mi0jo1mz0jo1ng0jo1qq0jo1r70jo2bz0jo2cg0jo2cx0jo2de0jo2dv0jo2ec0jo2et0jo2fa0jo2fq0jo2g70jo2go0jo2h50jo2hm0jo2i30jo2ik0jo0ud0k40uu0k40vb0k40vs0k40w90k40wq0k40x60k40xn0k40y40k40yl0k40z20k40zj0k40zz0k410g0k410x0k411e0k411v0k412b0k412s0k41ha0k41hr0k41i70k41io0k41j50k41jm0k41k30k41kk0k41l00k41lh0k41ly0k41mf0k41mw0k41nc0k41nt0k41oa0k41qm0k41r30k41rk0k42c40k42cl0k42d20k42dj0k42dz0k42eg0k42ex0k42fe0k42fv0k42gb0k42gs0k42h90k42hq0k42i70k42rj0k40tn0kk0u30kk0uk0kk0v10kk0vh0kk0vy0kk0wf0kk0wv0kk0xc0kk0xt0kk0y90kk0yq0kk0z70kk0zn0kk1040kk10l0kk1110kk11i0kk11z0kk12f0kk12w0kk1hp0kk1i60kk1in0kk1j30kk1jk0kk1k10kk1kh0kk1ky0kk1lf0kk1lv0kk1mc0kk1mt0kk1n90kk1nq0kk1o70kk1on0kk1p40kk1qz0kk1rf0kk2cq0kk2d70kk2dn0kk2e40kk2el0kk2f10kk2fi0kk2fz0kk2hd0kk2ht0kk2ia0kk0sw0l00td0l00tt0l00ua0l00uq0l00v70l00vn0l00w40l00wk0l00x10l00xi0l00xy0l00yf0l00yv0l00zc0l00zs0l01090l010p0l01160l011m0l01230l012j0l01300l01ho0l01i50l01il0l01j20l01ji0l01jz0l01kf0l01kw0l01lc0l01lt0l01m90l01mq0l01n60l01nn0l01o30l01ok0l01p00l01rb0l01rr0l02dc0l02e90l02ep0l02f60l02fm0l02hg0l02hx0l00ss0lg0t80lg0to0lg0u50lg0ul0lg0v20lg0vi0lg0vz0lg0wf0lg0ww0lg0xc0lg0xs0lg0y90lg0yp0lg0z60lg0zm0lg1030lg10j0lg1100lg11g0lg11w0lg12d0lg12t0lg13a0lg1hw0lg1ic0lg1it0lg1j90lg1jp0lg1k60lg1km0lg1l30lg1lj0lg1m00lg1mg0lg1mx0lg1nd0lg1nt0lg1oa0lg1oq0lg1p70lg2eb0lg2er0lg2f80lg2fo0lg2hi0lg0si0lw0sz0lw0tf0lw0tv0lw0ub0lw0us0lw0v80lw0vo0lw0w50lw0wl0lw0x10lw0xh0lw0xy0lw0ye0lw0yu0lw0zb0lw0zr0lw1070lw10n0lw1140lw11k0lw1200lw12h0lw12x0lw13d0lw1hu0lw1ib0lw1ir0lw1j70lw1jo0lw1k40lw1kk0lw1l00lw1lh0lw1lx0lw1md0lw1mu0lw1na0lw1nq0lw1o70lw1on0lw1p30lw2hl0lw0se0mc0su0mc0ta0mc0tq0mc0u60mc0un0mc0v30mc0vj0mc0vz0mc0wg0mc0ww0mc0xc0mc0xs0mc0y80mc0yp0mc0z50mc0zl0mc1010mc10i0mc10y0mc11e0mc11u0mc12a0mc12r0mc1370mc13n0mc1430mc1i20mc1ii0mc1iy0mc1jf0mc1jv0mc1kb0mc1kr0mc1l70mc1lo0mc1m40mc1mk0mc1n00mc1nh0mc1nx0mc1od0mc1ot0mc2bc0mc2cp0mc2j00mc2jg0mc2ml0mc0s90ms0sp0ms0t50ms0tl0ms0u20ms0ui0ms0uy0ms0ve0ms0vu0ms0wa0ms0wq0ms0x70ms0xn0ms0y30ms0yj0ms0yz0ms0zf0ms0zv0ms10c0ms10s0ms1180ms11o0ms1240ms12k0ms1300ms13h0ms13x0ms1ht0ms1i90ms1iq0ms1j60ms1jm0ms1k20ms1ki0ms1ky0ms1le0ms1lv0ms1mb0ms1mr0ms1n70ms1nn0ms1o30ms1oj0ms28q0ms2960ms29m0ms2gc0ms2gs0ms2h90ms2hp0ms2il0ms2j10ms2m60ms0ro0n80s50n80sl0n80t10n80th0n80tx0n80ud0n80ut0n80v90n80vp0n80w50n80wl0n80x10n80xh0n80xx0n80ye0n80yu0n80za0n80zq0n81060n810m0n81120n811i0n811y0n812e0n812u0n813a0n813q0n81460n81hl0n81i10n81ih0n81ix0n81jd0n81jt0n81k90n81kp0n81l50n81ll0n81m10n81mh0n81mx0n81ne0n81nu0n81oa0n81oq0n827h0n827x0n82gu0n82ha0n82hq0n82i60n82in0n80ro0no0s50no0sl0no0t10no0th0no0tx0no0ud0no0ut0no0v90no0vp0no0w50no0wl0no0x10no0xh0no0xx0no0ye0no0yu0no0za0no0zq0no1060no10m0no1120no11i0no11y0no12e0no12u0no13a0no1hl0no1i10no1ih0no1ix0no1jd0no1jt0no1k90no1kp0no1l50no1ll0no1m10no1mh0no1mx0no1ne0no1nu0no1oa0no1oq0no2710no2fy0no2ge0no2gu0no2ha0no2hq0no2i60no0s00o40sg0o40sw0o40tc0o40ts0o40u80o40uo0o40v40o40vk0o40w00o40wg0o40ww0o40xc0o40xs0o40y80o40yo0o40z40o40zk0o41000o410g0o410w0o411c0o411s0o41280o412o0o41gw0o41hc0o41hs0o41i80o41io0o41j40o41jk0o41k00o41kg0o41kw0o41lc0o41ls0o41m80o41mo0o41n40o41nk0o41o00o41og0o41ow0o426o0o42740o429c0o429s0o42a80o42b40o42c00o42ds0o42e80o42f40o42g00o42gg0o42gw0o42hc0o40rk0ok0s00ok0sg0ok0sw0ok0tc0ok0ts0ok0u80ok0uo0ok0v40ok0vk0ok0w00ok0wg0ok0ww0ok0xc0ok0xs0ok0y80ok0yo0ok0z40ok0zk0ok1000ok10g0ok10w0ok11c0ok1gw0ok1hc0ok1hs0ok1i80ok1io0ok1j40ok1jk0ok1k00ok1kg0ok1kw0ok1lc0ok1ls0ok1m80ok1mo0ok1n40ok1nk0ok1o00ok1og0ok1ow0ok1pc0ok2680ok26o0ok28w0ok29c0ok29s0ok2a80ok2bk0ok2eo0ok2f40ok0s00p00sg0p00sw0p00tc0p00ts0p00u80p00uo0p00v40p00vk0p00w00p00wg0p00ww0p00xc0p00xs0p00y80p00yo0p00z40p00zk0p01gw0p01hc0p01hs0p01i80p01io0p01j40p01jk0p01k00p01kg0p01kw0p01lc0p01ls0p01m80p01mo0p01n40p01nk0p01o00p01og0p01ow0p01pc0p01ps0p025s0p02680p026o0p028g0p028w0p029c0p029s0p02a80p00sg0pg0sw0pg0tc0pg0ts0pg0u80pg0uo0pg0v40pg0vk0pg0w00pg0wg0pg0ww0pg0xc0pg0xs0pg0y80pg0yo0pg0z40pg0zk0pg1000pg1gw0pg1hc0pg1hs0pg1i80pg1io0pg1j40pg1jk0pg1k00pg1kg0pg1kw0pg1lc0pg1ls0pg1m80pg1mo0pg1n40pg1nk0pg1o00pg1og0pg1ow0pg1pc0pg1ps0pg1q80pg25s0pg2680pg26o0pg28g0pg28w0pg29c0pg29s0pg2a80pg2ao0pg0sw0pw0tc0pw0ts0pw0u80pw0uo0pw0v40pw0vk0pw0w00pw0wg0pw0ww0pw0xc0pw0xs0pw0y80pw0yo0pw0z40pw0zk0pw1gw0pw1hc0pw1hs0pw1i80pw1io0pw1j40pw1jk0pw1k00pw1kg0pw1kw0pw1lc0pw1ls0pw1m80pw1mo0pw1n40pw1nk0pw1o00pw1og0pw1ow0pw1pc0pw1ps0pw1q80pw1qo0pw25c0pw2680pw26o0pw29s0pw2a80pw0sl0qc0t10qc0th0qc0tx0qc0ud0qc0ut0qc0v90qc0vp0qc0w50qc0wl0qc0x10qc0xh0qc0xx0qc0ye0qc0yu0qc0za0qc1bs0qc1c80qc1fs0qc1g80qc1go0qc1h50qc1hl0qc1i10qc1ih0qc1ix0qc1jd0qc1jt0qc1k90qc1kp0qc1l50qc1ll0qc1m10qc1mh0qc1mx0qc1ne0qc1nu0qc1oa0qc1oq0qc1p60qc1pm0qc1q20qc1qi0qc1qy0qc24s0qc2650qc26l0qc2a50qc2al0qc0sl0qs0t10qs0th0qs0tx0qs0ud0qs0ut0qs0v90qs0vp0qs0w50qs0wl0qs0x10qs0xh0qs0xx0qs1bc0qs1bs0qs1c80qs1co0qs1d40qs1dk0qs1e00qs1eg0qs1ew0qs1fc0qs1fs0qs1g80qs1go0qs1h50qs1hl0qs1i10qs1ih0qs1ix0qs1jd0qs1jt0qs1k90qs1kp0qs1l50qs1ll0qs1m10qs1mh0qs1mx0qs1ne0qs1nu0qs1oa0qs1oq0qs1p60qs1pm0qs1q20qs1qi0qs1qy0qs1re0qs20c0qs2650qs2al0qs2cu0qs0rd0r80s90r80sp0r80t50r80tl0r80u20r80ui0r80uy0r80ve0r80vu0r80wa0r80wq0r80x70r81an0r81b30r81bj0r81bz0r81cf0r81cw0r81dc0r81ds0r81e80r81eo0r81f40r81fl0r81g10r81gh0r81gx0r81hd0r81ht0r81i90r81iq0r81j60r81jm0r81k20r81ki0r81ky0r81le0r81lv0r81mb0r81mr0r81n70r81nn0r81o30r81oj0r81p00r81pg0r81pw0r81qc0r81qs0r81r80r81ro0r82070r820n0r825l0r82cb0r82cr0r80ql0ro0r10ro0ta0ro0tq0ro0un0ro0v30ro0vj0ro0vz0ro0wg0ro0ww0ro1ae0ro1au0ro1bb0ro1br0ro1c70ro1cn0ro1d40ro1dk0ro1e00ro1eg0ro1ew0ro1fd0ro1ft0ro1g90ro1gp0ro1h60ro1hm0ro1i20ro1ii0ro1iy0ro1jf0ro1jv0ro1kb0ro1kr0ro1l70ro1lo0ro1m40ro1mk0ro1n00ro1nh0ro1nx0ro1od0ro1ot0ro1p90ro1pq0ro1q60ro1qm0ro1r20ro1ri0ro1rz0ro1zm0ro25h0ro27a0ro2aw0ro2c80ro0q90s40qp0s40tf0s40tv0s40us0s41a60s41am0s41b20s41bi0s41bz0s41cf0s41cv0s41dc0s41ds0s41e80s41eo0s41f50s41fl0s41g10s41gi0s41gy0s41he0s41hu0s41ib0s41ir0s41j70s41jo0s41k40s41kk0s41l00s41lh0s41lx0s41md0s41mu0s41na0s41nq0s41o70s41on0s41p30s41pj0s41q00s41rd0s41rt0s41zi0s41zy0s426q0s42770s427n0s42830s42c60s42cm0s40q10sk0qh0sk19o0sk1a40sk1al0sk1b10sk1bi0sk1by0sk1ce0sk1cv0sk1db0sk1ds0sk1e80sk1ep0sk1f50sk1fm0sk1g20sk1gi0sk1gz0sk1hf0sk1hw0sk1ic0sk1it0sk1j90sk1jp0sk1k60sk1km0sk1l30sk1lj0sk1m00sk1mg0sk1mx0sk1nd0sk1nt0sk1oa0sk1oq0sk1p70sk1pn0sk1q40sk1z80sk1zp0sk2050sk25n0sk2630sk26j0sk2700sk27g0sk27x0sk2bk0sk2ch0sk0os0t00p80t00pp0t00q50t00qm0t019f0t019v0t01ac0t01as0t01b90t01bp0t01c60t01cm0t01d30t01dj0t01e00t01eh0t01ex0t01fe0t01fu0t01gb0t01gr0t01h80t01ho0t01i50t01il0t01j20t01ji0t01jz0t01kf0t01kw0t01lc0t01lt0t01m90t01mq0t01n60t01nn0t01o30t01ok0t01p00t01qe0t01qu0t01rb0t01z40t01zk0t02010t025j0t025z0t026g0t026w0t027d0t027t0t028a0t00n50tg0o30tg0oj0tg0p00tg19u0tg1ab0tg1ar0tg1b80tg1bp0tg1c50tg1cm0tg1d30tg1dj0tg1e00tg1eh0tg1ex0tg1fe0tg1fv0tg1gb0tg1gs0tg1h90tg1hp0tg1i60tg1in0tg1j30tg1jk0tg1k10tg1kh0tg1ky0tg1lf0tg1lv0tg1mc0tg1mt0tg1n90tg1nq0tg1o70tg1on0tg1q10tg1qi0tg1qz0tg1rf0tg1rw0tg1sd0tg1yu0tg1zb0tg1zr0tg2080tg24e0tg25b0tg25s0tg2690tg26p0tg2760tg27n0tg2bc0tg2bt0tg0lz0tw0mf0tw0mw0tw0nd0tw0nu0tw0ob0tw0os0tw0p80tw19t0tw1a90tw1aq0tw1b70tw1bo0tw1c50tw1cm0tw1d20tw1dj0tw1e00tw1eh0tw1ey0tw1fe0tw1fv0tw1gc0tw1gt0tw1ha0tw1hr0tw1i70tw1io0tw1j50tw1jm0tw1k30tw1kk0tw1l00tw1lh0tw1ly0tw1mf0tw1mw0tw1nc0tw1nt0tw1oa0tw1q50tw1qm0tw1r30tw1rk0tw1s10tw1sh0tw1sy0tw1yk0tw1z10tw1zi0tw1zz0tw20f0tw20w0tw24n0tw2540tw25l0tw2610tw26i0tw26z0tw27g0tw2bn0tw0l80uc0lp0uc0m60uc0mn0uc0n40uc0p00uc0ph0uc0u70uc0uo0uc19r0uc1a80uc1ap0uc1b60uc1bn0uc1c40uc1cl0uc1d20uc1dj0uc1e00uc1eh0uc1ey0uc1ff0uc1fw0uc1gd0uc1gu0uc1hb0uc1hs0uc1i90uc1iq0uc1j70uc1jo0uc1k50uc1km0uc1l30uc1lk0uc1m10uc1mi0uc1mz0uc1ng0uc1nx0uc1pt0uc1qa0uc1qq0uc1r70uc1ro0uc1s50uc1sm0uc1t30uc1tk0uc1u10uc1ya0uc1yr0uc1z80uc1zp0uc2060uc20n0uc2140uc24f0uc24w0uc25d0uc25u0uc26b0uc26s0uc2790uc2870uc28o0uc0ky0us0lf0us0lx0us0me0us0mv0us0p90us0pq0us0sl0us19q0us1a70us1ao0us1b50us1bm0us1c30us1cl0us1d20us1dj0us1e00us1eh0us1ey0us1ff0us1fx0us1ge0us1gv0us1hc0us1ht0us1ia0us1ir0us1j90us1jq0us1k70us1ko0us1l50us1lm0us1m30us1ml0us1n20us1nj0us1o00us1pf0us1px0us1qe0us1qv0us1rc0us1rt0us1sa0us1sr0us1t90us1tq0us1u70us1yh0us1yy0us1zf0us1zx0us20e0us20v0us21c0us21t0us23q0us2470us24o0us2550us25m0us2630us26l0us2720us27j0us28h0us0ko0v80l60v80ln0v80m40v80ml0v80rf0v80rw0v819o0v81a60v81an0v81b40v81bl0v81c30v81ck0v81d10v81dj0v81e00v81eh0v81ez0v81fg0v81fx0v81gf0v81gw0v81hd0v81hu0v81ic0v81it0v81ja0v81js0v81k90v81kq0v81l80v81lp0v81m60v81mo0v81n50v81nm0v81o30v81p20v81pj0v81q10v81qi0v81qz0v81rh0v81ry0v81sf0v81sx0v81te0v81tv0v81uc0v81xq0v81y70v81yo0v81z60v81zn0v82040v820l0v82130v821k0v82210v822j0v82300v823h0v823z0v824g0v824x0v825f0v825w0v826d0v826u0v827c0v827t0v828a0v828s0v82990v829q0v80jf0vo0ke0vo0kv0vo0ld0vo0lu0vo0mc0vo0mt0vo19n0vo1a40vo1am0vo1b30vo1bl0vo1c20vo1ck0vo1d10vo1dj0vo1e00vo1eh0vo1ez0vo1fg0vo1fy0vo1gf0vo1gx0vo1he0vo1hw0vo1id0vo1iv0vo1jc0vo1ju0vo1kb0vo1kt0vo1la0vo1ls0vo1m90vo1mr0vo1n80vo1nq0vo1oo0vo1p60vo1pn0vo1q50vo1qm0vo1r40vo1rl0vo1s30vo1sk0vo1t20vo1tj0vo1wy0vo1xf0vo1xx0vo1ye0vo1yv0vo1zd0vo1zu0vo20c0vo20t0vo21b0vo21s0vo22a0vo22r0vo2390vo23q0vo2480vo24p0vo2570vo25o0vo2660vo26n0vo2750vo27m0vo2830vo28l0vo2920vo29k0vo2a10vo2aj0vo2bi0vo0jp0w40k70w40kp0w40l70w40lo0w40m60w40mo0w40rl0w41ab0w41at0w41ba0w41bs0w41ca0w41cs0w41d90w41dr0w41e90w41er0w41f80w41fq0w41g80w41gq0w41h70w41hp0w41i70w41io0w41j60w41jo0w41k60w41kn0w41l50w41ln0w41m50w41mm0w41n40w41ol0w41p30w41pl0w41q20w41qk0w41r20w41rk0w41tj0w41ui0w41v00w41vi0w41vz0w41wh0w41wz0w41xg0w41xy0w41yg0w41yy0w41zf0w41zx0w420f0w420x0w421e0w421w0w422e0w422w0w423d0w423v0w424d0w424v0w425c0w425u0w426c0w426t0w427b0w427t0w428b0w428s0w429a0w429s0w42aa0w42ar0w40ii0wk0ji0wk0k00wk0ki0wk0l00wk0li0wk0m00wk0mi0wk0ri0wk1ai0wk1b00wk1bi0wk1c00wk1ci0wk1d00wk1di0wk1e00wk1ei0wk1f00wk1fi0wk1g00wk1gi0wk1h00wk1hi0wk1i00wk1ii0wk1j00wk1ji0wk1k00wk1ki0wk1l00wk1li0wk1m00wk1mi0wk1n00wk1o00wk1oi0wk1p00wk1pi0wk1q00wk1qi0wk1r00wk1ri0wk1t00wk1ti0wk1u00wk1ui0wk1v00wk1vi0wk1w00wk1wi0wk1x00wk1xi0wk1y00wk1yi0wk1z00wk1zi0wk2000wk20i0wk2100wk21i0wk2200wk22i0wk2300wk23i0wk2400wk24i0wk2500wk25i0wk2600wk26i0wk2700wk27i0wk2800wk28i0wk2900wk29i0wk2a00wk2ai0wk2b00wk0ia0x00ja0x00jt0x00kb0x00kt0x00lc0x00lu0x00mc0x00mu0x00nd0x00rf0x01b70x01bq0x01c80x01cq0x01d90x01dr0x01e90x01er0x01fa0x01fs0x01ga0x01gt0x01hb0x01ht0x01ib0x01iu0x01jc0x01ju0x01kc0x01kv0x01ld0x01lv0x01me0x01mw0x01ne0x01nw0x01of0x01ox0x01pf0x01px0x01qg0x01qy0x01sh0x01sz0x01th0x01u00x01ui0x01v00x01vi0x01w10x01wj0x01x10x01xk0x01y20x01yk0x01z20x01zl0x02030x020l0x02130x021m0x02240x022m0x02350x023n0x02450x024n0x02560x025o0x02660x026o0x02770x027p0x02870x028q0x02980x029q0x02a80x02ar0x02b90x02br0x00i10xg0j30xg0jl0xg0k40xg0km0xg0l50xg0ln0xg0m60xg0mo0xg0n70xg0nq0xg0o80xg0or0xg0p90xg0ps0xg0qa0xg0qt0xg0rc0xg1bf0xg1by0xg1cg0xg1cz0xg1dh0xg1e00xg1ej0xg1f10xg1fk0xg1g20xg1gl0xg1h30xg1hm0xg1i40xg1in0xg1j60xg1jo0xg1k70xg1kp0xg1l80xg1lq0xg1m90xg1mr0xg1na0xg1nt0xg1ob0xg1ou0xg1pc0xg1pv0xg1qd0xg1qw0xg1re0xg1rx0xg1sg0xg1sy0xg1th0xg1tz0xg1ui0xg1v00xg1vj0xg1w10xg1wk0xg1x30xg1xl0xg1y40xg1ym0xg1z50xg1zn0xg2060xg20o0xg2170xg21q0xg2280xg22r0xg2390xg23s0xg24a0xg24t0xg25c0xg25u0xg26d0xg26v0xg27e0xg27w0xg28f0xg28x0xg29g0xg29z0xg2ah0xg2b00xg2bi0xg0ht0xw0ic0xw0iv0xw0jd0xw0jw0xw0kf0xw0ky0xw0lh0xw0m00xw0mi0xw0n10xw0nk0xw0o30xw0om0xw0p50xw0po0xw0q60xw0qp0xw0r80xw1bn0xw1c60xw1cp0xw1d80xw1dr0xw1e90xw1es0xw1fb0xw1fu0xw1gd0xw1gw0xw1hf0xw1hx0xw1k10xw1kk0xw1np0xw1o80xw1oq0xw1p90xw1ps0xw1qb0xw1qu0xw1rd0xw1rv0xw1se0xw1sx0xw1tg0xw1tz0xw1ui0xw1v10xw1vj0xw1w20xw1wl0xw1x40xw1xn0xw1y60xw1yp0xw1z70xw1zq0xw2090xw20s0xw21b0xw21u0xw22c0xw22v0xw23e0xw23x0xw24g0xw24z0xw25i0xw2600xw26j0xw2720xw27l0xw2840xw28n0xw2950xw29o0xw2a70xw2aq0xw2b90xw2bs0xw2ee0xw0hn0yc0i70yc0iq0yc0j90yc0js0yc0kc0yc0kv0yc0le0yc0lx0yc0mh0yc0n00yc0nj0yc0o20yc0om0yc0p50yc0po0yc0q70yc0qr0yc0ra0yc0rt0yc1c50yc1co0yc1d70yc1dq0yc1ea0yc1et0yc1fc0yc1fv0yc1gf0yc1gy0yc1nw0yc1of0yc1oz0yc1pi0yc1q10yc1qk0yc1r40yc1rn0yc1s60yc1sp0yc1t90yc1ts0yc1ub0yc1uu0yc1ve0yc1vx0yc1wg0yc1wz0yc1xj0yc1y20yc1yl0yc1z40yc1zo0yc2070yc20q0yc2190yc21t0yc22c0yc22v0yc23e0yc23y0yc24h0yc2500yc25j0yc2630yc26m0yc2750yc27o0yc2880yc28r0yc29a0yc29t0yc2ad0yc2aw0yc2bf0yc2f60yc2fp0yc0gv0ys0he0ys0hy0ys0ih0ys0j10ys0jk0ys0k40ys0kn0ys0l70ys0lr0ys0ma0ys0mu0ys0nd0ys0nx0ys0og0ys0p00ys0pk0ys0q30ys0qn0ys0r60ys0rq0ys0s90ys0st0ys1cd0ys1cx0ys1dg0ys1e00ys1ek0ys1f30ys1fn0ys1g60ys1gq0ys1l20ys1n90ys1oc0ys1ov0ys1pf0ys1py0ys1qi0ys1r20ys1rl0ys1s50ys1so0ys1t80ys1tr0ys1ub0ys1uv0ys1ve0ys1vy0ys1wh0ys1x10ys1xk0ys1y40ys1yn0ys1z70ys1zr0ys20a0ys20u0ys21d0ys21x0ys22g0ys2300ys23k0ys2430ys24n0ys2560ys25q0ys2690ys26t0ys27d0ys27w0ys28g0ys28z0ys29j0ys2a20ys2am0ys2b50ys2dc0ys2dv0ys2ey0ys2fi0ys2g20ys2gl0ys0g40z80go0z80h80z80hs0z80ic0z80iw0z80jg0z80k00z80kk0z80l40z80lo0z80m80z80ms0z80nc0z80nw0z80og0z80p00z80pk0z80q40z80qo0z80r80z80rs0z80sc0z80sw0z81cc0z81cw0z81f40z81fo0z81g80z81gs0z81k40z81ls0z81mc0z81mw0z81ng0z81o00z81ok0z81p40z81po0z81q80z81qs0z81rc0z81rw0z81t00z81tk0z81u40z81uo0z81v80z81vs0z81wc0z81ww0z81xg0z81y00z81yk0z81z40z81zo0z82080z820s0z821c0z821w0z822g0z82300z823k0z82440z824o0z82580z825s0z826c0z826w0z827g0z82800z828k0z82940z829o0z82a80z82as0z82bc0z82dk0z82gc0z82gw0z80fx0zo0gh0zo0h20zo0hm0zo0i70zo0ir0zo0jb0zo0jw0zo0kg0zo0l10zo0ll0zo0m60zo0mq0zo0nb0zo0nv0zo0og0zo0p00zo0pk0zo0q50zo0qp0zo0ra0zo0ru0zo0sf0zo0sz0zo1bq0zo1cb0zo1cv0zo1dg0zo1k90zo1le0zo1ly0zo1mj0zo1n30zo1no0zo1o80zo1ot0zo1pd0zo1py0zo1qi0zo1r20zo1tc0zo1tx0zo1uh0zo1v20zo1vm0zo1w70zo1wr0zo1xb0zo1xw0zo1yg0zo1z10zo1zl0zo2060zo20q0zo21b0zo21v0zo22g0zo2300zo23k0zo2450zo24p0zo25a0zo25u0zo26f0zo26z0zo27k0zo2840zo28p0zo2990zo29t0zo2ae0zo2d80zo2h70zo0fp1040ga1040gv1040hg1040i11040im1040j71040js1040kd1040kx1040li1040m31040mo1040n91040nu1040of1040p01040pl1040q61040qr1040rc1040rx1040si1040t31041bo1041c91041cu1041df1041e01041jt1041lk1041m51041mq1041nb1041nw1041oh1041p21041pn1041q81041qs1041rd1041t41041tp1041ua1041uv1041vg1041w11041wm1041x71041xs1041yd1041yx1041zi10420310420o10421910421u10422f10423010423l10424610424r10425c10425x10426i10427310427n10428810428t10429e10429z1042ak1042b51042cb1042cw1042dh1042gy1040g310k0go10k0h910k0hv10k0ig10k0j210k0jn10k0k910k0ku10k0lf10k0m110k0mm10k0n810k0nt10k0of10k0p010k0pl10k0q710k0qs10k0re10k0rz10k0sl10k0t610k0tr10k0ud10k1bm10k1c810k1ct10k1df10k1e010k1el10k1hl10k1i610k1jy10k1kk10k1l510k1lr10k1mx10k1nj10k1px10k1qi10k1r310k1th10k1u310k1uo10k1v910k1vv10k1wg10k1x210k1xn10k1y910k1yu10k1zf10k20110k20m10k21810k21t10k22f10k23010k23l10k24710k24s10k25e10k25z10k26l10k27610k27r10k28d10k28y10k29k10k2a510k2ar10k2bc10k2bx10k2cj10k2d410k2dq10k0fv1100gh1100h31100hp1100ib1100iw1100ji1100k41100kq1100lc1100ly1100mk1100n61100ns1100oe1100p01100pm1100q81100qu1100rg1100s21100so1100ta1100tw1101bk1101c61101cs1101de1101e01101em1101fu1101h21101ho1101iw1101ji1101k41101kp1101lb1101pl1101q71101qt1101sn1101t91101tv1101uh1101v31101vp1101wb1101ww1101xi1101y41101yq1101zc1101zy11020k11021611021s11022e11023011023m11024811024u11025g11026211026o11027a11027w11028i11029411029p1102ab1102ax1102bj1102c51102cr1102dd1102dz1102el1102f71102h11102hn1102i91100fn11g0g911g0gw11g0hi11g0i511g0ir11g0je11g0k011g0kn11g0l911g0lw11g0mi11g0n511g0nr11g0oe11g0p011g0pn11g0q911g0qw11g0ri11g0s511g0sr11g0te11g0u011g0un11g0v911g0vw11g0wi11g1e011g1en11g1f911g1fw11g1gi11g1h511g1ie11g1j011g1jn11g1k911g1kw11g1li11g1ne11g1on11g1p911g1pw11g1qi11g1se11g1t011g1tn11g1u911g1uw11g1vi11g1w511g1wr11g1xe11g1y011g1yn11g1z911g1zw11g20i11g21511g21r11g22e11g23011g23n11g24911g24w11g25i11g26511g26r11g27e11g28011g28n11g29911g29w11g2ai11g2b511g2br11g2ce11g2d011g2dn11g2e911g2ew11g2fi11g2he11g0g511w0gs11w0hf11w0i211w0iq11w0jd11w0k011w0kn11w0la11w0ly11w0ml11w0n811w0nv11w0oj11w0p611w0pt11w0qg11w0r311w0rr11w0se11w0t111w0to11w0uc11w0uz11w0vm11w0w911w1do11w1ec11w1ez11w1fm11w1g911w1gx11w1hk11w1i711w1iu11w1jh11w1k511w1ks11w1lf11w1m211w1nd11w1on11w1pa11w1py11w1ql11w1r811w1t611w1tt11w1ug11w1v311w1vr11w1we11w1x111w1xo11w1yc11w1yz11w1zm11w20911w20x11w21k11w22711w22u11w23h11w24511w24s11w25f11w26211w26q11w27d11w28011w28n11w29a11w29y11w2al11w2b811w2bv11w2cj11w2d611w2dt11w2eg11w2f311w2fr11w2ge11w0gk12c0h812c0hw12c0ik12c0j712c0jv12c0kj12c0l712c0lv12c0mj12c0n612c0nu12c0oi12c0p612c0pu12c0qi12c0r512c0rt12c0sh12c0t512c0tt12c0uh12c0v512c0vs12c0xs12c0yg12c0z412c1d012c1do12c1ec12c1f012c1fo12c1gb12c1gz12c1hn12c1ib12c1iz12c1jn12c1ka12c1ky12c1lm12c1ma12c1my12c1nm12c1oa12c1ox12c1pl12c1q912c1qx12c1rl12c1s912c1sw12c1tk12c1u812c1uw12c1vk12c1w812c1wv12c1xj12c1y712c1yv12c1zj12c20712c20v12c21i12c22612c22u12c23i12c24612c24u12c25h12c26512c26t12c27h12c28512c28t12c29g12c2a412c2as12c2bg12c2c412c2cs12c2df12c2e312c2er12c2ff12c2g312c2gr12c0f212s0fr12s0gg12s0h412s0ht12s0ii12s0j612s0jv12s0kk12s0l812s0lx12s0mm12s0na12s0nz12s0oo12s0pc12s0q112s0qq12s0re12s0s312s0ss12s0tg12s0u512s0uu12s0y912s1e012s1ep12s1fd12s1g212s1gr12s1hf12s1i412s1it12s1jh12s1k612s1kv12s1lj12s1m812s1mx12s1nl12s1oa12s1oz12s1pn12s1qc12s1r012s1rp12s1se12s1t212s1tr12s1ug12s1v412s1vt12s1wi12s1x612s1xv12s1yk12s1z812s1zx12s20m12s21a12s21z12s22o12s23c12s24112s24q12s25e12s26312s26s12s27g12s28512s28u12s29i12s2a712s2aw12s2bk12s2c912s2cy12s2dm12s2eb12s2f012s2fo12s2gd12s2hq12s0ew1380fm1380gb1380h11380hq1380ig1380j51380jv1380kk1380la1380lz1380mp1380nf1380o41380ou1380pj1380q91380qy1380ro1380sd1380t31380ts1380ui1380v71380vx1380wm1380xc1381cy1381dn1381ed1381f21381fs1381gh1381h71381hw1381im1381jb1381k11381kr1381lg1381m61381mv1381nl1381oa1381p01381pp1381qf1381r41381ru1381sj1381t91381ty1381uo1381ve1381w31381wt1381xi1381y81381yx1381zn13820c13821213821r13822h13823613823w13824l13825b13826113826q13827g13828513828v13829k1382aa1382az1382bp1382ce1382d41382dt1382ej1382f81382fy1382gn1382lm1380ep13o0fg13o0g613o0gx13o0hn13o0ie13o0j413o0jv13o0kl13o0lc13o0m213o0mt13o0nj13o0oa13o0p013o0pq13o0qh13o0r713o0so13o0tf13o0u513o0uw13o0vm13o0wd13o0x313o0xu13o1bt13o1da13o1e013o1fh13o1g713o1gy13o1ho13o1if13o1j513o1jw13o1km13o1ld13o1m313o1mu13o1nk13o1ob13o1p113o1ps13o1qi13o1r813o1rz13o1sp13o1tg13o1u613o1ux13o1vn13o1we13o1x413o1xv13o1yl13o1zc13o20213o20t13o21j13o22a13o23013o23q13o24h13o25713o25y13o26o13o27f13o28513o28w13o29m13o2ad13o2b313o2bu13o2ck13o2db13o2e113o2es13o2fi13o2g813o2gz13o2hp13o2le13o0ei1440fa1440g11440gt1440hk1440ic1440j31440jv1440km1440ld1440m51440mw1440no1440of1440p71440py1440qq1440s91440t01440ts1440uj1440vb1440w21440wu1440xl1441c31441dm1441go1441iz1441jq1441ki1441l91441m11441ms1441nk1441ob1441p21441pu1441ql1441rd1441s41441sw1441tn1441uf1441v61441vy1441wp1441xh1441y81441z01441zr14420j14421a14422214422t14423l14424c14425414425v14426n14427e14428514428x14429o1442ag1442b71442bz1442cq1442di1442e91442f11442fs1442lw14405k14k0di14k0ea14k0f314k0fv14k0go14k0hh14k0i914k0j214k0ju14k0kn14k0lf14k0m814k0n114k0nt14k0om14k0pe14k0td14k0u614k0uy14k0vr14k0wj14k1ge14k1hz14k1kd14k1l514k1ly14k1mq14k1nj14k1ob14k1p414k1px14k1qp14k1ri14k1sa14k1t314k1tv14k1uo14k1vh14k1w914k1x214k1xu14k1yn14k1zf14k20814k21114k21t14k22m14k23e14k24714k24z14k25s14k26l14k27d14k28614k28y14k29r14k2aj14k2bc14k2c514k2cx14k2dq14k2ei14k2fb14k2g314k2ln14k2mg14k06m15007g1500d81500e21500ew1500fp1500gj1500hd1500i71500j01500ju1500ko1500li1500mb1500n51500nz1500sx1500tr1500ul1500vf1500w81501cr1501gw1501hq1501ik1501k71501l11501lv1501mo1501ni1501oc1501p61501pz1501qt1501rn1501sh1501ta1501u41501uy1501vs1501wl1501xf1501y91501z31501zw15020q15021k15022e15023715024115024v15025p15026i15027c15028615029015029t1502an1502bh1502cb1502d41502dy1502es1502fm1502gf1502m81502n115005815g06315g06y15g0c615g0d215g0dx15g0es15g0fn15g0gj15g0he15g0i915g0j515g0k015g0kv15g0lr15g0mm15g0nh15g0sp15g0tk15g0ug15g0w615g1g615g1h215g1hx15g1is15g1kj15g1le15g1m915g1n515g1o015g1ov15g1pr15g1qm15g1rh15g1sd15g1t815g1u315g1uy15g1vu15g1wp15g1xk15g1yg15g1zb15g20615g21215g21x15g22s15g23n15g24j15g25e15g26915g27515g28015g28v15g29r15g2am15g2bh15g2cd15g2d815g2e315g2ey15g2fu15g2gp15g2hk15g2k615g2l215g2ms15g04k15w05g15w06d15w07a15w08715w0a015w0ax15w0bt15w0cq15w0dn15w0ek15w0fg15w0gd15w0ha15w0i715w0j315w0k015w0kx15w0lt15w0mq15w0nn15w0t315w0u015w11a15w1ft15w1gq15w1hn15w1ik15w1kd15w1la15w1m715w1n315w1o015w1ox15w1pt15w1qq15w1rn15w1sk15w1tg15w1ud15w1va15w1w715w1x315w1y015w1yx15w1zt15w20q15w21n15w22k15w23g15w24d15w25a15w26715w27315w28015w28x15w29t15w2aq15w2bn15w2ck15w2dg15w2ed15w2fa15w2g715w2h315w2i015w2ix15w2jt15w2kq15w2mk15w2ng15w2od15w2pa15w04t16c05s16c06q16c07p16c08o16c09m16c0al16c0bj16c0ci16c0dh16c0ef16c0fe16c0gc16c0hb16c0ia16c0j816c0k716c0l616c0m416c0n316c0o116c0qx16c10j16c11i16c1fx16c1gw16c1hu16c1it16c1kq16c1lp16c1mo16c1nm16c1ol16c1pj16c1qi16c1rh16c1sf16c1te16c1uc16c1vb16c1wa16c1x816c1y716c1z616c20416c21316c22116c23016c23z16c24x16c25w16c26u16c27t16c28s16c29q16c2ap16c2bo16c2cm16c2dl16c2ej16c2fi16c2gh16c2hf16c2ie16c2jc16c2kb16c2la16c2m816c2n716c2o616c2p416c2q316c2r116c06216s07316s08316s09316s0a416s0b416s0c416s0d516s0e516s0f516s0g616s0h616s0i716s0j716s0k716s0l816s0m816s0n816s0o916s0q916s0ra16s0ub16s0vb16s10d16s11d16s12e16s18g16s1hj16s1ik16s1jk16s1kk16s1ll16s1ml16s1nl16s1om16s1pm16s1qn16s1rn16s1sn16s1to16s1uo16s1vo16s1wp16s1xp16s1yp16s1zq16s20q16s21r16s22r16s23r16s24s16s25s16s26s16s27t16s28t16s29t16s2au16s2bu16s2cv16s2dv16s2ev16s2fw16s2gw16s2hw16s2ix16s2jx16s2kx16s2ly16s2my16s2nz16s2oz16s2pz16s2r016s03817804b17805e17806g17807j17808m17809o1780ar1780bu1780cx1780dz1780f21780g51780h71780ia1780jd1780kf1780li1780ml1780no1780oq1780pt1780qw1780ry1780t11780u41780v71780w91780xc1780yf1780zh17810k17811n17812q17813s17814v17815y1781701781831781961781a91781bb1781ce1781dh1781ej1781fm1781gp1781o817802b17o03g17o04m17o05r17o06w17o08217o09717o0ac17o0bi17o0cn17o0dt17o0ey17o0g317o0h917o0ie17o0jj17o0kp17o0lu17o0n017o0o517o0pa17o0qg17o0rl17o0sq17o0tw17o0v117o0w717o0xc17o0yh17o0zn17o10s17o11y17o13317o14817o15e17o16j17o17o17o18u17o19z17o1b517o1ca17o1df17o1el17o1fq17o1gv17o1q217o1r817o01818402h18403p18404y18406618407f18408n18409w1840b41840cc1840dl1840et1840g21840ha1840ij1840jr1840l01840m81840ng1840op1840px1840r61840se1840tn1840uv1840w41840xc1840yk1840zt18411118412a18413i18414r18415z18417818418g18419o1841ax1841c51841de1841em1841fv1841h31841ic1841oi1841pq1841qz1841s71841tg1841uo1841yd18405c18k06o18k08018k0k018k0lc18k0o018k0qo18k0s018k0tc18k0uo18k10018k11c18k12o18k14018k15c18k16o18k1lc18k1xc18k1yo18k20018k21c18k22o18k24018k25c18k26o18k28018k29c18k2ao18k2c018k2dc18k2eo18k2g018k2hc18k2io18k2k018k2lc18k0fq1900h51900il1900mv1900pq1900r51900sl1900zq19011519012l19014019015f19016v1901y01901zf19020v19022a19023q19025519026l19028019029f1902av1902ca1902i01902jf1900fn19g0h719g0ng19g0s519g0zy19g11i19g13219g14n19g16719g17r19g1tn19g21g19g23019g24k19g26519g27p19g29919g2at19g2ce19g2h219g0hk19w0jb19w0ok19w0qb19w0z319w10u19w12l19w14d19w16419w17v19w1uo19w23g19w25719w26y19w28p19w2hh19w2j819w0nj1ac0pi1ac0rg1ac0vd1ac0xc1ac0zb1ac1191ac1381ac1561ac1751ac1wn1ac26g1ac0og1as0qo1as0sw1as0v41as0xc1as0zk1as11s1as1401as1681as18g1as0pn1b80s71b80xc1b80zw1b812h1b81511b817l1b81kf1b824x1b80ra1bo0ub1bo0xc1bo10d1bo13e1bo16f1bo19g1bo0tn1c414r1c4';const LN=LS.length/6,LCL=new Float32Array(LN),LSL=new Float32Array(LN),LLO=new Float32Array(LN);
-for(let i=0;i<LN;i++){const lo=parseInt(LS.substr(i*6,3),36)/10-180,la=parseInt(LS.substr(i*6+3,3),36)/10-90;LCL[i]=Math.cos(la*D2R);LSL[i]=Math.sin(la*D2R);LLO[i]=lo*D2R}let fragNext=0;
+    <section id="future">
+      <div class="wrap">
+        <h2>Play 200 years forward: does it cascade?</h2>
+        <p class="lede">
+          In 1978 Donald Kessler warned that past a certain density, collisions make debris faster than the atmosphere
+          removes it, and each crash seeds the next. This sandbox is a simplified version of the shell models
+          researchers use. Set the rules and watch the altitude map fill, or drain.
+        </p>
+        <div class="steps">
+          <div>
+            <b>A collision makes a cloud</b
+            ><span
+              >Two objects meeting at 10 km/s shatter into hundreds or thousands of pieces, each one a new bullet.</span
+            >
+          </div>
+          <div>
+            <b>The cloud raises the odds</b
+            ><span
+              >Within months the pieces spread into a shell around the planet, so every satellite crossing that height
+              is now more likely to be hit.</span
+            >
+          </div>
+          <div>
+            <b>Above 700 km, nothing cleans it</b
+            ><span
+              >Air drag removes debris in a few years near 500 km but takes centuries higher up. When crashes add pieces
+              faster than drag removes them, the loop feeds itself.</span
+            >
+          </div>
+        </div>
+        <div class="sand">
+          <div class="ctrl">
+            <div class="presets" id="presets"></div>
+            <label for="pL"
+              ><span class="row"><span>Satellites launched each year</span><b id="vL"></b></span
+              ><input id="pL" type="range" min="0" max="20000" step="250" /><small
+                >About 4,000 went up in 2025. Filed plans add up to Starlink's 42,000, China's Guowang (13,000) and
+                Qianfan (14,000), Amazon Leo (3,236).</small
+              ></label
+            >
+            <label for="pP"
+              ><span class="row"><span>Retired satellites safely removed</span><b id="vP"></b></span
+              ><input id="pP" type="range" min="50" max="100" step="1" /><small
+                >Share that de-orbit or move away at end of life. The rest stay up as dead hulks.</small
+              ></label
+            >
+            <label for="pA"
+              ><span class="row"><span>Collision avoidance</span><b id="vA"></b></span
+              ><input id="pA" type="range" min="0" max="3" step="1" /><small
+                >How many dangerous approaches working satellites dodge. Dead objects never dodge.</small
+              ></label
+            >
+            <label for="pR"
+              ><span class="row"><span>Dead satellites removed by tow trucks, per year</span><b id="vR"></b></span
+              ><input id="pR" type="range" min="0" max="200" step="5" /><small
+                >Active debris removal is still at the demonstration stage.</small
+              ></label
+            >
+            <label for="pS"
+              ><span class="row"><span>Solar activity</span><b id="vS"></b></span
+              ><input id="pS" type="range" min="0" max="2" step="1" /><small
+                >A busy Sun heats and puffs up the upper atmosphere, dragging junk down faster.</small
+              ></label
+            >
+          </div>
+          <div>
+            <div class="chart" id="heatWrap">
+              <canvas id="heat" aria-label="Altitude versus time map of object density"></canvas>
+              <div class="tip" id="tip"></div>
+            </div>
+            <svg id="line" role="img" aria-label="Objects larger than 10 cm over time"></svg>
+            <div class="verdict" id="verdict"></div>
+            <details class="tbl">
+              <summary>Show these numbers as a table</summary>
+              <div class="scroll"><table id="mtab"></table></div>
+            </details>
+          </div>
+        </div>
+        <p class="note">
+          Toy model, not a forecast: three populations (working, dead, fragments) in 50 km shells, with drag,
+          retirement, launches and random collisions. Its catastrophic collision rate today is about one every 15 years,
+          similar to the historical record. Real studies use far more detail, but tell the same story: what happens to
+          dead satellites matters more than how many live ones fly.
+        </p>
+      </div>
+    </section>
 
-for(let k=BASE;k<BASE+FRAGCAP;k++)G[k]=7;
-const PSTART=BASE+FRAGCAP;let plansOn=false,plansMade=false;
-function makePlans(){if(plansMade)return;plansMade=true;count=PSTART;
- fam('Planned: Starlink second generation (filed)');shell(0,10000,350,53,100);shell(0,10000,360,43,100);shell(0,10000,525,48,100);
- fam('Planned: Guowang (filed)');shell(3,6700,590,55,60);shell(3,6000,1145,60,48,8);
- fam('Planned: Qianfan (filed)');shell(3,13700,1160,89,40,6);
- fam('Planned: Amazon Leo (filed)');shell(2,1500,610,42,36);shell(2,1300,590,33,28);}
-const hBin=k=>A[k]-RE;
+    <section id="limits">
+      <div class="wrap">
+        <h2>What this page can't do better, and the maths of why</h2>
+        <p class="lede">
+          Each round of work on this page asked what could still be improved. Three limits come from physics or
+          arithmetic rather than effort, so no amount of code removes them.
+        </p>
+        <div class="proofs">
+          <article>
+            <h3>It cannot show which real satellite is above you right now</h3>
+            <p>
+              A published page can't download live orbit data (its security policy blocks outside requests), so any
+              catalogue inside it is frozen when it is published. Frozen data goes stale faster than satellites are
+              spaced.
+            </p>
+            <p class="eq">
+              Spacing: about 5,000 objects share the 50 km shell at 550 km, of volume V = 4π(6,921 km)² × 50 km ≈ 3.0 ×
+              10¹⁰ km³, so the typical gap between neighbours is (V / N)<sup>1/3</sup> ≈ 180 km.
+            </p>
+            <p class="eq">
+              Drift: an along-track burn of Δv puts a satellite ahead of or behind its predicted spot by about 3·Δv·t
+              (Hill–Clohessy–Wiltshire equations). For a small 0.1 m/s dodge, after one day that is 3 × 0.1 m/s × 86,400
+              s ≈ 26 km. After ten days it is about 260 km.
+            </p>
+            <p>
+              Each Starlink satellite burns about once every 9 days on average (SpaceX's own figures). To be off by more
+              than the 180 km gap, a satellite needs one burn at least 7 days before you look. Treating burns as random,
+              a month after publishing the chance of that is 1 − e<sup>−23/9</sup> ≈ 92%. So within weeks almost every
+              dot would be in the wrong place, and "this dot is that satellite" stops being true. A faithful statistical
+              sky, which is what this page draws, is the most a static page can honestly show.
+            </p>
+          </article>
+          <article>
+            <h3>It cannot draw every piece of debris as a dot</h3>
+            <p>ESA models about 130 million fragments between 1 mm and 1 cm. The limit is screen pixels, not speed.</p>
+            <p class="eq">
+              On a phone the globe is about 180 CSS pixels across in radius, roughly 540 device pixels at 3× density, so
+              the disc holds π × 540² ≈ 9.2 × 10⁵ pixels.
+            </p>
+            <p class="eq">
+              Even counting only the half on the near side, 65,000,000 ÷ 920,000 ≈ 70 fragments per pixel. By the
+              pigeonhole principle, at least one pixel would have to hold 71 or more.
+            </p>
+            <p>
+              Past about one object per pixel, extra dots can only make the picture brighter, never show anything new.
+              The 1.5 million 1–10 cm fragments already put about 0.8 per pixel on the near side on a phone, so they are
+              the last layer worth drawing as dots. They run on the graphics chip: about 60 arithmetic operations per
+              object per frame, or 1.5 × 10⁶ × 60 × 60 fps ≈ 5.4 × 10⁹ operations a second, well inside what a modern
+              phone GPU can do.
+            </p>
+          </article>
+          <article>
+            <h3>It cannot predict exactly when the next crash will happen</h3>
+            <p>
+              Catastrophic collisions are rare, independent events, so their count over any period follows a Poisson
+              distribution. For a Poisson count with mean λ, the standard deviation is √λ, so the relative uncertainty
+              is 1/√λ, whatever model you use.
+            </p>
+            <p class="eq">
+              Under today's rules the sandbox expects λ ≈ 2.3 catastrophic collisions in the next 25 years. Relative
+              uncertainty is 1/√2.3 ≈ 66%, and the chance of none at all is e<sup>−2.3</sup> ≈ 10%.
+            </p>
+            <p>
+              Better code can't narrow that spread, because it comes from chance rather than missing knowledge. So
+              instead of one confident line, the sandbox now runs 30 randomised futures and shades the middle 80% of
+              them. Only fewer objects in orbit (a smaller λ) shrinks the risk itself.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
 
-/* ---------- globe ---------- */
-const stage=document.getElementById('stage'),cv=document.getElementById('globe'),ctx=cv.getContext('2d');
-let dprCap=2,selSpan=1,W=0,H=0,dpr=1,yaw=-.6,pitch=.38,zoom=1,zoomT=1,simT=0,speed=200,selBin=-1;
-/* ---------- GPU renderer (WebGL): orbit maths runs in the vertex shader ---------- */
-const glc=document.getElementById('gl'),ovc=document.getElementById('ov'),octx=ovc.getContext('2d');
-let gl=null;try{gl=glc.getContext('webgl',{antialias:false,alpha:true})}catch(_){}
-let glSlow=0,useGL=!!gl,glProg=null,glCat=null,glSmall=null,smallN=0,smallOn=false,tBase=0,glDirty=true,glN=0;
-const GLA={};
-if(useGL){
- const VS=`precision highp float;
-attribute float aA,aI,aO,aU,aG;
-uniform float uT,uCy,uSy,uCp,uSp,uS,uW,uH,uDpr,uSz,uLo,uHi,uBand,uCityOn;
-uniform vec3 uSun,uCity;uniform vec4 uCol[9];varying vec4 vC;
-const float MU=398600.4418,RE=6371.0,J2=1.08263e-3,S10=0.173648;
-void main(){int g=int(aG+.5);vec4 col=uCol[0];
- for(int i=0;i<9;i++){if(i==g)col=uCol[i];}
- gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vC=vec4(0.);
- if(col.a<=0.)return;
- float n=sqrt(MU/(aA*aA*aA)),ci=cos(aI),si=sin(aI),q=RE/aA,od=-1.5*n*J2*q*q*ci;
- float u=aU+n*uT,O=aO+od*uT,cu=cos(u),su=sin(u),cO=cos(O),sO=sin(O);
- vec3 p=aA*vec3(cO*cu-sO*su*ci,sO*cu+cO*su*ci,su*si);
- float x=p.x*uCy-p.y*uSy,y=p.x*uSy+p.y*uCy,up=p.z*uCp+y*uSp,tw=p.z*uSp-y*uCp;
- if(tw<0.&&x*x+up*up<RE*RE)return;
- float a=col.a,sz=uSz;if(g==6)sz+=1.3;
- bool dim=false;float h=aA-RE;
- if(uBand>.5&&(h<uLo||h>=uHi))dim=true;
- if(uCityOn>.5){vec3 v=p-RE*uCity;if(dot(v,uCity)<=S10*length(v))dim=true;else if(g<8)sz+=.8;}
- else if(uBand>.5&&!dim&&g<8)sz+=.8;
- if(dim)a=min(a,uCityOn>.5?.12:.08);
- else if(tw<0.)a=min(a,.3);
- else{float d=dot(p,uSun);if(d<0.&&dot(p,p)-d*d<RE*RE)a=min(a,.25);}
- vC=vec4(col.rgb,a);gl_PointSize=max(1.,floor(sz*uDpr+.8));
- gl_Position=vec4((uW*.5+x*uS)/uW*2.-1.,1.-(uH*.5-up*uS)/uH*2.,0.,1.);}`;
- const FS=`precision mediump float;varying vec4 vC;void main(){if(vC.a<=0.)discard;gl_FragColor=vec4(vC.rgb*vC.a,vC.a);}`;
- const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
- try{glProg=gl.createProgram();gl.attachShader(glProg,sh(gl.VERTEX_SHADER,VS));gl.attachShader(glProg,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(glProg);
-  if(!gl.getProgramParameter(glProg,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(glProg));
-  gl.useProgram(glProg);['aA','aI','aO','aU','aG'].forEach(n=>GLA[n]=gl.getAttribLocation(glProg,n));
-  ['uT','uCy','uSy','uCp','uSp','uS','uW','uH','uDpr','uSz','uLo','uHi','uBand','uCityOn','uSun','uCity','uCol'].forEach(n=>GLA[n]=gl.getUniformLocation(glProg,n));
-  glCat=gl.createBuffer();gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
- }catch(err){useGL=false;console.warn('WebGL off',err.message)}
-}
-if(!useGL){glc.hidden=true}
-const TAU=2*Math.PI,md=x=>x-TAU*Math.floor(x/TAU);
-function glUpload(kEnd){tBase=simT;const f=new Float32Array(kEnd*5);
- for(let k=0;k<kEnd;k++){const o=k*5;f[o]=A[k]||RE+1000;f[o+1]=Math.acos(Math.max(-1,Math.min(1,CI[k])));f[o+2]=md(O0[k]+OD[k]*tBase);f[o+3]=md(U0[k]+NN[k]*tBase);f[o+4]=A[k]?G[k]:7}
- gl.bindBuffer(gl.ARRAY_BUFFER,glCat);gl.bufferData(gl.ARRAY_BUFFER,f,gl.DYNAMIC_DRAW);glN=kEnd;glDirty=false}
-function makeSmall(){if(glSmall)return;const N=1500000,f=new Float32Array(N*4);const deb=[];for(let k=0;k<BASE;k++)if(G[k]===5&&A[k]-RE<2200)deb.push(k);
- for(let i=0;i<N;i++){const k=deb[(rnd()*deb.length)|0],o=i*4;let a=A[k]+gauss()*45;if(a<RE+200)a=RE+200+rnd()*60;f[o]=a;f[o+1]=Math.acos(CI[k])+gauss()*.035;f[o+2]=rnd()*TAU;f[o+3]=rnd()*TAU}
- glSmall=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,glSmall);gl.bufferData(gl.ARRAY_BUFFER,f,gl.STATIC_DRAW);smallN=N}
-const hex3=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)/255,((n>>8)&255)/255,(n&255)/255]};
-function glDraw(S,kEnd,cc,lo,hi,sz){
- const w=Math.round(W*dpr),h=Math.round(H*dpr);if(glc.width!==w||glc.height!==h){glc.width=w;glc.height=h}
- gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
- if(glDirty||kEnd!==glN||Math.abs(simT-tBase)>4e5)glUpload(kEnd);
- gl.useProgram(glProg);
- const col=new Float32Array(36);GROUPS.forEach((g,i)=>{if(i>8)return;const c=hex3(g.col);col.set([...c,g.on?(g.id==='debris'?.8:g.id==='frag'?1:g.id==='none'?0:.92):0],i*4)});
- col.set([1,.42,.6,smallOn&&GROUPS[5].on?.12:0],32);
- gl.uniform4fv(GLA.uCol,col);
- gl.uniform1f(GLA.uCy,cy);gl.uniform1f(GLA.uSy,sy);gl.uniform1f(GLA.uCp,cp);gl.uniform1f(GLA.uSp,sp);gl.uniform1f(GLA.uS,S);
- gl.uniform1f(GLA.uW,W);gl.uniform1f(GLA.uH,H);gl.uniform1f(GLA.uDpr,dpr);
- gl.uniform1f(GLA.uBand,selBin>=0?1:0);gl.uniform1f(GLA.uLo,lo);gl.uniform1f(GLA.uHi,hi);
- gl.uniform1f(GLA.uCityOn,cc?1:0);gl.uniform3fv(GLA.uCity,cc||[0,0,1]);gl.uniform3fv(GLA.uSun,sun);
- const bind=(buf,stride,withG)=>{gl.bindBuffer(gl.ARRAY_BUFFER,buf);['aA','aI','aO','aU'].forEach((n,i)=>{gl.enableVertexAttribArray(GLA[n]);gl.vertexAttribPointer(GLA[n],1,gl.FLOAT,false,stride*4,i*4)});
-  if(withG){gl.enableVertexAttribArray(GLA.aG);gl.vertexAttribPointer(GLA.aG,1,gl.FLOAT,false,stride*4,16)}else{gl.disableVertexAttribArray(GLA.aG);gl.vertexAttrib1f(GLA.aG,8)}};
- if(smallOn&&glSmall){bind(glSmall,4,false);gl.uniform1f(GLA.uT,simT%1e6);gl.uniform1f(GLA.uSz,1);gl.drawArrays(gl.POINTS,0,smallN)}
- bind(glCat,5,true);gl.uniform1f(GLA.uT,simT-tBase);gl.uniform1f(GLA.uSz,sz);gl.drawArrays(gl.POINTS,0,glN);
-}
-let selObjDummy;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function resize(){dpr=Math.min(dprCap,devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight;cv.width=W*dpr;cv.height=H*dpr}
-const ro=new ResizeObserver(resize);ro.observe(stage);resize();
-const stars=Array.from({length:260},()=>[rnd(),rnd(),rnd()*.6+.2]);
-// layer chips
-const layers=document.getElementById('layers');
-layers.innerHTML=GROUPS.filter(g=>!g.hidden).map((g,i)=>`<button class="chip" aria-pressed="true" data-g="${i}"><i style="background:${g.col}"></i>${g.name}</button>`).join('');
-layers.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=GROUPS[+b.dataset.g];g.on=!g.on;b.setAttribute('aria-pressed',g.on);if(g.id==='debris')GROUPS[6].on=g.on});
-// interaction
-let drag=null;const pts=new Map();
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,input,select'))return;try{stage.setPointerCapture(e.pointerId)}catch(_){};pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,yaw,pitch}});
-stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const prev=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
- if(pts.size===2){const [p1,p2]=[...pts.values()];const d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]);const o=[...pts.entries()].find(([k])=>k!==e.pointerId)[1];const d0=Math.hypot(prev[0]-o[0],prev[1]-o[1]);if(d0>0)zoomT=Math.max(.15,Math.min(1.6,zoomT*d/d0));return}
- if(drag){yaw=drag.yaw+(e.clientX-drag.x)*.006;pitch=Math.max(-1.45,Math.min(1.45,drag.pitch+(e.clientY-drag.y)*.006))}});
-const up=e=>{pts.delete(e.pointerId);if(!pts.size)drag=null};
-stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
-stage.addEventListener('wheel',e=>{e.preventDefault();zoomT=Math.max(.15,Math.min(1.6,zoomT*Math.exp(-e.deltaY*.0012)))},{passive:false});
-const smallBtn=document.getElementById('small');if(!useGL)smallBtn.hidden=true;
-smallBtn.onclick=()=>{smallBtn.textContent='Building 1.5 million fragments…';setTimeout(()=>{makeSmall();smallOn=!smallOn;smallBtn.classList.toggle('act',smallOn);smallBtn.textContent=smallOn?'Hide untracked fragments':'Show 1.5 million untracked fragments';if(smallOn)say('ESA\'s models estimate about 1.5 million fragments between 1 and 10 cm: too small to track, big enough to destroy a satellite. Each faint pink dot is one, spread like the tracked debris they come from.')},30)};
-const plansBtn=document.getElementById('plans');
-plansBtn.onclick=()=>{makePlans();plansOn=!plansOn;exactNext=true;plansBtn.classList.toggle('act',plansOn);plansBtn.textContent=plansOn?'Back to today':'Add every filed plan';if(plansOn)say('Adding about 60,000 satellites that SpaceX, China\'s Guowang and Qianfan, and Amazon have filed for. Orbits are approximate. About 76,000 working satellites in all, four and a half times today.')};
-stage.addEventListener('keydown',e=>{if(e.target!==stage)return;const k=e.key;let used=true;
- if(k==='ArrowLeft')yaw-=.12;else if(k==='ArrowRight')yaw+=.12;else if(k==='ArrowUp')pitch=Math.min(1.45,pitch+.1);else if(k==='ArrowDown')pitch=Math.max(-1.45,pitch-.1);
- else if(k==='+'||k==='=')zoomT=Math.min(1.6,zoomT*1.2);else if(k==='-')zoomT=Math.max(.15,zoomT/1.2);else used=false;if(used){e.preventDefault();follow=false}});
-document.getElementById('viewLow').onclick=()=>{zoomT=1};
-document.getElementById('viewAll').onclick=()=>{zoomT=.17};
-const spd=document.getElementById('spd'),spdv=document.getElementById('spdv');
-const fmtX=x=>x<1000?Math.round(x)+'×':x<1e6?Math.round(x/1000)+'k×':(x/1e6).toFixed(1)+'M×';
-function setSpeed(){speed=10**+spd.value;spdv.textContent=fmtX(speed)}
-spd.oninput=setSpeed;if(reduce)spd.value=0;setSpeed();
-const clock=document.getElementById('clock');
-function fmtT(s){if(s<120)return'+'+Math.round(s)+' s';if(s<7200)return'+'+Math.round(s/60)+' min';if(s<172800)return'+'+(s/3600).toFixed(1)+' h';if(s<63e6)return'+'+(s/86400).toFixed(1)+' days';return'+'+(s/3.156e7).toFixed(2)+' yr'}
-// breakups
-const BREAK=[{h:550,inc:53,n:1500,msg:'Two satellites just collided at 550 km. Watch the cloud smear along the orbit, then push time past 100k× to see it wrap the planet. At this height drag clears it in a few years.'},
- {h:790,inc:74,n:2000,msg:'Re-run of 2009: Iridium 33 hit the dead Cosmos 2251 at 11.7 km/s, making about 2,300 tracked pieces. Many of them are still up 17 years later.'},
- {h:865,inc:98.6,n:3000,msg:'Re-run of 2007: China destroyed its Fengyun-1C weather satellite with a missile, the worst debris event on record, over 3,500 tracked pieces. Most will orbit for decades.'}];
-BREAK.forEach(b=>{fam('Fragment from the break-up at '+b.h+' km you triggered');b.f=cf});
-const toast=document.getElementById('toast');let toastT=0;
-function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('on'),9000)}
-let flash=null;
-function breakup(b){
- const a=RE+b.h,n=Math.sqrt(MU/a**3),inc=b.inc*D2R,v=Math.sqrt(MU/a)*1000;
- // find a spot facing the viewer
- let raan=0,best=-9,bu=0;
- for(let O=0;O<6.28;O+=.1)for(let u=0;u<6.28;u+=.1){const q=view(pos(a,Math.cos(inc),Math.sin(inc),O,u));const sc=q[2]-Math.abs(q[1])*.6;if(sc>best){best=sc;bu=u;raan=O}}
- const od=-1.5*n*J2*(RE/a)**2*Math.cos(inc);
- for(let k=0;k<b.n;k++){
-  const idx=BASE+fragNext;fragNext=(fragNext+1)%FRAGCAP;if(idx>=count)count=idx+1;
-  const dvt=gauss()*60,dvn=gauss()*60,dvr=gauss()*30;
-  const na=a*(1+2*dvt/v)+dvr*0.06;const nn=Math.sqrt(MU/na**3);
-  const ni=inc+dvn*Math.cos(bu)/v,nO=raan-od*0+dvn*Math.sin(bu)/(v*Math.sin(inc));
-  A[idx]=na;CI[idx]=Math.cos(ni);SI[idx]=Math.sin(ni);NN[idx]=nn;G[idx]=6;F[idx]=b.f;
-  OD[idx]=-1.5*nn*J2*(RE/na)**2*Math.cos(ni);
-  // make it pass through the break point now
-  O0[idx]=nO-OD[idx]*simT;U0[idx]=bu-nn*simT;
- }
- // keep the parent's plane in sync with time too
- const r0=pos(a,Math.cos(inc),Math.sin(inc),raan,bu);flash={p:r0,t:performance.now()};
- for(let k=BASE;k<count;k++)if(G[k]===6){} // noop for clarity
- exactNext=true;glDirty=true;say(b.msg);
- if(speed<150){spd.value=2.3;setSpeed()}
-}
-document.querySelectorAll('[data-b]').forEach(el=>el.onclick=()=>breakup(BREAK[+el.dataset.b]));
-// math
-function pos(a,ci,si,O,u){const cu=Math.cos(u),su=Math.sin(u),cO=Math.cos(O),sO=Math.sin(O);return[a*(cO*cu-sO*su*ci),a*(sO*cu+cO*su*ci),a*su*si]}
-let cy=1,sy=0,cp=1,sp=0;
-function view(p){const x=p[0]*cy-p[1]*sy,y=p[0]*sy+p[1]*cy;return[x,p[2]*cp+y*sp,p[2]*sp-y*cp]}// [screenX, screenUp, towardViewer]
-
-// buffers per group: f lit front, s shadowed front, b behind, d dimmed
-const mk=()=>({a:new Float32Array(CAP*2),n:0});
-const BUF=GROUPS.map(()=>({f:mk(),s:mk(),b:mk(),d:mk()}));
-const push=(B,X,Y)=>{B.a[B.n*2]=X;B.a[B.n*2+1]=Y;B.n++};
-const PX=new Float32Array(CAP),PY=new Float32Array(CAP),PZ=new Float32Array(CAP);let globeVis=true;new IntersectionObserver(es=>{globeVis=es[0].isIntersecting}).observe(stage);
-const SX=new Float32Array(CAP),SY=new Float32Array(CAP),CU=new Float32Array(CAP),SU=new Float32Array(CAP),CO=new Float32Array(CAP),SO=new Float32Array(CAP);
-let lastSim=0,exactNext=true,fcEx=0,slowN=0;
-// real sun for the moment the page opens
-const T0=Date.now(),DEC=-23.05*D2R;
-const sun=[Math.cos(DEC),0,Math.sin(DEC)];
-const utcH=(()=>{const d=new Date(T0);return d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600})();
-const TH0=-((12-utcH+6.6/60)*15)*D2R;
-const CITIES=[['Your sky over…',0,0],['New York',40.71,-74.01],['Los Angeles',34.05,-118.24],['São Paulo',-23.55,-46.63],['London',51.51,-0.13],['Lagos',6.52,3.38],['Nairobi',-1.29,36.82],['Dubai',25.2,55.27],['Mumbai',19.08,72.88],['Beijing',39.9,116.4],['Tokyo',35.68,139.69],['Sydney',-33.87,151.21],['Reykjavík',64.15,-21.94]];
-const citySel=document.createElement('select');citySel.id='city';citySel.className='chip';citySel.setAttribute('aria-label','Show the sky over a city');
-citySel.innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');
-const sky=document.createElement('div');sky.className='skyinfo';sky.hidden=true;
-document.querySelector('.hud.top').append(citySel);stage.append(sky);
-let city=0,follow=false;
-citySel.onchange=()=>{city=+citySel.value;follow=city>0;sky.hidden=!city;if(city){zoomT=1.25;selObj=-1;card.hidden=true}};
-const SIN10=Math.sin(10*D2R);
-// inspect
-const card=document.createElement('div');card.className='card';card.hidden=true;stage.append(card);
-let selObj=-1,hovObj=-1,downXY=null;
-function nearest(mx,my){let best=-1,bd=14*14;const kEnd=plansOn?count:Math.min(count,PSTART);for(let k=0;k<kEnd;k++){if(SX[k]<0)continue;const dx=SX[k]-mx,dy=SY[k]-my,d=dx*dx+dy*dy;if(d<bd){bd=d;best=k}}return best}
-function describe(k){const h=A[k]-RE,inc=Math.acos(CI[k])/D2R,per=2*Math.PI/NN[k]/60,v=Math.sqrt(MU/A[k]);const g=GROUPS[G[k]];
- const life=G[k]>=5?(h<450?'falls back within about a year':h<600?'stays up for years':h<800?'stays up for decades':h<2000?'stays up for centuries':'effectively forever'):'';
- return`<b style="color:${g.col}">${FAMS[F[k]]}</b><span>${Math.round(h).toLocaleString()} km up, ${inc.toFixed(1)}° inclination</span><span>${per<1440?Math.round(per)+' min a lap, '+(1440/per).toFixed(1)+' laps a day':'one lap every '+(per/60).toFixed(1)+' h'}</span><span>${v.toFixed(2)} km/s, ${Math.round(v*3600).toLocaleString()} km/h</span>${life?`<span>Left alone it ${life}</span>`:''}${risk(h,G[k])}`}
-function risk(h,g){if(h<250||h>=2000)return'';const b=bins[Math.floor((h-250)/50)],V=4*Math.PI*(RE+h)**2*50,yr=3.156e7,sig=1e-5,v=10;
- const lt=(b.a+b.d)/V*sig*v*yr,lu=b.d/V*50*sig*v*yr;const f=x=>{if(x>=.01)return(x*100).toFixed(1)+'%';const n=1/x,p=10**Math.max(0,Math.floor(Math.log10(n))-1);return'1 in '+(Math.round(n/p)*p).toLocaleString()};
- return`<span class="risk">A 10 m² satellite at this height that never dodged has these odds of a hit this year: ${f(lt)} by tracked objects, ${f(lu)} by untracked 1–10 cm fragments</span>`}
-stage.addEventListener('pointerdown',e=>{downXY=[e.clientX,e.clientY]});
-stage.addEventListener('pointerup',e=>{if(!downXY||e.target.closest('button,input,select'))return;const moved=Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1]);downXY=null;if(moved>6)return;
- const r=stage.getBoundingClientRect();const k=nearest(e.clientX-r.left,e.clientY-r.top);selObj=k;card.hidden=k<0;if(k>=0)card.innerHTML=describe(k)});
-stage.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||drag)return;const r=stage.getBoundingClientRect();hovObj=nearest(e.clientX-r.left,e.clientY-r.top);stage.style.cursor=hovObj>=0?'pointer':''});
-stage.addEventListener('pointerdown',()=>{follow=false},true);
-let reAcc=.6,reN=0,firstFlare=true;const flares=[];
-function spawnFlare(now){let best=null,bs=-9;for(let i=0;i<12;i++){const inc=(30+rnd()*70)*D2R,O=rnd()*TAU,u=rnd()*TAU,a=RE+105,q=view(pos(a,Math.cos(inc),Math.sin(inc),O,u));if(q[2]>bs){bs=q[2];best={a,ci:Math.cos(inc),si:Math.sin(inc),O,u,t:now}}}flares.push(best);
- if(firstFlare&&cap.hidden){firstFlare=false;say('That streak was a dead satellite or rocket stage burning up as it fell back. ESA counts more than three intact objects re-entering every day.')}}
-let last=performance.now(),fc=0,LB=null,LF=null;
-function mkLayer(){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');const id=x.createImageData(c.width,c.height);return{c,x,id,u:new Uint32Array(id.data.buffer),w:c.width,h:c.height}}
-const RGBC={};function rgba(hex,a){const k=hex+a;if(RGBC[k])return RGBC[k];const n=parseInt(hex.slice(1),16);return RGBC[k]=((Math.round(a*255)<<24)|((n&255)<<16)|(((n>>8)&255)<<8)|(n>>16))>>>0}
-function plot(L,B,size,col){const a=B.a,u=L.u,w=L.w,h=L.h,s=Math.max(1,Math.round(size*dpr+.4)),o=s/2;
- for(let i=0;i<B.n;i++){const x0=(a[i*2]*dpr-o)|0,y0=(a[i*2+1]*dpr-o)|0;if(x0<0||y0<0||x0+s>w||y0+s>h)continue;let p=y0*w+x0;for(let j=0;j<s;j++,p+=w)for(let q=0;q<s;q++)u[p+q]=col}}
-function frame(now){
- const dt=Math.min(.1,(now-last)/1000);last=now;fc++;
- if(dt>.034)slowN++;if(fc%90===0){if(slowN>45){if(dprCap>1&&dpr>1){dprCap=1;resize()}else if(useGL&&!smallOn&&++glSlow>=2){useGL=false;glc.hidden=true;smallBtn.hidden=true}}else glSlow=0;slowN=0}
- simT+=dt*speed;
- zoom+=(zoomT-zoom)*Math.min(1,dt*6);
- const th=TH0+WE*simT;
- let cc=null;
- if(city){const c=CITIES[city],la=c[1]*D2R,L=c[2]*D2R+th;cc=[Math.cos(la)*Math.cos(L),Math.cos(la)*Math.sin(L),Math.sin(la)];
-  if(follow){const ty=Math.atan2(-cc[0],-cc[1]),tp=Math.atan2(cc[2],Math.hypot(cc[0],cc[1]));let d=ty-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));const f=Math.min(1,dt*3);yaw+=d*f;pitch+=(tp-pitch)*f}}
- cy=Math.cos(yaw);sy=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);
- const S=Math.min(W,H)*(W<700?.47:.40)*zoom/RE*(1/1.10),cx=W/2,cyy=H/2,R=RE*S;
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
- ctx.fillStyle='#cfe6ff';for(const s of stars){ctx.globalAlpha=s[2]*.5;ctx.fillRect(s[0]*W,s[1]*H,1,1)}ctx.globalAlpha=1;
- const cpuSkip=useGL&&!skyVis&&!city&&fc%3!==0&&!exactNext&&Math.abs(simT-lastSim)*.00125<.04;
- if(!cpuSkip)for(const b of BUF){b.f.n=b.s.n=b.b.n=b.d.n=0}
- const lo=selBin>=0?250+selBin*50:0,hi=lo+50*selSpan;let va=0,vd=0;
- const s0=sun[0],s2=sun[2],R2=RE*RE;
- const kEnd=plansOn?count:Math.min(count,PSTART);
- const dT=simT-lastSim;let exact=false;if(!cpuSkip){lastSim=simT;exact=exactNext||Math.abs(dT)*.00125>.05||(++fcEx%90===0);exactNext=false}
- for(let k=0,kE=cpuSkip?0:kEnd;k<kE;k++){SX[k]=-1;const g=G[k];
-  let cu,su,cO,sO;
-  if(exact){const u=U0[k]+NN[k]*simT,O=O0[k]+OD[k]*simT;cu=CU[k]=Math.cos(u);su=SU[k]=Math.sin(u);cO=CO[k]=Math.cos(O);sO=SO[k]=Math.sin(O)}
-  else{const d=NN[k]*dT,d2=d*d,cd=1-d2/2,sd=d-d2*d/6;cu=CU[k]*cd-SU[k]*sd;su=SU[k]*cd+CU[k]*sd;CU[k]=cu;SU[k]=su;const e=OD[k]*dT;cO=CO[k]-SO[k]*e;sO=SO[k]+CO[k]*e;CO[k]=cO;SO[k]=sO}
-  if(!GROUPS[g].on)continue;
-  const a=A[k],ci=CI[k];
-  const px=a*(cO*cu-sO*su*ci),py=a*(sO*cu+cO*su*ci),pz=a*su*SI[k];
-  PX[k]=px;PY[k]=py;PZ[k]=pz;if(!globeVis)continue;
-  const x=px*cy-py*sy,y=px*sy+py*cy,up=pz*cp+y*sp,tw=pz*sp-y*cp;
-  const X=cx+x*S,Y=cyy-up*S;
-  let inSky=true;
-  if(cc){const vx=px-RE*cc[0],vy=py-RE*cc[1],vz=pz-RE*cc[2];inSky=(vx*cc[0]+vy*cc[1]+vz*cc[2])>SIN10*Math.sqrt(vx*vx+vy*vy+vz*vz);if(inSky)GROUPS[g].active?va++:vd++}
-  if(X<-2||X>W+2||Y<-2||Y>H+2)continue;
-  const B=BUF[g];
-  if(tw<0&&x*x+up*up<R2)continue;
-  if((selBin>=0&&(a-RE<lo||a-RE>=hi))||!inSky){push(B.d,X,Y);continue}
-  SX[k]=X;SY[k]=Y;
-  if(tw<0){push(B.b,X,Y);continue}
-  const d=px*s0+pz*s2;
-  if(d<0&&a*a-d*d<R2)push(B.s,X,Y);else push(B.f,X,Y);
- }
- if(!globeVis){skyFrame(now,th,kEnd);requestAnimationFrame(frame);return}
- const sz=zoom<.4||plansOn?1:zoom>1.15?1.6:1.2;
- if(useGL)glDraw(S,kEnd,cc,lo,hi,sz);else{
- if(!LB||LB.c.width!==cv.width||LB.c.height!==cv.height){LB=mkLayer();LF=mkLayer()}
- LB.u.fill(0);LF.u.fill(0);
- GROUPS.forEach((g,i)=>plot(LB,BUF[i].b,sz,rgba(g.col,.3)));
- LB.x.putImageData(LB.id,0,0);ctx.drawImage(LB.c,0,0,W,H);}
- ctx.globalAlpha=1;
- const sv=view(sun);
- const glow=ctx.createRadialGradient(cx,cyy,R*.98,cx,cyy,R*1.14);glow.addColorStop(0,'rgba(143,211,255,.35)');glow.addColorStop(1,'rgba(143,211,255,0)');
- ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cyy,R*1.14,0,7);ctx.fill();
- const lx=cx+sv[0]*R*.55,ly=cyy-sv[1]*R*.55;
- const eg=ctx.createRadialGradient(lx,ly,R*.05,cx,cyy,R);eg.addColorStop(0,'#2f7fb8');eg.addColorStop(.55,'#123f68');eg.addColorStop(1,'#071a2d');
- ctx.fillStyle=eg;ctx.beginPath();ctx.arc(cx,cyy,R,0,7);ctx.fill();
- ctx.strokeStyle='rgba(143,211,255,.14)';ctx.lineWidth=1;ctx.beginPath();
- const seg=(f)=>{let pen=false;for(let t=0;t<=48;t++){const p=f(t/48);const q=view(p);if(q[2]<0){pen=false;continue}const X=cx+q[0]*S,Y=cyy-q[1]*S;pen?ctx.lineTo(X,Y):ctx.moveTo(X,Y);pen=true}};
- for(let m=0;m<12;m++){const L=m*Math.PI/6+th;seg(s=>{const la=(s-.5)*Math.PI;return[RE*Math.cos(la)*Math.cos(L),RE*Math.cos(la)*Math.sin(L),RE*Math.sin(la)]})}
- for(let pz=-60;pz<=60;pz+=30){const la=pz*D2R;seg(s=>{const L=s*2*Math.PI;return[RE*Math.cos(la)*Math.cos(L),RE*Math.cos(la)*Math.sin(L),RE*Math.sin(la)]})}
- ctx.stroke();
- const ls=Math.max(1.5,R/110);
- for(let i=0;i<LN;i++){const L=LLO[i]+th,c=LCL[i];const px=RE*c*Math.cos(L),py=RE*c*Math.sin(L),pz=RE*LSL[i];
-  const x=px*cy-py*sy,y=px*sy+py*cy,up=pz*cp+y*sp,tw=pz*sp-y*cp;if(tw<0)continue;
-  const lit=(px*sun[0]+py*sun[1]+pz*sun[2])/RE;const edge=tw/RE;
-  ctx.globalAlpha=(.22+.78*Math.max(0,lit))*(.4+.6*edge);ctx.fillStyle=lit>0?'#d6f0ff':'#6f9fc8';ctx.fillRect(cx+x*S-ls/2,cyy-up*S-ls/2,ls,ls)}
- ctx.globalAlpha=1;
- const ng=ctx.createLinearGradient(cx+sv[0]*R,cyy-sv[1]*R,cx-sv[0]*R,cyy+sv[1]*R);ng.addColorStop(0,'rgba(3,10,20,0)');ng.addColorStop(.5,'rgba(3,10,20,.3)');ng.addColorStop(1,'rgba(3,10,20,.7)');
- ctx.fillStyle=ng;ctx.beginPath();ctx.arc(cx,cyy,R,0,7);ctx.fill();
- if(!useGL){
- if(selBin>=0||cc)GROUPS.forEach((g,i)=>plot(LF,BUF[i].d,sz,rgba(g.col,cc?.12:.08)));
- GROUPS.forEach((g,i)=>plot(LF,BUF[i].s,sz,rgba(g.col,.25)));
- GROUPS.forEach((g,i)=>plot(LF,BUF[i].f,g.id==='frag'?sz+1.3:(cc||selBin>=0)?sz+.8:sz,rgba(g.col,g.id==='debris'?.8:g.id==='frag'?1:.92)));
- LF.x.putImageData(LF.id,0,0);ctx.drawImage(LF.c,0,0,W,H);}
- ctx.globalAlpha=1;
- if(ovc.width!==cv.width||ovc.height!==cv.height){ovc.width=cv.width;ovc.height=cv.height}
- octx.setTransform(dpr,0,0,dpr,0,0);octx.clearRect(0,0,W,H);
- // city pin
- if(cc){const q=view([cc[0]*RE,cc[1]*RE,cc[2]*RE]);if(q[2]>0){const X=cx+q[0]*S,Y=cyy-q[1]*S;octx.fillStyle='#fff';octx.beginPath();octx.arc(X,Y,4,0,7);octx.fill();octx.strokeStyle='#fff';octx.globalAlpha=.6;octx.beginPath();octx.arc(X,Y,9+3*Math.sin(now/300),0,7);octx.stroke();octx.globalAlpha=1}
-  if(fc%6===0)sky.innerHTML=`<b>Above ${CITIES[city][0]} right now</b><span><em style="color:var(--sky)">${va.toLocaleString()}</em> working satellites and <em style="color:var(--pink)">${vd.toLocaleString()}</em> tracked pieces of junk more than 10° above the horizon</span>`}
- // selected object: orbit ring + marker
- const so=selObj>=0?selObj:hovObj;
- if(so>=0){const a=A[so],O=O0[so]+OD[so]*simT,u0=U0[so]+NN[so]*simT;octx.strokeStyle=GROUPS[G[so]].col;octx.lineWidth=1.2;
-  for(let pass=0;pass<2;pass++){octx.globalAlpha=pass?.9:.25;octx.beginPath();let pen=false;for(let t=0;t<=128;t++){const p=pos(a,CI[so],SI[so],O,u0+t/128*2*Math.PI),q=view(p);const hid=q[2]<0&&q[0]*q[0]+q[1]*q[1]<R2;const want=pass?q[2]>=0:!hid&&q[2]<0;if(!want){pen=false;continue}const X=cx+q[0]*S,Y=cyy-q[1]*S;pen?octx.lineTo(X,Y):octx.moveTo(X,Y);pen=true}octx.stroke()}
-  octx.globalAlpha=1;const p=view(pos(a,CI[so],SI[so],O,u0)),X=cx+p[0]*S,Y=cyy-p[1]*S;octx.beginPath();octx.arc(X,Y,6,0,7);octx.stroke();
-  if(selObj>=0&&!card.hidden){card.style.left=Math.min(W-card.offsetWidth-10,Math.max(10,X+14))+'px';card.style.top=Math.min(H-card.offsetHeight-70,Math.max(60,Y-20))+'px'}}
- reAcc+=dt*speed*3.3/86400;while(reAcc>=1){reAcc--;reN++;if(globeVis&&speed<3e4&&flares.length<6)spawnFlare(now)}
- for(let i=flares.length-1;i>=0;i--){const f=flares[i],age=(now-f.t)/1000;if(age>1.8){flares.splice(i,1);continue}const p=view(pos(f.a,f.ci,f.si,f.O,f.u+age*.02)),q=view(pos(f.a,f.ci,f.si,f.O,f.u+age*.02-.09));if(p[2]<0)continue;const X=cx+p[0]*S,Y=cyy-p[1]*S,X2=cx+q[0]*S,Y2=cyy-q[1]*S;const al=Math.min(1,age*4)*(1-age/1.8);const lg=octx.createLinearGradient(X2,Y2,X,Y);lg.addColorStop(0,'rgba(255,140,90,0)');lg.addColorStop(1,`rgba(255,220,180,${al})`);octx.strokeStyle=lg;octx.lineWidth=3;octx.lineCap='round';octx.beginPath();octx.moveTo(X2,Y2);octx.lineTo(X,Y);octx.stroke();const rg=octx.createRadialGradient(X,Y,0,X,Y,14);rg.addColorStop(0,`rgba(255,245,230,${al})`);rg.addColorStop(.3,`rgba(255,170,110,${al*.6})`);rg.addColorStop(1,'rgba(255,120,80,0)');octx.fillStyle=rg;octx.beginPath();octx.arc(X,Y,14,0,7);octx.fill()}
- if(flash){const age=(now-flash.t)/1000;if(age>2.5)flash=null;else{const q=view(flash.p);const X=cx+q[0]*S,Y=cyy-q[1]*S;octx.strokeStyle='#ff5c8a';octx.lineWidth=2;octx.globalAlpha=1-age/2.5;octx.beginPath();octx.arc(X,Y,6+age*40,0,7);octx.stroke();octx.globalAlpha=1}}
- skyFrame(now,th,kEnd);
- if(fc%240===0){let a=0,d0=0;for(let i=0;i<5;i++)a+=BUF[i].f.n+BUF[i].s.n;d0=BUF[5].f.n+BUF[5].s.n+BUF[6].f.n;cv.setAttribute('aria-label',`Globe of Earth seen from space, time running at ${fmtX(speed)}. On the side facing you: about ${a.toLocaleString()} working satellites and ${d0.toLocaleString()} pieces of debris.${plansOn?' Filed plans are shown.':''}`)}
- if(fc%10===0){const d=new Date(T0+simT*1000);clock.textContent=d.toLocaleString(undefined,{day:'numeric',month:'short',year:simT>2e7?'numeric':undefined,hour:'2-digit',minute:'2-digit'})+'  ·  '+fmtT(simT)+(reN?`  ·  ${reN.toLocaleString()} burned up`:'')}
- requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
-
-/* ---------- census ---------- */
-const bins=[];for(let k=0;k<35;k++)bins.push({lo:250+k*50,a:0,d:0});
-for(let k=0;k<BASE;k++){const h=A[k]-RE;const b=Math.floor((h-250)/50);if(b<0||b>=35)continue;GROUPS[G[k]].active?bins[b].a++:bins[b].d++}
-const mx=Math.max(...bins.map(b=>b.a+b.d));
-const census=document.getElementById('census');
-census.innerHTML=bins.slice().reverse().map((b,i)=>{const k=34-i;return`<button class="crow" data-k="${k}" aria-label="${b.lo} to ${b.lo+50} km: ${b.a} working, ${b.d} debris"><span class="lab">${b.lo%250===0?b.lo+' km':''}</span><span class="bar"><span style="width:${b.a/mx*100}%;background:var(--sky)"></span><span style="width:${b.d/mx*100}%;background:var(--pink)"></span></span><span class="n">${(b.a+b.d).toLocaleString()}</span></button>`}).join('');
-census.addEventListener('click',e=>{const r=e.target.closest('.crow');if(!r)return;const k=+r.dataset.k;selSpan=1;selBin=selBin===k?-1:k;census.querySelectorAll('.crow').forEach(c=>c.classList.toggle('sel',+c.dataset.k===selBin));if(selBin>=0){zoomT=1;stage.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}});
-
-
-/* ---------- growth + timeline ---------- */
-const GROW=[['2016',1400],['2020',2300],['2022',4700],['2024',8900],['2026',14000],['Nov 2026',17316]];
-document.getElementById('grow').innerHTML=GROW.map(([y,n],i)=>`<div class="gr"><span class="y">${y}</span><span class="b${i===GROW.length-1?' now':''}" style="width:${n/17316*100}%">${n.toLocaleString()}</span></div>`).join('');
-const LAUNCH=[['2020',114],['2021',146],['2022',186],['2023',223],['2024',263],['2025',329],['2026 so far',293]];
-document.getElementById('launch').innerHTML=LAUNCH.map(([y,n])=>`<div class="gr"><span class="y">${y}</span><span class="b l" style="width:${n/329*100}%">${n}</span></div>`).join('');
-const TL=[['1957','Sputnik 1 becomes the first satellite.',0],['1978','NASA scientists Donald Kessler and Burton Cour-Palais warn that collisions could become self-sustaining.',0],['2007','China destroys its Fengyun-1C weather satellite with a missile, creating more than 3,500 tracked pieces.',1],['2009','Iridium 33 and the dead Cosmos 2251 collide at 789 km, the first accidental crash between two intact satellites.',1],['2019','SpaceX launches its first 60 Starlink satellites.',0],['2021','Russia blows up Kosmos 1408 in a missile test; the ISS crew shelters as 1,500 tracked pieces spread out.',1],['2024','Rocket stages breaking up, among them a Chinese Long March 6A, add more than 3,000 tracked fragments in one year.',1],['2025','More than 300 launches carry about 4,000 satellites to orbit.',0],['2026','The FCC approves 7,500 more Starlinks; SpaceX starts deorbiting about 1,000 that fail its new safety rules.',0]];
-document.getElementById('tl').innerHTML=TL.map(([y,t,h])=>`<li class="${h?'hot':''}"><b>${y}</b>${t}</li>`).join('');
-
-/* ---------- tour ---------- */
-const cap=document.getElementById('cap'),capT=document.getElementById('capT');
-const setSpd=v=>{spd.value=v;setSpeed()};
-const TOUR=[
- {t:'This is every tracked object around Earth tonight. Blue dots are working satellites, pink is junk: dead satellites, spent rocket stages and fragments.',d:7,f:()=>{selBin=-1;zoomT=1;setSpd(2.3)}},
- {t:'Two in three working satellites are Starlink, flying in tight shells between 480 and 570 km. This is the busiest stretch of sky ever.',d:7,f:()=>{selBin=4;selSpan=3;zoomT=1.15}},
- {t:'At 850 km the haze is mostly wreckage: a 2007 missile test and a 2009 collision. Air is too thin here to pull it down for decades.',d:7,f:()=>{selBin=11;selSpan=2}},
- {t:'Pull back. Navigation satellites circle at 20,000 km and a ring of geostationary satellites hangs at 35,786 km, but most of the risk lives close in.',d:7,f:()=>{selBin=-1;selSpan=1;zoomT=.17}},
- {t:'Now two satellites collide at 550 km. Every fragment leaves at a slightly different speed.',d:6,f:()=>{zoomT=1;breakup(BREAK[0]);toast.classList.remove('on')}},
- {t:'Fast-forward a few days. The pieces drift apart along the orbit until the debris forms a ring around the whole planet.',d:8,f:()=>{setSpd(4.7)}},
- {t:'Six months on, the slight bulge at Earth\'s equator has twisted each fragment\'s orbit a different amount. The ring has become a shell between 53°N and 53°S that every satellite at that height has to cross.',d:9,f:()=>{setSpd(6.3)}},
- {t:'Your turn. Tap any dot to see what it is, pick a city to see the sky above it, or scroll down to play 200 years forward.',d:7,f:()=>{setSpd(2.3)}}];
-let tourI=-1,tourTm=0;
-function tourStep(){clearTimeout(tourTm);if(tourI>=TOUR.length){endTour();return}const s=TOUR[tourI];cap.hidden=false;capT.textContent=s.t;s.f();census.querySelectorAll('.crow').forEach(c=>{const k=+c.dataset.k;c.classList.toggle('sel',selBin>=0&&k>=selBin&&k<selBin+selSpan)});tourTm=setTimeout(()=>{tourI++;tourStep()},s.d*1000)}
-function endTour(){clearTimeout(tourTm);tourI=-1;cap.hidden=true}
-document.getElementById('tour').onclick=()=>{tourI=0;city=0;citySel.value=0;sky.hidden=true;selObj=-1;card.hidden=true;stage.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});tourStep()};
-document.getElementById('capX').onclick=endTour;
-
-/* ---------- look up: all-sky view ---------- */
-const skyCv=document.getElementById('sky'),sx=skyCv.getContext('2d'),skySel=document.getElementById('skyCity'),skyStat=document.getElementById('skyStat');
-const trail=document.createElement('canvas'),tx=trail.getContext('2d');
-let skyVis=false,SD=0,sdpr=1,showShadow=false,skyCity=4;
-new IntersectionObserver(es=>{skyVis=es[0].isIntersecting}).observe(skyCv);
-function skyResize(){sdpr=Math.min(2,devicePixelRatio||1);SD=skyCv.clientWidth;skyCv.width=trail.width=SD*sdpr;skyCv.height=trail.height=SD*sdpr}
-const ro3=new ResizeObserver(skyResize);ro3.observe(skyCv);skyResize();
-skySel.innerHTML=CITIES.slice(1).map((c,i)=>`<option value="${i+1}">${c[0]}</option>`).join('');
-{const lon=-new Date().getTimezoneOffset()/4;let b=4,bd=1e9;CITIES.forEach((c,i)=>{if(!i)return;let d=Math.abs(((c[2]-lon+540)%360)-180);if(d<bd){bd=d;b=i}});skyCity=b;skySel.value=b}
-skySel.onchange=()=>{skyCity=+skySel.value;tx.clearRect(0,0,trail.width,trail.height)};
-document.getElementById('skyShadow').onchange=e=>{showShadow=e.target.checked};
-const SKC=[[235,245,255],[255,150,180],[120,150,190]].map(c=>Array.from({length:8},(_,q)=>`rgba(${c},${q/7})`));
-const skyStars=Array.from({length:520},()=>{const az=rnd()*6.283,el=Math.asin(rnd());return[az,el,rnd()**3]});
-function cityFrame(t){const c=CITIES[skyCity],la=c[1]*D2R,L=c[2]*D2R+TH0+WE*t;const cl=Math.cos(la),sl=Math.sin(la),cL=Math.cos(L),sL=Math.sin(L);
- return{u:[cl*cL,cl*sL,sl],e:[-sL,cL,0],n:[-sl*cL,-sl*sL,cl]}}
-const sunEl=t=>{const f=cityFrame(t);return Math.asin(f.u[0]*sun[0]+f.u[1]*sun[1]+f.u[2]*sun[2])/D2R};
-function jump(kind){let t=simT,prev=sunEl(t),best=t,bv=99;
- for(let i=1;i<=26*30;i++){const tt=simT+i*120,v=sunEl(tt);
-  if(kind==='dusk'&&prev>=-9&&v<-9){best=tt;break}
-  if(kind==='dawn'&&prev<=-9&&v>-9){best=tt-1800;break}
-  if(kind==='mid'&&i<=12*30*2&&v<bv){bv=v;best=tt}prev=v}
- simT=best;lastSim=simT;exactNext=true;spd.value=1.78;setSpeed();tx.clearRect(0,0,trail.width,trail.height)}
-document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>jump(b.dataset.j));
-function skyFrame(now,th,kEnd){if(!skyVis||!SD)return;
- const f=cityFrame(simT),U=f.u,E=f.e,N=f.n,ox=RE*U[0],oy=RE*U[1],oz=RE*U[2];
- const se=Math.asin(U[0]*sun[0]+U[1]*sun[1]+U[2]*sun[2])/D2R;
- const w=SD*sdpr,c=w/2,r=c*.96;
- // trails fade
- tx.globalCompositeOperation='destination-out';tx.fillStyle='rgba(0,0,0,.05)';tx.fillRect(0,0,w,w);tx.globalCompositeOperation='source-over';
- const day=Math.max(0,Math.min(1,(se+12)/14));// 0 dark .. 1 bright
- let lit=0,dark=0,lw=0;const s0=sun[0],s1=sun[1],s2=sun[2],R2=RE*RE;
- const ds=Math.max(1.5,sdpr*1.3);
- for(let k=0;k<kEnd;k++){const g=G[k];if(!GROUPS[g].on||A[k]-RE>40000)continue;
-  const px=PX[k],py=PY[k],pz=PZ[k],vx=px-ox,vy=py-oy,vz=pz-oz;
-  const vu=vx*U[0]+vy*U[1]+vz*U[2];if(vu<=0)continue;
-  const vl=Math.sqrt(vx*vx+vy*vy+vz*vz),el=Math.asin(vu/vl);if(el<0)continue;
-  const d=px*s0+py*s1+pz*s2,sh=d<0&&(px*px+py*py+pz*pz-d*d)<R2;
-  if(sh)dark++;else{lit++;if(GROUPS[g].active)lw++}
-  if(sh&&!showShadow)continue;
-  const az=Math.atan2(vx*E[0]+vy*E[1]+vz*E[2],vx*N[0]+vy*N[1]+vz*N[2]);
-  const rr=r*(1-el/(Math.PI/2)),X=c-rr*Math.sin(az),Y=c-rr*Math.cos(az);
-  let al=Math.min(1,(900/vl)**2)*(GROUPS[g].active?1:.55);if(sh)al=Math.min(al,.3);const q=Math.min(7,Math.round(al*7));if(q<1)continue;tx.fillStyle=(sh?SKC[2]:GROUPS[g].active?SKC[0]:SKC[1])[q];tx.fillRect(X-ds/2,Y-ds/2,ds,ds)}
- // compose
- sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,w,w);
- const top=day>0.6?'#3b7fc4':day>0.25?'#123d6e':'#040b18',hor=day>0.6?'#9fd0f5':day>0.15?'#e98b6d':'#0b2440';
- const gr=sx.createRadialGradient(c,c,0,c,c,r);gr.addColorStop(0,top);gr.addColorStop(.75,top);gr.addColorStop(1,hor);
- sx.fillStyle=gr;sx.beginPath();sx.arc(c,c,r,0,7);sx.fill();
- sx.save();sx.beginPath();sx.arc(c,c,r,0,7);sx.clip();
- sx.fillStyle='#fff';const sa=Math.max(0,1-day*1.6);
- if(sa>0)for(const s of skyStars){const rr=r*(1-s[1]/(Math.PI/2)),a=s[0]+th*1;sx.globalAlpha=sa*(.25+.75*s[2]);const z=(s[2]>.8?2:1)*sdpr;sx.fillRect(c-rr*Math.sin(a)-z/2,c-rr*Math.cos(a)-z/2,z,z)}
- sx.globalAlpha=Math.max(.15,1-day*.9);sx.drawImage(trail,0,0);sx.globalAlpha=1;
- sx.strokeStyle='rgba(143,211,255,.18)';sx.lineWidth=sdpr;[1/3,2/3].forEach(q=>{sx.beginPath();sx.arc(c,c,r*q,0,7);sx.stroke()});
- sx.restore();
- sx.strokeStyle='rgba(143,211,255,.5)';sx.beginPath();sx.arc(c,c,r,0,7);sx.stroke();
- sx.fillStyle='#a9bfd6';sx.font=`${13*sdpr}px "Hanken Grotesk",sans-serif`;sx.textAlign='center';sx.textBaseline='middle';
- [['N',c,c-r+14*sdpr],['S',c,c+r-14*sdpr],['E',c-r+14*sdpr,c],['W',c+r-14*sdpr,c]].forEach(([t,x,y])=>sx.fillText(t,x,y));
- sx.fillText('30°',c+4*sdpr,c-r*2/3+10*sdpr);sx.fillText('60°',c+4*sdpr,c-r/3+10*sdpr);
- if(fc%8===0){const d=new Date(T0+simT*1000);const tz=CITIES[skyCity];
-  const state=se>0?'Daytime: the Sun washes satellites out.':se>-6?'Twilight: the sky is darkening while satellites overhead are still in sunlight. The worst time for telescopes.':se>-18?'Night, with satellites still catching sunlight high above.':'Deep night: most low satellites are in Earth\'s shadow, but higher ones still shine.';
-  skyStat.innerHTML=`<b>${tz[0]}, ${d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})} UTC</b><span>Sun ${Math.abs(se).toFixed(0)}° ${se<0?'below':'above'} the horizon. ${state}</span><span class="row2"><em style="color:#fff">${lit.toLocaleString()}</em> sunlit objects above the horizon, ${lw.toLocaleString()} of them working satellites</span><span class="row2"><em style="color:var(--mute)">${dark.toLocaleString()}</em> more in Earth's shadow, invisible</span>`}
-}
-
-/* ---------- dodge counter ---------- */
-const PER=182*86400/207152;const t0=performance.now();
-const dEl=document.getElementById('dodges'),dBar=document.getElementById('dodgeBar'),dNext=document.getElementById('dodgeNext');
-setInterval(()=>{const s=(performance.now()-t0)/1000;const n=Math.floor(s/PER);dEl.textContent=n.toLocaleString();const f=(s%PER)/PER;dBar.style.width=(f*100)+'%';dNext.textContent='next one in about '+Math.ceil(PER-(s%PER))+' s'},250);
-
-/* ---------- sandbox ---------- */
-const AV=[0,.9,.99,.999],AVL=['Off','90%','99%','99.9%'],SOL=[.6,1,1.6],SOLL=['Quiet','Average','Busy'];
-const PRE=[{n:'Today\'s rules',v:{L:4000,P:90,A:2,R:0,S:1}},{n:'Megaconstellation boom',v:{L:12000,P:90,A:2,R:0,S:1}},{n:'Nobody steers',v:{L:4000,P:85,A:0,R:0,S:1}},{n:'Clean-up era',v:{L:6000,P:99,A:3,R:60,S:1}}];
-const el=id=>document.getElementById(id);
-const inp={L:el('pL'),P:el('pP'),A:el('pA'),R:el('pR'),S:el('pS')};
-el('presets').innerHTML=PRE.map((p,i)=>`<button class="chip" data-p="${i}">${p.n}</button>`).join('');
-function setPreset(i,anim){const v=PRE[i].v;for(const k in v)inp[k].value=v[k];document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('act',+b.dataset.p===i));run();if(anim&&!reduce)reveal()}
-let upto=1,revT=0;
-function reveal(){const t0=performance.now();cancelAnimationFrame(revT);const step=n=>{upto=Math.min(1,(n-t0)/2600);drawHeat();drawLine();if(upto<1)revT=requestAnimationFrame(step)};upto=0;revT=requestAnimationFrame(step)}
-el('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)setPreset(+b.dataset.p,true)});
-Object.values(inp).forEach(x=>x.addEventListener('input',()=>{document.querySelectorAll('[data-p]').forEach(b=>b.classList.remove('act'));run()}));
-let R=null,RC=null,MC=null,mcTok=0,mcTm=0;
-function scheduleMC(p){MC=null;const tok=++mcTok;clearTimeout(mcTm);const runs=[];const RUNS=30;
- mcTm=setTimeout(function chunk(){if(tok!==mcTok)return;for(let j=0;j<3&&runs.length<RUNS;j++){const r=runModel({...p,rng:mkRng(runs.length*7919+13)});runs.push({t:r.tot.map(t=>t.S+t.D+t.N),c:r.cum})}
-  if(runs.length<RUNS){mcTm=setTimeout(chunk,0);return}
-  const T=runs[0].t.length,q=(arr,f)=>{const a=arr.slice().sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.floor(f*a.length))]};
-  MC={lo:[],hi:[],mid:[],c:runs.map(r=>r.c)};for(let i=0;i<T;i++){const col=runs.map(r=>r.t[i]);MC.lo.push(q(col,.1));MC.hi.push(q(col,.9));MC.mid.push(q(col,.5))}
-  drawLine();verdict()},250)}
-function run(){
- const p={launches:+inp.L.value,pmd:inp.P.value/100,avoid:AV[+inp.A.value],adr:+inp.R.value,years:200,solar:SOL[+inp.S.value],explode:.5,kf:.25};
- el('vL').textContent=(+inp.L.value).toLocaleString();el('vP').textContent=inp.P.value+'%';el('vA').textContent=AVL[+inp.A.value];el('vR').textContent=inp.R.value;el('vS').textContent=SOLL[+inp.S.value];
- R=runModel(p);scheduleMC(p);RC=(p.pmd>=.99&&p.adr>=50)?null:runModel({...p,pmd:.99,adr:Math.max(p.adr,50),avoid:Math.max(p.avoid,.99)});drawHeat();drawLine();verdict();
-}
-const heat=el('heat'),hx=heat.getContext('2d');
-function cmap(t){// 0..1 deep -> sky -> white -> pink
- const st=[[6,26,47],[20,70,120],[143,211,255],[255,255,255],[255,92,138]];const x=Math.max(0,Math.min(.9999,t))*(st.length-1),i=Math.floor(x),f=x-i;return st[i].map((c,j)=>Math.round(c+(st[i+1][j]-c)*f))}
-function drawHeat(){
- const w=heat.clientWidth,h=heat.clientHeight,d=Math.min(2,devicePixelRatio||1);heat.width=w*d;heat.height=h*d;hx.setTransform(d,0,0,d,0,0);
- const pl=62,pb=22,cw=w-pl-6,ch=h-pb-6;const T=R.heat.length,B=35;
- hx.fillStyle='#061a2f';hx.fillRect(0,0,w,h);
- const TU=Math.ceil(T*upto);for(let t=0;t<TU;t++)for(let b=0;b<B;b++){const v=R.heat[t][b];const c=cmap((Math.log10(1+v)-2.6)/3.4);hx.fillStyle=`rgb(${c})`;hx.fillRect(pl+t*cw/T,6+(B-1-b)*ch/B,cw/T+1,ch/B+1)}
- hx.fillStyle='#a9bfd6';hx.font='12px "Hanken Grotesk",sans-serif';hx.textAlign='right';hx.textBaseline='middle';
- [500,1000,1500,2000].forEach(a=>{const y=6+ch-(a-250)/1750*ch;hx.fillText(a+' km',pl-6,Math.max(12,Math.min(6+ch-6,y)))});
- hx.textAlign='center';hx.textBaseline='alphabetic';[0,50,100,150,200].forEach(y=>hx.fillText(2026+y,Math.min(w-22,Math.max(pl+16,pl+y/200*cw)),h-5));
- heat._g={pl,cw,ch,T,B};
-}
-const tip=el('tip');
-heat.addEventListener('pointermove',e=>{if(!heat._g)return;const r=heat.getBoundingClientRect(),g=heat._g;const x=e.clientX-r.left,y=e.clientY-r.top;const t=Math.floor((x-g.pl)/g.cw*g.T),b=g.B-1-Math.floor((y-6)/g.ch*g.B);
- if(t<0||t>=g.T||b<0||b>=g.B){tip.style.display='none';return}
- tip.style.display='block';tip.textContent=`${2026+Math.round(R.years[t])}, ${250+b*50} to ${300+b*50} km: ${Math.round(R.heat[t][b]).toLocaleString()} objects`;
- tip.style.left=Math.min(r.width-tip.offsetWidth,Math.max(0,x-tip.offsetWidth/2))+'px';tip.style.top=(y-40)+'px'});
-heat.addEventListener('pointerleave',()=>tip.style.display='none');
-const svg=el('line');
-const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1000)+'k':Math.round(n).toLocaleString();
-function drawLine(){
- const w=svg.clientWidth,h=svg.clientHeight,pl=44,pr=10,pt=10,pb=24;const T=R.tot.length;
- const tot=R.tot.map(t=>t.S+t.D+t.N),dead=R.tot.map(t=>t.D+t.N);
- const mxv=Math.max(...tot,...(MC?MC.hi:[]),...(RC?RC.tot.map(t=>t.S+t.D+t.N):[]))*1.08,X=i=>pl+i/(T-1)*(w-pl-pr),Y=v=>pt+(1-v/mxv)*(h-pt-pb);
- const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
- const ticks=[0,.5,1].map(f=>f*mxv/1.08);
- const i100=Math.round((T-1)/2);
- const cw2=pl+upto*(w-pl-pr);
- svg.innerHTML=`<defs><clipPath id="clipL"><rect x="0" y="0" width="${cw2}" height="${h}"/></clipPath></defs>`+ticks.map(v=>`<line x1="${pl}" x2="${w-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(143,211,255,.15)"/><text class="axis" x="${pl-6}" y="${Y(v)+4}" text-anchor="end">${fmtN(v)}</text>`).join('')+
- `<g clip-path="url(#clipL)">`+(MC&&MC.lo.length===T?`<path d="${path(MC.hi)} ${MC.lo.map((v,i)=>'L'+X(T-1-i).toFixed(1)+' '+Y(MC.lo[T-1-i]).toFixed(1)).join('')}Z" fill="rgba(255,255,255,.24)"/>`:'')+`<path d="${path(tot)}" fill="none" stroke="#8fd3ff" stroke-width="2"/><path d="${path(dead)}" fill="none" stroke="#ff5c8a" stroke-width="2"/>`+
- (RC?(()=>{const c=RC.tot.map(t=>t.S+t.D+t.N);return`<path d="${path(c)}" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="5 5" opacity=".8"/><text class="axis" x="${X(T-1)}" y="${Math.min(h-28,Y(c[T-1])-7)}" text-anchor="end" fill="#fff">dashed: same launches, 99% removed and 50 tows a year: ${fmtN(c[T-1])}</text>`})():'')+
- `<text class="axis" x="${X(T-1)}" y="${Y(tot[T-1])-8}" text-anchor="end" fill="#8fd3ff">all objects over 10 cm: ${fmtN(tot[T-1])}</text>`+
- `<text class="axis" x="${X(T-1)-6}" y="${Y(dead[T-1])+18}" text-anchor="end" fill="#ff5c8a">of which junk and dead satellites: ${fmtN(dead[T-1])}</text>`+
- `<circle cx="${X(i100)}" cy="${Y(tot[i100])}" r="4" fill="#fff"/><text class="axis" x="${X(i100)-8}" y="${Y(tot[i100])-10}" text-anchor="end">2126: ${fmtN(tot[i100])}</text>`+
- '</g>'+[0,100,200].map(y=>`<text class="axis" x="${X(y/200*(T-1))}" y="${h-4}" text-anchor="${y?y===200?'end':'middle':'start'}">${2026+y}</text>`).join('');
-}
-function verdict(){
- const T=R.tot.length,f=t=>t.S+t.D+t.N,n0=f(R.tot[0]),n1=f(R.tot[Math.round((T-1)/2)]),n2=f(R.tot[T-1]);
- const j0=R.tot[0].D+R.tot[0].N,j2=R.tot[T-1].D+R.tot[T-1].N;
- const c100=R.col.slice(0,Math.round((T-1)/2)+1).reduce((a,b)=>a+b,0);
- const last=R.col.slice(-10).reduce((a,b)=>a+b,0)/10;
- const dbl=R.tot.findIndex(t=>t.D+t.N>=2*j0);const dy=dbl<0?null:2026+Math.round(R.years[dbl]);
- let tag,col;if(n1>n0*3){tag='Runaway cascade';col='#ff5c8a'}else if(j2>j0*1.4){tag='Worsening, cascade building';col='#ffd0dd'}else{tag='Holding steady';col='#8fd3ff'}
- {let cum=0;const rows=[];R.col.forEach((c,i)=>{cum+=c;if(i%25===0){const t=R.tot[i];rows.push(`<tr><td>${2026+i}</td><td>${fmtN(t.S+t.D+t.N)}</td><td>${fmtN(t.D+t.N)}</td><td>${MC?fmtN(MC.lo[i])+' to '+fmtN(MC.hi[i]):'…'}</td><td>${cum<10?cum.toFixed(1):Math.round(cum)}</td></tr>`)}});
-  el('mtab').innerHTML='<thead><tr><th>Year</th><th>Objects over 10 cm</th><th>Junk and dead</th><th>Range, 30 runs</th><th>Crashes so far</th></tr></thead><tbody>'+rows.join('')+'</tbody>'}
- heat.setAttribute('aria-label',`Map of object density by altitude from 2026 to 2226. Verdict: ${tag}. Objects over 10 cm reach ${fmtN(n1)} in 2126 and ${fmtN(n2)} in 2226.`);
- el('verdict').innerHTML=`<div class="fig"><span>Verdict</span><b style="font-size:22px;margin-top:6px"><span class="vtag" style="background:${col};color:#06213a">${tag}</span></b></div>
- <div class="fig"><b>${fmtN(n1)}</b><span>objects over 10 cm in 2126, ${(n1/n0).toFixed(1)}× today</span></div>
- <div class="fig ${dy&&dy<2126?'hot':''}"><b>${dy||'Not by 2226'}</b><span>year the junk population doubles</span></div>
- ${MC?`<div class="fig"><b>${fmtN(MC.lo[Math.round((T-1)/2)])} to ${fmtN(MC.hi[Math.round((T-1)/2)])}</b><span>2126 range across 30 randomised runs, middle 80%</span></div>`:'<div class="fig"><b>…</b><span>running 30 randomised futures</span></div>'}
- <div class="fig"><b>${c100<10?c100.toFixed(1):Math.round(c100)}</b><span>catastrophic collisions this century</span></div>
- <div class="fig ${last>1?'hot':''}"><b>${last<1?'1 per '+Math.max(1,Math.round(1/Math.max(last,.001)))+' yr':last.toFixed(0)+' a year'}</b><span>crash rate by 2226</span></div>`;
-}
-const ro2=new ResizeObserver(()=>{if(R){drawHeat();drawLine()}});ro2.observe(el('heatWrap'));
-setPreset(0);
-}
-</script></body></html>
+    <footer>
+      <div class="wrap">
+        <h3>How this was made</h3>
+        <p>
+          The globe is a synthetic catalogue, not live tracking: each object is placed on a circular orbit drawn from
+          the real shell, inclination and count of its constellation or debris family, then flown with Earth's
+          oblateness (J2) so orbital planes drift as they really do. Fragment clouds get a random kick of about 60 m/s,
+          which is why they smear into a ring and, over weeks, a shell.
+        </p>
+        <ul>
+          <li>
+            Satellite and constellation counts, 11 Dec 2026:
+            <a href="https://azmth.space/stats">azmth.space</a> (CelesTrak data), with ESA's tracked-object estimate
+          </li>
+          <li>
+            <a href="https://www.esa.int/Space_Safety/Space_Debris/ESA_Space_Environment_Report_2026"
+              >ESA Space Environment Report 2026</a
+            >
+            and the
+            <a href="https://www.sdo.esoc.esa.int/publications/Space_Environment_Report_I10R0_20260501.pdf"
+              >full report</a
+            >
+          </li>
+          <li>
+            Starlink avoidance manoeuvres, Dec 2025 to May 2026:
+            <a href="https://www.gigazine.net/gsc_news/en/20260706-spacex-starlink-satelite"
+              >SpaceX FCC report via Gigazine</a
+            >; 2025 figures and the 480 km move via
+            <a
+              href="https://www.altagrove.com/grovewire-news/spacex-148696-starlink-collision-maneuvers-in-6-months-ending-nov-30-continued-issues-with-operators-slipshod-reporting"
+              >Grovewire</a
+            >
+          </li>
+          <li>
+            Satellite trails in Hubble images: Kruk et al., Nature Astronomy 2023; projections: Borlaff et al., Dec
+            2025, via
+            <a
+              href="https://www.space.com/space-exploration/satellites/satellite-constellations-could-obscure-most-space-telescope-observations-by-late-2030s-that-part-of-the-image-will-be-forever-lost"
+              >Space.com</a
+            >; Rubin estimate via
+            <a
+              href="https://www.space.com/astronomy/satellite-streaks-can-the-huge-new-vera-rubin-observatory-function-in-the-megaconstellation-age"
+              >Space.com</a
+            >
+          </li>
+          <li>
+            Launch counts: <a href="https://www.flightatlas.org/history/2026/statistics">Flight Atlas</a> (2023 to 2026)
+            and Wikipedia's yearly spaceflight summaries (2020 to 2022)
+          </li>
+          <li>
+            Working-satellite history: McDowell catalogue figures via
+            <a href="https://aerocorner.com/blog/how-many-satellites-are-in-space/">AeroCorner</a> and
+            <a href="https://www.planet4589.org/stats/acdec.html">planet4589.org</a>
+          </li>
+          <li>
+            Chinese constellation altitudes (Guowang 508 to 1,145 km, Qianfan about 800 to 1,160 km):
+            <a href="https://orbitalradar.com/satellite-internet/guowang-qianfan">Orbital Radar</a>
+          </li>
+          <li>CRASH Clock: <a href="https://arxiv.org/abs/2512.09643">Thiele et al., arXiv 2512.09643</a></li>
+          <li>
+            Starlink deorbiting about 1,000 satellites:
+            <a
+              href="https://www.theregister.com/offbeat/2026/12/02/starlink-raises-the-safety-bar-sending-1000-satellites-back-to-earth/5314032"
+              >The Register, 2 Dec 2026</a
+            >
+          </li>
+        </ul>
+        <p>
+          Hit odds on the satellite card use kinetic-gas flux: rate = n·σ·v, with n the number of objects per km³ in the
+          satellite's 50 km shell, σ = 10 m² and v = 10 km/s typical closing speed. Untracked 1–10 cm fragments are
+          assumed to follow the tracked debris, about 50 for every tracked piece (1.5 million ÷ roughly 30,000). Real
+          risk tools such as NASA's ORDEM model this in far more detail.
+        </p>
+        <p>Orbits for Qianfan, Guowang and the general "other" and debris families are approximate.</p>
+      </div>
+    </footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -125,3 +125,15 @@ test('modular distance wraps around', () => {
   assert.equal(QM.modDist(50, 2, 97), 48);
   assert.equal(QM.modDist(5, 5, 97), 0);
 });
+
+test('Grover closed form matches a step-by-step simulation', () => {
+  for (const N of [4, 16, 64, 1024]) for (let t = 0; t <= 3 * QM.groverBest(N); t++) {
+    const v = QM.groverBrute(N, t), G = QM.grover(N, t);
+    close(v[0], G.marked, 1e-10, `N=${N} t=${t} marked`);
+    close(v[1], G.other, 1e-10, `N=${N} t=${t} other`);
+  }
+  assert.equal(QM.grover(4, 1).p.toFixed(12), '1.000000000000'); // N = 4 is solved in exactly one step
+  assert.equal(QM.groverBest(1024), 25);
+  assert.ok(QM.grover(1024, 25).p > 0.999);
+  assert.ok(QM.grover(1024, 50).p < 0.01, 'overshooting undoes the gain');
+});

@@ -3,9 +3,9 @@ name: Crowded orbit CI
 on:
   push:
     branches: [main]
-    paths: ["crowded-orbit/**", ".github/workflows/crowded-orbit-*.yml"]
+    paths: ["crowded-orbit/**", ".github/workflows/crowded-orbit-ci.yml"]
   pull_request:
-    paths: ["crowded-orbit/**", ".github/workflows/crowded-orbit-*.yml"]
+    paths: ["crowded-orbit/**", ".github/workflows/crowded-orbit-ci.yml"]
 
 permissions:
   contents: read

@@ -4,7 +4,7 @@
 
 [![Crowded orbit CI](https://github.com/victorshah2005/test/actions/workflows/crowded-orbit-ci.yml/badge.svg)](https://github.com/victorshah2005/test/actions/workflows/crowded-orbit-ci.yml)
 
-**Live demo:** https://victorshah2005.github.io/test/ (after GitHub Pages is switched on, see [Deploying](#deploying))
+**Live demo:** https://victorshah2005.github.io/test/crowded-orbit/
 
 ![A satellite collision at 550 km: the fragment cloud smears along the orbit, then wraps the planet as time speeds up](docs/breakup.gif)
 
@@ -132,7 +132,7 @@ CI ([`crowded-orbit-ci.yml`](../.github/workflows/crowded-orbit-ci.yml)) runs li
 
 ## Deploying
 
-[`crowded-orbit-pages.yml`](../.github/workflows/crowded-orbit-pages.yml) builds and deploys `dist/` to GitHub Pages on every push to `main`. It needs a one-time switch: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+[`pages.yml`](../.github/workflows/pages.yml) builds `dist/` and publishes it, along with every other page in the repo, to GitHub Pages on each push to `main` (Pages source: GitHub Actions).
 
 ## Data sources
 

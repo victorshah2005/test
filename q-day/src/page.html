@@ -387,22 +387,25 @@ const NS=[15,21,33,35,39,51,55,57,65,77,85,91,95,119,133,143,161,187,209,221,247
 const selN=$('#selN'),selA=$('#selA');
 $('#nList').innerHTML=NS.map(n=>`<option value="${n}"></option>`).join('');
 selN.value='91';
+let curN=91; // last valid N; setup() never reads the raw input, which may hold an invalid value
 let st={};
 function fillA(){
- const N=+selN.value,as=[];for(let a=2;a<N;a++)if(gcd(a,N)===1)as.push(a);
+ const N=curN,as=[];for(let a=2;a<N;a++)if(gcd(a,N)===1)as.push(a);
  selA.innerHTML=as.map(a=>`<option value="${a}">${a}</option>`).join('');
  const nice=as.find(a=>{const r=order(a,N);return r>4&&r%2===0&&modpow(a,r/2,N)!==N-1});
  selA.value=String(nice||as[0]);
 }
 function setup(){
- const N=+selN.value,a=+selA.value,D=shorDist(N,a),{n,t,Q,r,P}=D,cdf=cumulative(P),ps=successProb(N,a,D);
+ const N=curN,a=+selA.value,D=shorDist(N,a),{n,t,Q,r,P}=D,cdf=cumulative(P),ps=successProb(N,a,D);
  st={N,a,n,t,Q,r,P,cdf,ps,tries:0,wins:0,found:null,logLines:[]};
  $('#perTxt').innerHTML=`${a}<sup>x</sup> mod ${N} repeats every <b>${r}</b> steps. Finding that number classically means trying powers one by one; for big <i>N</i> the period is astronomically long.`;
  $('#qStat').innerHTML=`<div><b>${t+n}</b><span>qubits (${t} counting + ${n} work)</span></div><div><b>${(2**(t+n)).toLocaleString('en-US')}</b><span>amplitudes described exactly</span></div><div><b>${r}</b><span>peaks, ${ (Q/r).toFixed(1)} apart</span></div><div><b class="${ps?'':'red'}">${ps?(ps*100).toFixed(1)+'%':'0%'}</b><span>${ps?'exact chance one shot gives the factors':'this a can never work: pick another'}</span></div>`;
  $('#log').textContent='Press Measure. Each press collapses the register to one outcome.';
  updStats();drawPer();drawQ();
 }
-function dpr(cv){const w=cv.clientWidth,h=+cv.getAttribute('height'),d=devicePixelRatio||1;cv.width=w*d;cv.height=h*d;cv.style.height=h+'px';const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,w,h]}
+// Keep the CSS height from the markup: setting cv.height also rewrites the height attribute, so reading it back
+// on the next draw would multiply the canvas by devicePixelRatio every redraw (it grew without end on retina screens).
+function dpr(cv){if(!cv.dataset.h)cv.dataset.h=cv.getAttribute('height');const w=cv.clientWidth,h=+cv.dataset.h,d=devicePixelRatio||1;cv.width=w*d;cv.height=h*d;cv.style.height=h+'px';const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,w,h]}
 function drawPer(){
  const cv=$('#cvPer'),[x,w,h]=dpr(cv),{N,a,r}=st,cnt=Math.min(64,Math.max(3*r+1,24)),bw=w/cnt;
  x.clearRect(0,0,w,h);const ink=css('--ink'),red=css('--red');
@@ -446,7 +449,7 @@ function measure(){
  drawQ(c);updStats();
 }
 function updStats(){$('#mStat').innerHTML=`<div><b>${st.tries}</b><span>measurements</span></div><div><b class="${st.wins?'ok':''}">${st.wins}</b><span>gave the factors</span></div><div><b>${st.found?st.found.join(' × '):'—'}</b><span>result</span></div>`}
-selN.addEventListener('change',()=>{const v=QM.checkN(+selN.value);$('#nMsg').textContent=v.ok?'':v.reason;if(v.ok){fillA();setup()}});selA.addEventListener('change',setup);
+selN.addEventListener('change',()=>{const v=QM.checkN(+selN.value);$('#nMsg').textContent=v.ok?'':v.reason;if(v.ok){curN=+selN.value;fillA();setup()}});selA.addEventListener('change',setup);
 $('#btnMeasure').addEventListener('click',measure);
 $('#btn20').addEventListener('click',()=>{for(let i=0;i<20;i++)measure()});
 $('#btnClear').addEventListener('click',setup);

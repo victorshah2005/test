@@ -10,6 +10,9 @@ test('number theory basics', () => {
   assert.equal(QM.modpow(7, 4, 15), 1);
   assert.equal(QM.order(2, 91), 12);
   assert.equal(QM.order(4, 21), 3);
+  // Regression: an empty N box once reached order(a, 0) and froze the page.
+  assert.throws(() => QM.order(2, 0), RangeError);
+  assert.throws(() => QM.order(3, 21), RangeError);
 });
 
 test('continued fractions find the period hidden in c/Q', () => {

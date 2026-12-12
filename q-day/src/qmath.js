@@ -40,7 +40,13 @@ const QM = (() => {
   /* ---------- number theory ---------- */
   const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
   const modpow = (b, e, m) => { let r = 1; b %= m; while (e > 0) { if (e & 1) r = r * b % m; b = b * b % m; e >>= 1; } return r; };
-  function order(a, N) { let x = a % N, r = 1; while (x !== 1) { x = x * a % N; r++; } return r; }
+  // Multiplicative order of a mod N. Throws instead of looping forever when it doesn't exist.
+  function order(a, N) {
+    if (!(N > 1) || gcd(a, N) !== 1) throw new RangeError(`order(${a}, ${N}) is undefined`);
+    let x = a % N, r = 1;
+    while (x !== 1) { x = x * a % N; r++; }
+    return r;
+  }
   // Convergents h/k of num/den with k <= maxD.
   function cf(num, den, maxD) {
     const out = [];

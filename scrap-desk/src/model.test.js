@@ -163,3 +163,24 @@ test('hold: costs lower the win probability and zero days returns the value', ()
   const z = S.hold({ value: 500, days: 0, sigma: 0.3, mu: 0, costPerDay: 3 });
   near(z.p50, 500);
 });
+
+test('quiz bank: every question has 4 distinct options, a valid answer and an explanation', () => {
+  assert.ok(S.QUIZ.length >= 12);
+  for (const x of S.QUIZ) {
+    assert.equal(x.o.length, 4);
+    assert.equal(new Set(x.o).size, 4);
+    assert.ok(Number.isInteger(x.a) && x.a >= 0 && x.a < 4);
+    assert.ok(x.why.length > 20);
+  }
+});
+
+test('score counts answered and correct', () => {
+  const bank = [{ a: 1 }, { a: 0 }, { a: 2 }];
+  assert.deepEqual(S.score([1, 3, undefined], bank), { right: 1, done: 2, total: 3 });
+});
+
+test('shuffle is a repeatable permutation', () => {
+  const a = S.shuffle(16, 5), b = S.shuffle(16, 5);
+  assert.deepEqual(a, b);
+  assert.deepEqual([...a].sort((x, y) => x - y), [...Array(16).keys()]);
+});

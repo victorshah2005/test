@@ -17,6 +17,7 @@ Scrap desk is a single-page tool for someone entering the scrap metal business:
 | Strip or sell | Is stripping insulated wire worth my time? |
 | Sell or wait | What are the odds that holding copper for N days beats selling now? |
 | Yard simulator | Would a small yard make money this month, and how risky is it? |
+| Test yourself | A 16-question quiz on grades, units, codes, tariffs and rules |
 | Market, future, trade talk, rules | Context: prices, tariffs, demand drivers, vocabulary, regulation |
 
 ## 2. How the code is organised
@@ -35,7 +36,7 @@ scrap-desk/
 Run it:
 
 ```sh
-node --test src/model.test.js   # 21 tests
+node --test src/model.test.js   # 24 tests
 ./build.sh --check              # fails if index.html is stale (CI runs both)
 ./build.sh                      # regenerate index.html
 open index.html                 # or double-click it
@@ -123,6 +124,12 @@ Factors are recomputed only when quotes change, not when anchors change. Otherwi
 
 `TEARDOWNS` holds the material breakdown of a 2011 average US car (Oak Ridge / Wards) and a Lenovo SR670 GPU server, each part mapped to the nearest grade or `null` when it has no metal price here (circuit boards, plastics). A test checks the parts sum exactly to the stated total weight, which catches data-entry slips.
 
+### quiz (QUIZ, score, shuffle)
+
+The questions are data: question, four options, index of the right one, and an explanation. A test checks every question has four distinct options and a valid answer, so a typo in the bank fails CI instead of confusing a reader.
+
+`shuffle(n, seed)` is a Fisher-Yates shuffle driven by the seeded generator, so "Start again" gives a new but repeatable order. The options are shuffled too (seeded per question), because in the bank the right answer is often option 2 and a pattern like that is easy to game. Answers are stored as the option's original index, so shuffling the display never changes the scoring.
+
 ### upgrades and trip
 
 `upgrades` maps lower grades to the grade you could reach with work (cut #2 copper to #1, strip wire, cut steel to size) and returns the gain. `trip` subtracts round-trip fuel and your time from the load value.
@@ -177,7 +184,8 @@ Do these without AI help first; they are sized from 30 minutes to a weekend.
 6. **CSV export.** Add a button that builds the ticket as CSV and shows it in a text box to copy.
 7. **Command-line version.** Write `cli.js` that reads a load from a JSON file and prints the ticket using `model.js` unchanged. This proves the separation works.
 8. **Add a teardown.** Find a published material breakdown for another item (a window air conditioner, a washing machine) and add it to `TEARDOWNS` with a source. The existing test will tell you if the parts don't add up.
-9. **Accessibility pass.** Navigate the whole page with only the keyboard and a screen reader; fix anything you can't reach or that isn't announced.
+9. **Write five quiz questions** about something you learned at a real yard, with sources. The bank test will check their shape.
+10. **Accessibility pass.** Navigate the whole page with only the keyboard and a screen reader; fix anything you can't reach or that isn't announced.
 
 ## 8. How to talk about this project
 

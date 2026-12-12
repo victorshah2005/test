@@ -11,7 +11,14 @@
  * picking (click a dot), the city counts and the all-sky view need them.
  */
 import { EARTH_RADIUS_KM as RE, DEG, TAU } from "../core/constants.js";
-import { orbitPosition, fragmentElements, circularSpeed, periodSeconds } from "../core/orbit.js";
+import {
+  orbitPosition,
+  fragmentElements,
+  circularSpeed,
+  periodSeconds,
+  meanMotion,
+  nodalPrecessionRate,
+} from "../core/orbit.js";
 import { makeCamera, project, siteFrame, earthAngle } from "../core/geometry.js";
 import { G } from "../core/catalogue.js";
 import { hitOdds, probAtLeastOne, formatOdds } from "../sim/risk.js";
@@ -744,6 +751,48 @@ export function createGlobe(world, hooks = {}) {
     c.fill();
   }
 
+  /** Gold ring and marker for the planned mission orbit (inertial frame, J2 drift included). */
+  function drawMission(toScreen, R2) {
+    const { h, inc, raan } = state.mission,
+      a = RE + h,
+      ci = Math.cos(inc * DEG),
+      si = Math.sin(inc * DEG),
+      O = raan + nodalPrecessionRate(a, ci) * state.simT,
+      u0 = meanMotion(a) * state.simT;
+    octx.strokeStyle = "#ffd479";
+    octx.lineWidth = 2;
+    for (let pass = 0; pass < 2; pass++) {
+      octx.globalAlpha = pass ? 0.95 : 0.3;
+      octx.beginPath();
+      let pen = false;
+      for (let t = 0; t <= 160; t++) {
+        const q = project(cam, orbitPosition(a, ci, si, O, (t / 160) * TAU));
+        const hidden = q[2] < 0 && q[0] * q[0] + q[1] * q[1] < R2;
+        const want = pass ? q[2] >= 0 : !hidden && q[2] < 0;
+        if (!want) {
+          pen = false;
+          continue;
+        }
+        const [X, Y] = toScreen(q);
+        pen ? octx.lineTo(X, Y) : octx.moveTo(X, Y);
+        pen = true;
+      }
+      octx.stroke();
+    }
+    const q = project(cam, orbitPosition(a, ci, si, O, u0));
+    if (q[2] >= 0 || q[0] * q[0] + q[1] * q[1] >= R2) {
+      const [X, Y] = toScreen(q);
+      octx.globalAlpha = 1;
+      octx.fillStyle = "#ffd479";
+      octx.beginPath();
+      octx.arc(X, Y, 4.5, 0, 7);
+      octx.fill();
+      octx.font = "600 12px system-ui, sans-serif";
+      octx.fillText("your satellite", X + 9, Y - 7);
+    }
+    octx.globalAlpha = 1;
+  }
+
   /** City pin, selected orbit ring, re-entry flares, break-up flash. */
   function drawOverlay(now, dt, { cx, cyy, S, R2, cc, visActive, visDebris }) {
     if (ovc.width !== cv.width || ovc.height !== cv.height) {
@@ -808,6 +857,9 @@ export function createGlobe(world, hooks = {}) {
         card.style.top = Math.min(H - card.offsetHeight - 70, Math.max(60, Y - 20)) + "px";
       }
     }
+
+    // the satellite planned in "Plan a mission": a gold ring with a moving marker
+    if (state.mission) drawMission(toScreen, R2);
 
     // re-entries arrive at a steady average rate in simulated time
     reentryAcc += (dt * state.speed * REENTRIES_PER_DAY) / 86400;

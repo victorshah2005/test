@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Q-Day countdown</title>
-<meta name="claude:search" content="An interactive explainer on when quantum computers could break today's public-key encryption. It charts falling estimates of the qubits needed to crack RSA-2048 against the growth of real gate-based processors, compares physical, logical and error-rate gaps with a surface-code calculator, calculates exactly what Shor's factoring algorithm would measure on small numbers, has a harvest-now-decrypt-later risk calculator based on Mosca's inequality, a toy learning-with-errors puzzle showing why the new post-quantum locks hold, a look at how much bitcoin has exposed keys, a timeline of post-quantum migration deadlines, and the maths of why bigger RSA keys don't help. Steel-grey control-room look with red highlights.">
+<meta name="claude:search" content="An interactive explainer on when quantum computers could break today's public-key encryption. It charts falling estimates of the qubits needed to crack RSA-2048 against the growth of real gate-based processors, compares physical, logical and error-rate gaps with a surface-code calculator, calculates exactly what Shor's factoring algorithm would measure on small numbers, has a harvest-now-decrypt-later risk calculator based on Mosca's inequality, a toy learning-with-errors puzzle showing why the new post-quantum locks hold, a look at how much bitcoin has exposed keys, a ranked to-do list, a timeline of post-quantum migration deadlines, and the maths of why bigger RSA keys don't help. Steel-grey control-room look with red highlights.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -78,7 +78,7 @@ footer li{margin:4px 0}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<nav aria-label="Sections"><div class="scroll"><a href="#gap">The gap</a><a href="#quality">Quality gap</a><a href="#shor">Factor it yourself</a><a href="#mosca">Are you late?</a><a href="#breaks">What breaks</a><a href="#noise">New locks</a><a href="#bitcoin">Bitcoin</a><a href="#deadlines">Deadlines</a><a href="#proof">The maths</a><a href="#sources">Sources</a></div></nav>
+<nav aria-label="Sections"><div class="scroll"><a href="#gap">The gap</a><a href="#quality">Quality gap</a><a href="#shor">Factor it yourself</a><a href="#mosca">Are you late?</a><a href="#breaks">What breaks</a><a href="#noise">New locks</a><a href="#bitcoin">Bitcoin</a><a href="#todo">What to do</a><a href="#deadlines">Deadlines</a><a href="#proof">The maths</a><a href="#sources">Sources</a></div></nav>
 
 <section class="band" id="gap"><div class="wrap">
 <div class="hero">
@@ -237,6 +237,12 @@ footer li{margin:4px 0}
 </div>
 </div></section>
 
+<section class="band alt" id="todo"><div class="wrap">
+<h2>What to do now, in order of urgency</h2>
+<p>The fix for recorded traffic exists and is mostly free; signatures can follow on the standards' timetable. Work from the top.</p>
+<div id="todoList" class="steps" style="margin-top:16px"></div>
+</div></section>
+
 <section class="band" id="deadlines"><div class="wrap">
 <h2>The switch is already under way, with hard dates</h2>
 <p>Key exchange went first because recorded traffic is the risk today. Signatures and certificates come next, because a forged signature only matters once the machine exists.</p>
@@ -270,7 +276,163 @@ footer li{margin:4px 0}
 </div></footer>
 
 <script>
+/* Q-Day countdown: pure maths, no DOM. Inlined into index.html by scripts/build.mjs and unit-tested with node --test. */
+const QM = (() => {
+  /* ---------- trend lines on a log scale ---------- */
+  // Least-squares fit of log10(q) against year. Returns centred form y = my + b (x - mx) and standard errors.
+  function fit(pts) {
+    const n = pts.length, xs = pts.map(p => p.y), ys = pts.map(p => Math.log10(p.q));
+    const mx = xs.reduce((a, b) => a + b) / n, my = ys.reduce((a, b) => a + b) / n;
+    let sxx = 0, sxy = 0;
+    xs.forEach((x, i) => { sxx += (x - mx) ** 2; sxy += (x - mx) * (ys[i] - my); });
+    const b = sxy / sxx;
+    let rss = 0;
+    xs.forEach((x, i) => { rss += (ys[i] - my - b * (x - mx)) ** 2; });
+    const s2 = n > 2 ? rss / (n - 2) : 0.25;
+    return { mx, my, b, sa: Math.sqrt(s2 / n), sb: Math.sqrt(s2 / sxx), f: x => my + b * (x - mx) };
+  }
+  // Same slope, restarted from a real value today (the hardware record has not followed its old trend).
+  const anchor = (F, q0, t0) => ({ my: Math.log10(q0), mx: t0, b: F.b, f: x => Math.log10(q0) + F.b * (x - t0) });
+  // Year where a falling line A meets a rising line B; Infinity if they never meet.
+  function crossOf(A, B) {
+    const d = B.b - A.b;
+    return d <= 0 ? Infinity : (A.my - B.my - A.b * A.mx + B.b * B.mx) / d;
+  }
+  // Spread of naive crossings: every estimate subset, each with one point dropped, against
+  // the hardware fit with one point dropped (restarted from the record), plus a stalled record.
+  function crossRange(est, hw, record, today, sets) {
+    const out = [];
+    for (const pick of sets) {
+      const pts = est.filter(pick);
+      for (let i = -1; i < pts.length; i++) {
+        if (i >= 0 && pts.length <= 3) continue;
+        const A = fit(pts.filter((_, k) => k !== i));
+        for (let j = -1; j < hw.length; j++) out.push(crossOf(A, anchor(fit(hw.filter((_, k) => k !== j)), record, today)));
+        out.push(A.b < 0 ? A.mx + (Math.log10(record) - A.my) / A.b : Infinity);
+      }
+    }
+    const f = out.filter(Number.isFinite);
+    return { lo: Math.min(...f), hi: Math.max(...out), n: out.length };
+  }
+
+  /* ---------- number theory ---------- */
+  const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
+  const modpow = (b, e, m) => { let r = 1; b %= m; while (e > 0) { if (e & 1) r = r * b % m; b = b * b % m; e >>= 1; } return r; };
+  function order(a, N) { let x = a % N, r = 1; while (x !== 1) { x = x * a % N; r++; } return r; }
+  // Convergents h/k of num/den with k <= maxD.
+  function cf(num, den, maxD) {
+    const out = [];
+    let a = num, b = den, h0 = 0, h1 = 1, k0 = 1, k1 = 0;
+    while (b) {
+      const q = Math.floor(a / b), h2 = q * h1 + h0, k2 = q * k1 + k0;
+      if (k2 > maxD) break;
+      out.push([h2, k2]);
+      [a, b] = [b, a - q * b]; h0 = h1; h1 = h2; k0 = k1; k1 = k2;
+    }
+    return out;
+  }
+
+  /* ---------- Shor: exact outcome distribution ---------- */
+  // After the work register is read, the counting register holds x0, x0+r, ...; the QFT turns each comb
+  // into a geometric series: |sum_{k<m} e^{i k th}|^2 = sin^2(m th/2)/sin^2(th/2), th = 2 pi c r / Q.
+  // Combs have length mHi or mHi-1, so P(c) is a two-term closed form. O(Q) time, no state vector.
+  function shorDist(N, a) {
+    const n = Math.ceil(Math.log2(N)), t = 2 * n, Q = 2 ** t, r = order(a, N);
+    const mHi = Math.ceil(Q / r), cntHi = Q - (mHi - 1) * r, cntLo = r - cntHi, mLo = mHi - 1;
+    const g = (m, th) => { const s = Math.sin(th / 2); if (Math.abs(s) < 1e-12) return m * m; const v = Math.sin(m * th / 2) / s; return v * v; };
+    const P = new Float64Array(Q);
+    let tot = 0;
+    for (let c = 0; c < Q; c++) {
+      const th = 2 * Math.PI * ((c * r) % Q) / Q;
+      P[c] = (cntHi * g(mHi, th) + (cntLo > 0 ? cntLo * g(mLo, th) : 0)) / (Q * Q);
+      tot += P[c];
+    }
+    for (let c = 0; c < Q; c++) P[c] /= tot;
+    return { n, t, Q, r, P };
+  }
+  // Brute force reference: build every amplitude and Fourier-transform it. Only for tiny N (tests).
+  function shorDistBrute(N, a) {
+    const n = Math.ceil(Math.log2(N)), Q = 2 ** (2 * n), groups = new Map();
+    for (let x = 0; x < Q; x++) { const f = modpow(a, x, N); if (!groups.has(f)) groups.set(f, []); groups.get(f).push(x); }
+    const P = new Float64Array(Q);
+    for (const xs of groups.values()) for (let c = 0; c < Q; c++) {
+      let re = 0, im = 0;
+      for (const x of xs) { const th = 2 * Math.PI * c * x / Q; re += Math.cos(th); im += Math.sin(th); }
+      P[c] += (re * re + im * im) / (Q * Q);
+    }
+    return P;
+  }
+  // Classical post-processing of one measured c.
+  function postprocess(c, Q, N, a) {
+    const conv = cf(c, Q, N);
+    let r = null;
+    for (const [, k] of conv) if (k > 0 && modpow(a, k, N) === 1) { r = k; break; }
+    if (c === 0) return { conv, r, status: 'zero' };
+    if (!r) return { conv, r, status: 'miss' };
+    if (r % 2) return { conv, r, status: 'odd' };
+    const y = modpow(a, r / 2, N);
+    if (y === N - 1) return { conv, r, status: 'minus1' };
+    const f1 = gcd(y - 1, N);
+    // A convergent can land on a multiple of the true period; then y can be 1 and the gcd is trivial.
+    if (f1 === 1 || f1 === N) return { conv, r, y, status: 'trivial' };
+    return { conv, r, y, status: 'ok', factors: [f1, N / f1] };
+  }
+  // Exact probability that one shot ends with the factors.
+  function successProb(N, a, D) {
+    let ps = 0;
+    for (let c = 1; c < D.Q; c++) if (D.P[c] > 1e-12 && postprocess(c, D.Q, N, a).status === 'ok') ps += D.P[c];
+    return ps;
+  }
+  // Inverse-CDF sampling with a uniform u in [0,1).
+  function sample(cdf, u) { let lo = 0, hi = cdf.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (cdf[m] < u) lo = m + 1; else hi = m; } return lo; }
+  function cumulative(P) { const c = new Float64Array(P.length); let s = 0; for (let i = 0; i < P.length; i++) { s += P[i]; c[i] = s; } return c; }
+
+  /* ---------- expert curve (Mosca) ---------- */
+  const erf = x => { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + .3275911 * x); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-x * x)); };
+  const Phi = z => .5 * (1 + erf(z / Math.SQRT2));
+  const invPhi = p => { let lo = -8, hi = 8; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (Phi(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; };
+  // Log-normal CDF through (t1,p1) and (t2,p2).
+  function lognormalThrough(t1, p1, t2, p2) {
+    const z1 = invPhi(p1), z2 = invPhi(p2), s = (Math.log(t2) - Math.log(t1)) / (z2 - z1), m = Math.log(t1) - s * z1;
+    return t => t <= 0 ? 0 : Phi((Math.log(t) - m) / s);
+  }
+
+  /* ---------- surface-code sizing ---------- */
+  // eps(d) = eps7 * Lambda^{-(d-7)/2}; smallest odd d with eps(d) <= target; rotated patch 2d^2 - 1 qubits.
+  function surfaceCode(lambda, { eps7 = 1.43e-3, logical = 1399, days = 5, cycleUs = 1, failBudget = 0.1 } = {}) {
+    const target = failBudget / (logical * days * 86400e6 / cycleUs);
+    const steps = Math.max(0, Math.ceil(Math.log(eps7 / target) / Math.log(lambda)));
+    const d = 7 + 2 * steps, per = 2 * d * d - 1;
+    return { target, d, per, total: logical * per };
+  }
+
+  /* ---------- classical vs quantum cost ---------- */
+  // Number field sieve exponent: (64/9)^(1/3) (ln N)^(1/3) (ln ln N)^(2/3).
+  const nfsExp = bits => { const l = bits * Math.LN2; return 1.923 * Math.cbrt(l) * Math.pow(Math.log(l), 2 / 3); };
+  const classicalYears = (bits, cores = 1e6) => 2700 * Math.exp(nfsExp(bits) - nfsExp(829)) / cores; // RSA-250: 2,700 core-years
+  const quantumYears = bits => (5 / 365) * (bits / 2048) ** 3; // Gidney 2025: under a week for 2048 bits
+
+  /* ---------- learning with errors toy ---------- */
+  // Gauss-Jordan elimination mod prime q on the first n equations of A s = b.
+  function solveMod(A, b, q) {
+    const n = A[0].length, M = A.slice(0, n).map((r, i) => [...r, b[i]]);
+    const inv = x => modpow(((x % q) + q) % q, q - 2, q);
+    for (let c = 0; c < n; c++) {
+      let p = c; while (p < n && M[p][c] % q === 0) p++;
+      if (p === n) return null;
+      [M[c], M[p]] = [M[p], M[c]];
+      const iv = inv(M[c][c]); M[c] = M[c].map(v => v * iv % q);
+      for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c]; M[r] = M[r].map((v, k) => ((v - f * M[c][k]) % q + q) % q); }
+    }
+    return M.map(r => r[n]);
+  }
+
+  return { fit, anchor, crossOf, crossRange, gcd, modpow, order, cf, shorDist, shorDistBrute, postprocess, successProb, sample, cumulative, Phi, invPhi, lognormalThrough, surfaceCode, nfsExp, classicalYears, quantumYears, solveMod };
+})();
+</script>
+<script>
 {
+const {fit,anchor,crossOf,crossRange,gcd,modpow,order,cf,shorDist,postprocess,successProb,sample,cumulative,lognormalThrough,surfaceCode,classicalYears,quantumYears,solveMod}=QM;
 const $=s=>document.querySelector(s);
 const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
 const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color};
@@ -293,48 +455,17 @@ const WORK=[{y:2025.87,q:98,who:'Quantinuum Helios (48 logical qubits)'},{y:2026
 const ARRS=[{y:2023.8,q:1180,who:'Atom Computing array'},{y:2025.7,q:6100,who:'Caltech atom array (not yet computing)'},{y:2025.95,q:1600,who:'Infleqtion array (computations so far use far fewer)'}];
 let estSet='all';
 
-/* ---------- regression ---------- */
-function fit(pts){
- const n=pts.length,xs=pts.map(p=>p.y),ys=pts.map(p=>Math.log10(p.q));
- const mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;
- let sxx=0,sxy=0;xs.forEach((x,i)=>{sxx+=(x-mx)**2;sxy+=(x-mx)*(ys[i]-my)});
- const b=sxy/sxx;let rss=0;xs.forEach((x,i)=>{rss+=(ys[i]-my-b*(x-mx))**2});
- const s2=n>2?rss/(n-2):0.25;
- return{mx,my,b,sa:Math.sqrt(s2/n),sb:Math.sqrt(s2/sxx),f:x=>my+b*(x-mx)};
-}
-let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-const gauss=()=>{let u=0,v=0;while(!u)u=rnd();v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
-function crossingUnused(A,B){
- const solve=(a1,b1,m1,a2,b2,m2)=>{const d=b2-b1;return d<=0?Infinity:(a1-a2-b1*m1+b2*m2)/d};
- const c=solve(A.my,A.b,A.mx,B.my,B.b,B.mx);
- seed=7;const s=[];
- for(let i=0;i<4000;i++){s.push(solve(A.my+gauss()*A.sa,A.b+gauss()*A.sb,A.mx,B.my+gauss()*B.sa,B.b+gauss()*B.sb,B.mx))}
- s.sort((a,b)=>a-b);
- return{c,lo:s[400],hi:s[3600]};
-}
 
 /* ---------- gap chart ---------- */
 const svg=$('#gapChart');
-const anchor=F=>({my:Math.log10(1121),mx:2026.95,b:F.b,f:x=>Math.log10(1121)+F.b*(x-2026.95)});
-function crossOf(A,B){const d=B.b-A.b;return d<=0?Infinity:(A.my-B.my-A.b*A.mx+B.b*B.mx)/d}
-function crossRange(){
- const out=[];
- for(const set of ['all','surf','lean']){
-  const pts=EST.filter(p=>set==='all'||(set==='surf'?p.code==='surface':p.y>2026));
-  for(let i=-1;i<pts.length;i++){if(i>=0&&pts.length<=3)continue;const P=pts.filter((_,k)=>k!==i),A=fit(P);
-   for(let j=-1;j<HW.length;j++){const H=HW.filter((_,k)=>k!==j);out.push(crossOf(A,anchor(fit(H))))}
-   // hardware record stalls at 1,121
-   const t=A.b<0?A.mx+(Math.log10(1121)-A.my)/A.b:Infinity;out.push(t)}
- }
- const f=out.filter(Number.isFinite);return{lo:Math.min(...f),hi:Math.max(...out)};
-}
-const CR=crossRange();
+const TODAY=2026.95,REC=1121;
+const CR=crossRange(EST,HW,REC,TODAY,[()=>true,p=>p.code==='surface',p=>p.y>2026]);
 function drawGap(){
  const W=svg.clientWidth;if(W<50)return;const H=svg.clientHeight||420,L=46,R=12,T=14,B=30;
  const x0=2011,x1=2040,yMin=0,yMax=10;
  const X=x=>L+(x-x0)/(x1-x0)*(W-L-R),Y=v=>T+(yMax-v)/(yMax-yMin)*(H-T-B);
  const est=EST.filter(p=>estSet==='all'||(estSet==='surf'?p.code==='surface':p.y>2026));
- const A=fit(est),Bh=fit(HW),Bf=anchor(Bh);lastFit=A;if(typeof whatIf==='function')setTimeout(whatIf);
+ const A=fit(est),Bh=fit(HW),Bf=anchor(Bh,REC,TODAY);lastFit=A;if(typeof whatIf==='function')setTimeout(whatIf);
  const red=css('--red'),ink=css('--hw'),line=css('--line');
  let g='';
  for(let v=0;v<=10;v+=1){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${line}" stroke-width="${v%3?0.5:1}"/>`;if(W>500||v%2===0)g+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${['1','10','100','1k','10k','100k','1M','10M','100M','1bn','10bn'][v]}</text>`}
@@ -378,10 +509,9 @@ const G3=[
  ['Failure rate per logical qubit per cycle','about 1.7×10⁻¹⁶ needed','1.43×10⁻³ shown (Google Willow, distance 7)',Math.log10(1.43e-3/1.7e-16),Math.log10(1.43e-3/1.7e-16),'Best measured logical memory; logical gates so far are worse']
 ];
 $('#gaps3').innerHTML=G3.map(([t,need,have,lo,hi,n])=>`<div style="padding:12px 0;border-top:1px solid #343a40"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px"><b style="font:700 19px 'Inter Tight',sans-serif">${t}</b><b class="red" style="font:700 19px 'Inter Tight',sans-serif">${lo===hi?lo.toFixed(1):lo.toFixed(1)+'–'+hi.toFixed(1)} orders of magnitude to go</b></div><div class="bar" style="background:#262b30;margin:8px 0;height:18px"><i style="width:${lo/14*100}%;background:var(--red)"></i>${hi>lo?`<i style="left:${lo/14*100}%;width:${(hi-lo)/14*100}%;background:var(--red);opacity:.45"></i>`:''}</div><div style="font-size:14px">${have} · ${need}</div><div class="note">${n}</div></div>`).join('')+`<p class="note">Bar length is on one scale for all three, up to 14 orders of magnitude (a factor of 100 trillion).</p>`;
-const E7=1.43e-3,ET=0.1/(1399*5*86400e6);
 function lam(){
  const L=+$('#sl').value;$('#olam').textContent=L.toFixed(2);
- const steps=Math.max(0,Math.ceil(Math.log(E7/ET)/Math.log(L))),d=7+2*steps,per=2*d*d-1,tot=1399*per;
+ const {d,per,total:tot}=surfaceCode(L);
  $('#lamStat').innerHTML=`<div><b>${d}</b><span>code distance needed</span></div><div><b>${per.toLocaleString('en-US')}</b><span>physical qubits per logical</span></div><div><b class="red">${fmt(tot)}</b><span>physical qubits for 1,399 logical</span></div>`;
  $('#lamTxt').textContent=L<2.5?'At the error suppression measured today, the plain model needs tens of millions of qubits: count is not the bottleneck, quality is.':L<8?'Better qubits shrink the machine dramatically, long before there are more of them.':'This is the regime the published RSA estimates assume.';
 }
@@ -390,14 +520,11 @@ document.querySelectorAll('#quality .presets button').forEach(b=>b.addEventListe
 lam();
 
 /* ---------- Shor ---------- */
-const gcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
-const modpow=(b,e,m)=>{let r=1;b%=m;while(e>0){if(e&1)r=r*b%m;b=b*b%m;e>>=1}return r};
 const NS=[15,21,33,35,39,51,55,57,65,77,85,91,95,119,133,143,161,187,209,221,247,299,391,437,551,667,899,943];
 const selN=$('#selN'),selA=$('#selA');
 selN.innerHTML=NS.map(n=>`<option value="${n}">${n}</option>`).join('');
 selN.value='91';
 let st={};
-function order(a,N){let x=a%N,r=1;while(x!==1){x=x*a%N;r++}return r}
 function fillA(){
  const N=+selN.value,as=[];for(let a=2;a<N;a++)if(gcd(a,N)===1)as.push(a);
  selA.innerHTML=as.map(a=>`<option value="${a}">${a}</option>`).join('');
@@ -405,18 +532,8 @@ function fillA(){
  selA.value=String(nice||as[0]);
 }
 function setup(){
- const N=+selN.value,a=+selA.value,n=Math.ceil(Math.log2(N)),t=2*n,Q=2**t,r=order(a,N);
- // exact probabilities: P(c)=sum_{x0<r} |1/Q sum_{k<m(x0)} w^{c(x0+kr)}|^2
- const mHi=Math.ceil(Q/r),cntHi=Q-(mHi-1)*r,cntLo=r-cntHi,mLo=mHi-1;
- const P=new Float64Array(Q);
- const g=(m,th)=>{const s=Math.sin(th/2);if(Math.abs(s)<1e-12)return m*m;const v=Math.sin(m*th/2)/s;return v*v};
- let tot=0;
- for(let c=0;c<Q;c++){const th=2*Math.PI*((c*r)%Q)/Q;P[c]=(cntHi*g(mHi,th)+(cntLo>0?cntLo*g(mLo,th):0))/(Q*Q);tot+=P[c]}
- const cdf=new Float64Array(Q);let acc=0;for(let c=0;c<Q;c++){acc+=P[c]/tot;cdf[c]=acc}
- st={N,a,n,t,Q,r,P,cdf,tries:0,wins:0,found:null,logLines:[]};
- let ps=0;const half=r%2===0?modpow(a,r/2,N):-1,good=r%2===0&&half!==N-1;
- if(good)for(let c=1;c<Q;c++){if(P[c]/tot<1e-12)continue;for(const [,k] of cf(c,Q,N)){if(k>0&&modpow(a,k,N)===1){if(k===r)ps+=P[c]/tot;break}}}
- st.ps=ps;
+ const N=+selN.value,a=+selA.value,D=shorDist(N,a),{n,t,Q,r,P}=D,cdf=cumulative(P),ps=successProb(N,a,D);
+ st={N,a,n,t,Q,r,P,cdf,ps,tries:0,wins:0,found:null,logLines:[]};
  $('#perTxt').innerHTML=`${a}<sup>x</sup> mod ${N} repeats every <b>${r}</b> steps. Finding that number classically means trying powers one by one; for big <i>N</i> the period is astronomically long.`;
  $('#qStat').innerHTML=`<div><b>${t+n}</b><span>qubits (${t} counting + ${n} work)</span></div><div><b>${(2**(t+n)).toLocaleString('en-US')}</b><span>amplitudes described exactly</span></div><div><b>${r}</b><span>peaks, ${ (Q/r).toFixed(1)} apart</span></div><div><b class="${ps?'':'red'}">${ps?(ps*100).toFixed(1)+'%':'0%'}</b><span>${ps?'exact chance one shot gives the factors':'this a can never work: pick another'}</span></div>`;
  $('#log').textContent='Press Measure. Each press collapses the register to one outcome.';
@@ -450,18 +567,17 @@ function drawBefore(){
  x.fillStyle=css('--mute');x.font='12px Inter';x.textAlign='left';x.fillText('0',0,h-2);x.textAlign='right';x.fillText(`first ${span.toLocaleString('en-US')} of ${Q.toLocaleString('en-US')} values`,w,h-2);
  x.textAlign='left';x.fillStyle=ink;x.fillText(`work register read as ${modpow(a,x0,N)}: only x = ${x0}, ${x0+r}, ${x0+2*r}, … survive`,0,12);
 }
-function cf(num,den,maxD){const out=[];let a=num,b=den,h0=0,h1=1,k0=1,k1=0;while(b){const q=Math.floor(a/b);const h2=q*h1+h0,k2=q*k1+k0;if(k2>maxD)break;out.push([h2,k2]);[a,b]=[b,a-q*b];h0=h1;h1=h2;k0=k1;k1=k2}return out}
 function measure(){
  if(view!=='after'){view='after';$('#vb').setAttribute('aria-pressed',false);$('#va').setAttribute('aria-pressed',true);$('#phase').textContent='after'}
- const {N,a,Q,cdf}=st,u=Math.random();let lo=0,hi=Q-1;while(lo<hi){const m=(lo+hi)>>1;if(cdf[m]<u)lo=m+1;else hi=m}
- const c=lo;st.tries++;
- const conv=cf(c,Q,N);let r=null;
- for(const [,k] of conv){if(k>0&&modpow(a,k,N)===1){r=k;break}}
+ const {N,a,Q,cdf}=st,c=sample(cdf,Math.random());st.tries++;
+ const R=postprocess(c,Q,N,a),{conv,r}=R;
  let line=`#${st.tries}  c = ${c}   c/2^${st.t} ≈ ${(c/Q).toFixed(5)}\n   continued fraction → `+(conv.length?conv.map(([h,k])=>h+'/'+k).join(', '):'0')+'\n';
- if(c===0){line+='   c = 0 tells us nothing. Try again.'}
- else if(!r){line+='   no convergent gives a^d ≡ 1. Unlucky outcome.'}
- else if(r%2){line+=`   period ${r} is odd, so the trick fails for this a.`}
- else{const y=modpow(a,r/2,N);if(y===N-1){line+=`   ${a}^${r/2} ≡ −1 mod ${N}: no factor from this a.`}else{const f1=gcd(y-1,N),f2=gcd(y+1,N);line+=`   period ${r}: gcd(${a}^${r/2}−1, ${N}) = ${f1}, gcd(${a}^${r/2}+1, ${N}) = ${f2}\n   ✔ ${N} = ${f1} × ${N/f1}`;st.wins++;st.found=[f1,N/f1]}}
+ if(R.status==='zero')line+='   c = 0 tells us nothing. Try again.';
+ else if(R.status==='miss')line+='   no convergent gives a^d ≡ 1. Unlucky outcome.';
+ else if(R.status==='odd')line+=`   period ${r} is odd, so the trick fails for this a.`;
+ else if(R.status==='trivial')line+=`   d = ${r} is a multiple of the true period, and the gcd comes out trivial. Try again.`;
+ else if(R.status==='minus1')line+=`   ${a}^${r/2} ≡ −1 mod ${N}: no factor from this a.`;
+ else{const [f1,f2]=R.factors;line+=`   period ${r}: gcd(${a}^${r/2}−1, ${N}) = ${f1}, so ${N} = ${f1} × ${f2}\n   ✔ factored`;st.wins++;st.found=R.factors}
  st.logLines.unshift(line);if(st.logLines.length>40)st.logLines.pop();
  $('#log').textContent=st.logLines.join('\n\n');
  drawQ(c);updStats();
@@ -477,11 +593,7 @@ fillA();setup();
 const roShor=new ResizeObserver(()=>{drawPer();drawQ()});roShor.observe($('#cvQ'));
 
 /* ---------- Mosca ---------- */
-const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return s*y};
-const Phi=z=>.5*(1+erf(z/Math.SQRT2));
-const invPhi=p=>{let lo=-8,hi=8;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m}return(lo+hi)/2};
-const logn=(t1,p1,t2,p2)=>{const z1=invPhi(p1),z2=invPhi(p2),s=(Math.log(t2)-Math.log(t1))/(z2-z1),m=Math.log(t1)-s*z1;return t=>t<=0?0:Phi((Math.log(t)-m)/s)};
-const hot=logn(10,.49,15,.70),calm=logn(10,.28,15,.51);
+const hot=lognormalThrough(10,.49,15,.70),calm=lognormalThrough(10,.28,15,.51);
 const msvg=$('#moscaChart');
 function mosca(){
  const x=+$('#sx').value,y=+$('#sy').value,w=x+y;$('#ox').textContent=x;$('#oy').textContent=y;
@@ -522,7 +634,6 @@ $('#tbl tbody').innerHTML=TB.map(([n,u,a,c,q,s])=>`<tr><td><b>${n}</b></td><td>$
 
 /* ---------- LWE toy ---------- */
 const q=97,n=4,m=10;let lwe={};
-const inv=a=>modpow(((a%q)+q)%q,q-2,q);
 function newLwe(){
  const R=()=>Math.floor(Math.random()*q);
  const sec=Array.from({length:n},R),A=Array.from({length:m},()=>Array.from({length:n},R));
@@ -537,9 +648,7 @@ function drawLwe(){
  $('#lweTxt').textContent='Press Solve. Elimination uses the first 4 equations, then checks the answer against the other 6.';
 }
 function solveLwe(){
- const B=bvec(),M=lwe.A.slice(0,n).map((r,i)=>[...r,B[i].b]);
- for(let c=0;c<n;c++){let p=c;while(p<n&&M[p][c]%q===0)p++;if(p===n){$('#lweTxt').textContent='These four equations are degenerate. Press New secret.';return}[M[c],M[p]]=[M[p],M[c]];const iv=inv(M[c][c]);M[c]=M[c].map(v=>v*iv%q);for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];M[r]=M[r].map((v,k)=>((v-f*M[c][k])%q+q)%q)}}
- const got=M.map(r=>r[n]);let fit=0;for(let i=n;i<m;i++){const v=lwe.A[i].reduce((t,a,j)=>t+a*got[j],0)%q;if(v===B[i].b)fit++}
+ const B=bvec(),got=solveMod(lwe.A,B.map(e=>e.b),q);if(!got){$('#lweTxt').textContent='These four equations are degenerate. Press New secret.';return}let fit=0;for(let i=n;i<m;i++){const v=lwe.A[i].reduce((t,a,j)=>t+a*got[j],0)%q;if(v===B[i].b)fit++}
  const ok=got.every((v,i)=>v===lwe.sec[i]);
  $('#lweGot').textContent=got.join(', ');$('#lweGot').className=ok?'ok':'red';
  $('#lweTxt').textContent=ok?`Exact recovery, and all ${m-n} check equations agree. With no noise the lock is just algebra.`:`Wrong secret. It satisfies only ${fit} of the ${m-n} check equations: each tiny error was multiplied and spread across every number during elimination. An attacker can't tell which equations to trust, and searching gets hopeless as the secret grows.`;
@@ -554,6 +663,17 @@ $('#btcBar').innerHTML=`<div style="display:flex;height:44px;border:2px solid #e
 const RACE=[['Google Quantum AI design, under 500k qubits',8,'minutes'],['Alice & Bob, about 30k cat qubits',62,'about 1 hour'],['Cain et al. neutral atoms, 26k qubits',14400,'about 10 days'],['IonQ trapped ions, 19,397 qubits',37440,'about 26 days']];
 const lg=m=>Math.log10(m),lmax=lg(60*24*60);
 $('#raceBars').innerHTML=`<div style="position:relative;margin-top:10px">${RACE.map(([t,m,l])=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${t}</span><b class="${m<10?'red':''}">${l}</b></div><div class="bar" style="background:#262b30"><i class="${m<10?'r':''}" style="width:${lg(m)/lmax*100}%;background:${m<10?'var(--red)':'#eef1f3'}"></i><i style="left:${lg(10)/lmax*100}%;width:0;inset-block:-4px;border-left:3px solid var(--red);background:none"></i></div></div>`).join('')}<p class="note" style="margin-top:4px">Log scale from 1 minute to 60 days. Red tick: one 10-minute block. The Google figure is stated only as "minutes"; it is drawn at 8.</p></div>`;
+
+/* ---------- what to do ---------- */
+const TODO=[
+ ['Everyone','Keep browsers, phones and operating systems updated','Current Chrome, Edge and Firefox already negotiate hybrid post-quantum key exchange (X25519 + ML-KEM) with sites that support it; updates are how you get it.'],
+ ['Anyone running servers','Turn on hybrid key exchange for TLS and SSH','OpenSSL 3.5 and later ship ML-KEM; OpenSSH 10 uses post-quantum key exchange by default; big CDNs already offer it. This closes the record-now, decrypt-later hole for new traffic.'],
+ ['Security teams','Inventory where RSA and elliptic curves live, and rank by secrecy lifetime','Use the calculator above: data that must stay secret past the mid-2030s is exposed today. Start with VPNs, internal service links and backups.'],
+ ['Security teams','Use AES-256 for anything stored long-term','Grover\'s algorithm halves symmetric key strength at most, and that bound is proven; 256-bit keys keep a 128-bit margin.'],
+ ['Architects','Plan the signature and certificate switch, and build for swapping algorithms','ML-DSA and SLH-DSA signatures are standardised but larger; NIST plans to deprecate quantum-vulnerable algorithms by 2030 and disallow them by 2035.'],
+ ['Bitcoin holders','Don\'t reuse addresses, and keep savings on outputs whose public key has never appeared on chain','Coins behind an exposed key are the first a code-breaking machine could take; protocol upgrades (BIP 360/361) are still proposals.']
+];
+$('#todoList').innerHTML=TODO.map(([who,what,why],i)=>`<div style="display:grid;grid-template-columns:minmax(0,3em) minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)"><b style="font:700 32px/1 'Inter Tight',sans-serif;color:${i<2?'var(--red)':'var(--ink)'}">${i+1}</b><div><span class="tag">${who}</span><h3 style="margin:6px 0 2px">${what}</h3><p style="margin:0">${why}</p></div></div>`).join('');
 
 /* ---------- timeline ---------- */
 const TL=[
@@ -574,8 +694,7 @@ $('#tl').innerHTML=TL.map(([y,d,t])=>`<div style="display:grid;grid-template-col
 
 /* ---------- cost chart ---------- */
 const csvg=$('#costChart');
-const Lc=b=>{const l=b*Math.LN2;return 1.923*Math.cbrt(l)*Math.pow(Math.log(l),2/3)};
-const clsY=b=>2700*Math.exp(Lc(b)-Lc(829))/1e6, qY=b=>(5/365)*(b/2048)**3;
+const clsY=b=>classicalYears(b),qY=quantumYears;
 function drawCost(){
  const W=csvg.clientWidth;if(W<50)return;const H=300,L=80,R=12,T=12,B=30,b0=512,b1=4096,ymin=-5,ymax=21;
  const X=b=>L+(b-b0)/(b1-b0)*(W-L-R),Y=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);

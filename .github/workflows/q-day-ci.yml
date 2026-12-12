@@ -1,0 +1,26 @@
+name: Q-Day countdown CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["q-day/**", ".github/workflows/q-day-ci.yml"]
+  pull_request:
+    paths: ["q-day/**", ".github/workflows/q-day-ci.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: q-day
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/build.mjs --check
+      - run: node --test test/*.test.cjs

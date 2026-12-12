@@ -163,6 +163,10 @@ footer{background:var(--volt);color:#111}
 .pf p{font-size:16px}
 .pf .pv{background:var(--zone);border-radius:10px;padding:12px 14px;font-size:15px;margin:0}
 .pf .pv b{font-family:'IBM Plex Mono',monospace;font-weight:600}
+.rel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:18px}
+.rc{display:block;text-decoration:none;border:2px solid var(--ink);border-radius:14px;padding:18px;min-height:44px}
+.rc:hover,.rc:focus-visible{background:var(--volt);color:#111;border-color:var(--volt)}
+.rc p{margin:0;color:inherit;opacity:.8;font-size:15px}
 @media(prefers-reduced-motion:no-preference){.sc .b i,.receipt .bar{transition:width .35s ease}}
 </style>
 </head>
@@ -194,7 +198,7 @@ footer{background:var(--volt);color:#111}
 </div>
 </div>
 </section>
-<nav class="snav scroll" aria-label="Sections"><a href="#agents">Agents</a><a href="#future">2030</a><a href="#everyday">Everyday terms</a><a href="#shrink">Shrink it</a><a href="#at-scale">At scale</a><a href="#disclosures">Disclosures</a><a href="#precision">Precision</a><a href="#method">Method</a></nav>
+<nav class="snav scroll" aria-label="Sections"><a href="#agents">Agents</a><a href="#future">2030</a><a href="#everyday">Everyday terms</a><a href="#shrink">Shrink it</a><a href="#at-scale">At scale</a><a href="#disclosures">Disclosures</a><a href="#precision">Precision</a><a href="#method">Method</a><a href="#related">More</a></nav>
 
 <section class="band" id="agents">
 <div class="wrap">
@@ -330,6 +334,17 @@ footer{background:var(--volt);color:#111}
 
 <div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mT"><h3 id="mT">Your share image</h3><p class="note">Right-click or long-press the image to save or share it.</p><img id="shareImg" alt="Share card summarising your yearly AI energy use"><div class="actions"><button id="mClose">Close</button></div></div></div>
 <a class="mini" id="mini" href="#side"><span id="miniT"></span><span>See receipt</span></a>
+<section class="band" id="related">
+<div class="wrap">
+<h2>More from the same workshop</h2>
+<div class="rel">
+<a class="rc" data-gh="../scrap-desk/" href="https://claude.ai/artifact/RS2ymAQ5LKgsExEgk5zg17"><h3>Scrap desk</h3><p>What the AI build-out leaves behind: retired GPU servers, copper and the scrap stream they feed.</p></a>
+<a class="rc" data-gh="../crowded-orbit/" href="https://claude.ai/artifact/2TnVxSK9wgLs6yNsiWGAT8"><h3>Crowded orbit</h3><p>The satellites that carry the internet, the junk around them, and what happens when they collide.</p></a>
+<a class="rc" data-gh="../q-day/" href="https://claude.ai/artifact/Cd2UnSS45KAPBkQVt8vrB2"><h3>Q-Day countdown</h3><p>The other computing race of 2026: when quantum machines could break today&rsquo;s encryption.</p></a>
+</div>
+</div>
+</section>
+
 <footer class="band"><div class="wrap"><p style="margin:0">Built December 2026. Numbers are estimates for curiosity and planning, not an audit.</p></div></footer>
 
 <script>
@@ -552,6 +567,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&
 $('reset').addEventListener('click',()=>{snap(true);S=JSON.parse(JSON.stringify(DEF));sync();render()});
 $('copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(lastText);b.textContent='Copied'}catch(err){b.textContent='Copy blocked'}setTimeout(()=>b.textContent='Copy receipt',1600)});
 sync();render();fromHash();
+if(/github\.io$/.test(location.hostname))document.querySelectorAll('[data-gh]').forEach(x=>x.href=x.dataset.gh);
 const t0=performance.now(), W25=485e9/8760; // kWh per hour at 2025 rate
 function tick(){const sec=(performance.now()-t0)/1000, used=W25*sec/3600, you=Math.max(curTot,1e-6), per=you/(W25/3600);
  $('tick').innerHTML=`Since you opened this page, the world\u2019s data centres have used <b>${Math.round(used).toLocaleString('en-US')} kWh</b><span>Your whole year of AI is ${per<1?(per*1000<1?'under a millisecond':Math.round(per*1000)+' milliseconds'):fmt(per)+' seconds'} of that.</span>`}

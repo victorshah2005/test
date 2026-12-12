@@ -1,0 +1,26 @@
+name: Scrap desk CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["scrap-desk/**", ".github/workflows/scrap-desk-ci.yml"]
+  pull_request:
+    paths: ["scrap-desk/**", ".github/workflows/scrap-desk-ci.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: scrap-desk
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: sh build.sh --check
+      - run: node --test src/model.test.js

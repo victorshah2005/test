@@ -132,3 +132,34 @@ test('median handles odd and even lengths and does not mutate input', () => {
   assert.deepEqual(x, [3, 1, 2]);
   assert.equal(S.median([4, 1, 3, 2]), 2.5);
 });
+
+test('ncdf matches known values', () => {
+  near(S.ncdf(0), 0.5, 1e-7);
+  near(S.ncdf(1.959964), 0.975, 1e-6);
+  near(S.ncdf(-1), 0.158655, 1e-6);
+});
+
+test('hold: with no drift and no cost, waiting wins slightly less than half the time', () => {
+  const r = S.hold({ value: 1000, days: 20, sigma: 0.3, mu: 0, costPerDay: 0 });
+  assert.ok(r.pWin < 0.5 && r.pWin > 0.45);
+  near(r.expected, 1000);
+});
+
+test('hold: closed form agrees with a seeded Monte Carlo', () => {
+  const p = { value: 800, days: 15, sigma: 0.35, mu: 0.1, costPerDay: 2 };
+  const r = S.hold(p), rand = S.rng(11), t = p.days / 252, n = 200000;
+  let win = 0;
+  for (let i = 0; i < n; i++) {
+    const v = p.value * Math.exp((p.mu - p.sigma ** 2 / 2) * t + p.sigma * Math.sqrt(t) * S.normal(rand)) - p.days * p.costPerDay;
+    if (v > p.value) win++;
+  }
+  near(win / n, r.pWin, 0.005);
+});
+
+test('hold: costs lower the win probability and zero days returns the value', () => {
+  const a = S.hold({ value: 500, days: 10, sigma: 0.3, mu: 0, costPerDay: 0 });
+  const b = S.hold({ value: 500, days: 10, sigma: 0.3, mu: 0, costPerDay: 3 });
+  assert.ok(b.pWin < a.pWin);
+  const z = S.hold({ value: 500, days: 0, sigma: 0.3, mu: 0, costPerDay: 3 });
+  near(z.p50, 500);
+});

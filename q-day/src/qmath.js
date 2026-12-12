@@ -54,6 +54,20 @@ const QM = (() => {
     return out;
   }
 
+  // Shor's reduction needs an odd N with at least two distinct prime factors; the page also caps N for speed.
+  function checkN(N, max = 1023) {
+    if (!Number.isInteger(N) || N < 15 || N > max) return { ok: false, reason: `Pick a whole number from 15 to ${max}.` };
+    if (N % 2 === 0) return { ok: false, reason: 'Even numbers have the factor 2 already: pick an odd one.' };
+    let p = 0;
+    for (let d = 3; d * d <= N; d += 2) if (N % d === 0) { p = d; break; }
+    if (!p) return { ok: false, reason: `${N} is prime: there is nothing to factor.` };
+    let m = N; while (m % p === 0) m /= p;
+    if (m === 1) return { ok: false, reason: `${N} is a power of ${p}: Shor's trick needs two different prime factors.` };
+    return { ok: true };
+  }
+  // Distance between two residues on the circle mod q.
+  const modDist = (x, y, q) => { const d = (((x - y) % q) + q) % q; return Math.min(d, q - d); };
+
   /* ---------- Shor: exact outcome distribution ---------- */
   // After the work register is read, the counting register holds x0, x0+r, ...; the QFT turns each comb
   // into a geometric series: |sum_{k<m} e^{i k th}|^2 = sin^2(m th/2)/sin^2(th/2), th = 2 pi c r / Q.
@@ -97,7 +111,7 @@ const QM = (() => {
     const f1 = gcd(y - 1, N);
     // A convergent can land on a multiple of the true period; then y can be 1 and the gcd is trivial.
     if (f1 === 1 || f1 === N) return { conv, r, y, status: 'trivial' };
-    return { conv, r, y, status: 'ok', factors: [f1, N / f1] };
+    return { conv, r, y, status: 'ok', factors: [Math.min(f1, N / f1), Math.max(f1, N / f1)] };
   }
   // Exact probability that one shot ends with the factors.
   function successProb(N, a, D) {
@@ -149,6 +163,6 @@ const QM = (() => {
     return M.map(r => r[n]);
   }
 
-  return { fit, anchor, crossOf, crossRange, gcd, modpow, order, cf, shorDist, shorDistBrute, postprocess, successProb, sample, cumulative, Phi, invPhi, lognormalThrough, surfaceCode, nfsExp, classicalYears, quantumYears, solveMod };
+  return { checkN, modDist, fit, anchor, crossOf, crossRange, gcd, modpow, order, cf, shorDist, shorDistBrute, postprocess, successProb, sample, cumulative, Phi, invPhi, lognormalThrough, surfaceCode, nfsExp, classicalYears, quantumYears, solveMod };
 })();
 if (typeof module !== 'undefined') module.exports = QM;

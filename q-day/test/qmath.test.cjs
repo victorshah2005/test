@@ -112,3 +112,16 @@ test('elimination solves noiseless equations mod q and fails on singular ones', 
   }
   assert.equal(QM.solveMod([[1, 2], [2, 4]], [0, 0], 97), null);
 });
+
+test('choosing N for Shor', () => {
+  assert.ok(QM.checkN(91).ok); assert.ok(QM.checkN(1023).ok); assert.ok(QM.checkN(15).ok);
+  for (const bad of [13, 97, 1021, 27, 125, 343, 92, 14, 1025, 91.5]) assert.equal(QM.checkN(bad).ok, false, `N=${bad}`);
+  assert.match(QM.checkN(27).reason, /power of 3/);
+  assert.match(QM.checkN(97).reason, /prime/);
+});
+
+test('modular distance wraps around', () => {
+  assert.equal(QM.modDist(1, 96, 97), 2);
+  assert.equal(QM.modDist(50, 2, 97), 48);
+  assert.equal(QM.modDist(5, 5, 97), 0);
+});

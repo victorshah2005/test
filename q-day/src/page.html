@@ -145,11 +145,12 @@ footer li{margin:4px 0}
 <div class="grid2" style="margin-top:18px">
 <div class="card">
 <div class="ctl">
-<label for="selN" style="display:inline">Number <i>N</i></label>
-<select id="selN"></select>
+<label for="selN" style="display:inline">Number <i>N</i> (odd, up to 1,023)</label>
+<input id="selN" type="number" inputmode="numeric" min="15" max="1023" step="2" value="91" list="nList" style="font:600 16px Inter,sans-serif;min-height:44px;width:6.5em;padding:8px 10px;border:2px solid var(--ink);background:var(--panel);color:var(--ink)"><datalist id="nList"></datalist>
 <label for="selA" style="display:inline">base <i>a</i></label>
 <select id="selA"></select>
 </div>
+<p class="note bad" id="nMsg" role="status" style="margin:0 0 6px"></p>
 <h3>1. The pattern hidden in <i>a<sup>x</sup></i> mod <i>N</i></h3>
 <canvas id="cvPer" height="120" aria-label="Values of a to the x mod N, repeating with the period"></canvas>
 <p class="note" id="perTxt"></p>
@@ -368,7 +369,7 @@ lam();
 /* ---------- Shor ---------- */
 const NS=[15,21,33,35,39,51,55,57,65,77,85,91,95,119,133,143,161,187,209,221,247,299,391,437,551,667,899,943];
 const selN=$('#selN'),selA=$('#selA');
-selN.innerHTML=NS.map(n=>`<option value="${n}">${n}</option>`).join('');
+$('#nList').innerHTML=NS.map(n=>`<option value="${n}"></option>`).join('');
 selN.value='91';
 let st={};
 function fillA(){
@@ -397,13 +398,13 @@ let view='after';
 function drawQ(mark){
  if(view==='before')return drawBefore();
  const cv=$('#cvQ'),[x,w,h]=dpr(cv),{Q,P,r}=st;x.clearRect(0,0,w,h);
- const bins=Math.min(Q,Math.floor(w/2)),per=Q/bins,B=new Float64Array(bins);
- for(let c=0;c<Q;c++){const b=Math.min(bins-1,Math.floor(c/per));B[b]+=P[c]}
+ const span=r>40?Math.min(Q,Math.round(16*Q/r)):Q,bins=Math.min(span,Math.floor(w/2)),per=span/bins,B=new Float64Array(bins);
+ for(let c=0;c<span;c++){const b=Math.min(bins-1,Math.floor(c/per));B[b]+=P[c]}
  let mx=0;for(const v of B)mx=Math.max(mx,v);
  const ink=css('--ink'),red=css('--red'),bw=w/bins;
  x.fillStyle=ink;for(let i=0;i<bins;i++){const bh=B[i]/mx*(h-22);x.fillRect(i*bw,h-16-bh,Math.max(1,bw-(bins<200?1:0)),bh)}
- x.fillStyle=css('--mute');x.font='12px Inter';x.fillText('0',0,h-2);x.textAlign='right';x.fillText((Q-1).toLocaleString('en-US'),w,h-2);x.textAlign='center';x.fillText('measured value c',w/2,h-2);
- if(mark!=null){const px=(mark/Q)*w;x.strokeStyle=red;x.lineWidth=2;x.beginPath();x.moveTo(px,0);x.lineTo(px,h-16);x.stroke();x.fillStyle=red;x.textAlign=px>w-60?'right':'left';x.fillText('c = '+mark,px+(px>w-60?-4:4),12)}
+ x.fillStyle=css('--mute');x.font='12px Inter';x.fillText('0',0,h-2);x.textAlign='right';x.fillText((span-1).toLocaleString('en-US'),w,h-2);x.textAlign='center';x.fillText(span<Q?`zoomed: first 16 of ${r} peaks`:'measured value c',w/2,h-2);
+ if(mark!=null&&mark<span){const px=(mark/span)*w;x.strokeStyle=red;x.lineWidth=2;x.beginPath();x.moveTo(px,0);x.lineTo(px,h-16);x.stroke();x.fillStyle=red;x.textAlign=px>w-60?'right':'left';x.fillText('c = '+mark,px+(px>w-60?-4:4),12)}
 }
 function drawBefore(){
  const cv=$('#cvQ'),[x,w,h]=dpr(cv),{Q,r,N,a}=st;x.clearRect(0,0,w,h);
@@ -429,7 +430,7 @@ function measure(){
  drawQ(c);updStats();
 }
 function updStats(){$('#mStat').innerHTML=`<div><b>${st.tries}</b><span>measurements</span></div><div><b class="${st.wins?'ok':''}">${st.wins}</b><span>gave the factors</span></div><div><b>${st.found?st.found.join(' × '):'—'}</b><span>result</span></div>`}
-selN.addEventListener('change',()=>{fillA();setup()});selA.addEventListener('change',setup);
+selN.addEventListener('change',()=>{const v=QM.checkN(+selN.value);$('#nMsg').textContent=v.ok?'':v.reason;if(v.ok){fillA();setup()}});selA.addEventListener('change',setup);
 $('#btnMeasure').addEventListener('click',measure);
 $('#btn20').addEventListener('click',()=>{for(let i=0;i<20;i++)measure()});
 $('#btnClear').addEventListener('click',setup);
@@ -497,7 +498,8 @@ function solveLwe(){
  const B=bvec(),got=solveMod(lwe.A,B.map(e=>e.b),q);if(!got){$('#lweTxt').textContent='These four equations are degenerate. Press New secret.';return}let fit=0;for(let i=n;i<m;i++){const v=lwe.A[i].reduce((t,a,j)=>t+a*got[j],0)%q;if(v===B[i].b)fit++}
  const ok=got.every((v,i)=>v===lwe.sec[i]);
  $('#lweGot').textContent=got.join(', ');$('#lweGot').className=ok?'ok':'red';
- $('#lweTxt').textContent=ok?`Exact recovery, and all ${m-n} check equations agree. With no noise the lock is just algebra.`:`Wrong secret. It satisfies only ${fit} of the ${m-n} check equations: each tiny error was multiplied and spread across every number during elimination. An attacker can't tell which equations to trust, and searching gets hopeless as the secret grows.`;
+ const off=got.map((v,i)=>QM.modDist(v,lwe.sec[i],q)),emax=+$('#sn').value;
+ $('#lweTxt').textContent=ok?`Exact recovery, and all ${m-n} check equations agree. With no noise the lock is just algebra.`:`Wrong secret: the four answers are off by ${off.join(', ')} (out of 97), from errors no bigger than ±${emax}. It satisfies only ${fit} of the ${m-n} check equations: each tiny error was multiplied and spread across every number during elimination. An attacker can't tell which equations to trust, and searching gets hopeless as the secret grows.`;
 }
 $('#sn').addEventListener('input',drawLwe);$('#lweNew').addEventListener('click',newLwe);$('#lweSolve').addEventListener('click',solveLwe);
 newLwe();

@@ -15,6 +15,7 @@ Scrap desk is a single-page tool for someone entering the scrap metal business:
 | Teardown | How much metal, by grade, is in a 2011-era car or a GPU server? |
 | Identify a grade | What grade is this piece of metal, and what should I fix before selling? |
 | Strip or sell | Is stripping insulated wire worth my time? |
+| Sell or wait | What are the odds that holding copper for N days beats selling now? |
 | Yard simulator | Would a small yard make money this month, and how risky is it? |
 | Market, future, trade talk, rules | Context: prices, tariffs, demand drivers, vocabulary, regulation |
 
@@ -34,7 +35,8 @@ scrap-desk/
 Run it:
 
 ```sh
-node --test src/model.test.js   # 17 tests
+node --test src/model.test.js   # 21 tests
+./build.sh --check              # fails if index.html is stale (CI runs both)
 ./build.sh                      # regenerate index.html
 open index.html                 # or double-click it
 ```
@@ -88,7 +90,22 @@ The random generator is **seeded** (`mulberry32`), so the same inputs always giv
 
 ### realisedVol
 
-Copper volatility comes from the last 10 COMEX closes: log returns, sample standard deviation, times sqrt(252) trading days. Nine returns is a tiny sample, and the page says so.
+Copper volatility comes from the last 30 COMEX closes (2 Nov to 11 Dec 2026): log returns, sample standard deviation, times sqrt(252) trading days. 29 returns is still a small sample, and that window includes a sharp sell-off, so treat the number as rough.
+
+### hold (sell now or wait)
+
+Under geometric Brownian motion the log of the price after `t` years is normal with mean `(mu - sigma^2/2) t` and standard deviation `sigma sqrt(t)`. Holding wins when `value x e^X - cost > value`, i.e. `X > ln(1 + cost/value)`, so
+
+```
+P(win) = 1 - Phi((ln(1 + cost/value) - (mu - sigma^2/2) t) / (sigma sqrt(t)))
+```
+
+`Phi` is the normal CDF, computed with the Abramowitz-Stegun erf approximation (`ncdf`). Two things worth explaining in an interview:
+
+- With no drift and no cost, P(win) is slightly **under** 50%: the median of a log-normal is below its mean, because of the `- sigma^2/2` term.
+- A test checks the closed form against a 200,000-path seeded Monte Carlo. Checking an analytic answer against a simulation (and vice versa) is a good habit.
+
+The model's honest weakness is fat tails: real copper had a -5.2% day on 18 Nov 2026, which GBM at this volatility treats as rare.
 
 ### sensitivity
 
@@ -136,6 +153,7 @@ Every market number on the page has a source listed at the bottom, with a date. 
 6. How would you scale this to many yards and users? (Backend for prices and accounts, per-yard price sheets, history in a database.)
 7. Why does the tornado chart show steel spread and steel price with identical bars? (Both enter the margin as a product, so a 10% change in either has the same effect.)
 8. Walk through how a change in the COMEX box reaches the ticket. (Input event -> `onAnchor` -> new `A` -> each draw function calls `S.price` with `A`.)
+9. Why is the chance that waiting wins below 50% even with no costs? (Log-normal median < mean.)
 
 **About the business**
 
@@ -154,7 +172,7 @@ Do these without AI help first; they are sized from 30 minutes to a weekend.
 1. **Add a grade.** Add "Lead-acid batteries" with a fixed price. Add it to the identifier tree. Write a test that it reprices correctly (it shouldn't move with COMEX).
 2. **Show a payout for each yard.** Let the user enter two yards' price sheets and show which one pays more for this load, after the drive.
 3. **Better pricing model.** Change `price` to `a x anchor - b` (a percentage plus a fixed cost per pound). Calibrate `a` and `b` from two days of prices. Write tests. Explain when it matters.
-4. **Longer volatility.** Paste 60 days of COMEX closes and compare the volatility estimate with the 10-day one. Plot a rolling 20-day volatility.
+4. **Longer volatility.** Paste 120 days of COMEX closes and compare the volatility estimate with the 10-day one. Plot a rolling 20-day volatility.
 5. **Hedge the yard.** Add a "hedged %" input to the yard simulator: that share of non-ferrous inventory is sold forward, so price moves on it are cancelled. Show how the loss probability changes.
 6. **CSV export.** Add a button that builds the ticket as CSV and shows it in a text box to copy.
 7. **Command-line version.** Write `cli.js` that reads a load from a JSON file and prints the ticket using `model.js` unchanged. This proves the separation works.

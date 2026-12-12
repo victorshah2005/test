@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI energy receipt</title>
-<meta name="claude:search" content="An interactive calculator with a live data-centre energy ticker that prints an itemised receipt of the electricity, carbon and water behind a person's daily AI use, from quick chats to image, video and coding-agent sessions. Set how much you use each kind of AI task, pick your power grid, and see the yearly total compared with household energy, EV miles and whole countries. Bright high-voltage yellow page with a paper receipt; also called an AI carbon footprint calculator or AI energy meter.">
+<meta name="claude:search" content="An interactive calculator with a live data-centre energy ticker, undo, uncertainty ranges that prints an itemised receipt of the electricity, carbon and water behind a person's daily AI use, from quick chats to image, video and coding-agent sessions. Set how much you use each kind of AI task, pick your power grid, and see the yearly total compared with household energy, EV miles and whole countries. Bright high-voltage yellow page with a paper receipt; also called an AI carbon footprint calculator or AI energy meter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
@@ -37,6 +37,7 @@ a{color:inherit}
 .panel{background:#111;color:#f6f3e4;border-radius:14px;padding:clamp(16px,2.4vw,26px)}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 button,select{font:inherit;font-size:16px;min-height:44px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;padding:6px 16px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
 button[aria-pressed=true]{background:var(--volt);color:#111;border-color:var(--volt)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:4px 14px;align-items:center;padding:9px 0;border-top:1px solid #2e2d28}
@@ -188,7 +189,7 @@ footer{background:var(--volt);color:#111}
   <div class="side" id="side">
     <div class="receipt" id="receipt"></div>
     <p class="sr" id="live" aria-live="polite"></p>
-    <div class="actions"><button id="share">Make share image</button><button id="copy">Copy receipt</button><button id="reset">Reset</button></div>
+    <div class="actions"><button id="share">Make share image</button><button id="copy">Copy receipt</button><button id="undo" disabled>Undo</button><button id="reset">Reset</button></div>
   </div>
 </div>
 </div>
@@ -372,7 +373,7 @@ try{S=JSON.parse(localStorage.getItem('aimeter1'))}catch(e){}
 if(!S||!S.v)S=JSON.parse(JSON.stringify(DEF));
 if(!S.my)S.my={};if(!S.w)S.w='site';if(S.pr==null)S.pr=0.17;if(!S.e)S.e=2.5;if(!S.g)S.g=3;
 $('presets').innerHTML=P.map((p,i)=>`<button data-p="${i}">${p.n}</button>`).join('');
-$('rows').innerHTML=T.map(t=>`<div class="row"><label for="n-${t.k}">${t.n}<small>${t.d} · a day</small></label><input type="number" id="n-${t.k}" min="0" max="${t.max*5}" step="1" inputmode="numeric"><input type="range" id="r-${t.k}" min="0" max="${t.max}" step="1" aria-label="${t.n} per day"></div>`).join('');
+$('rows').innerHTML=T.map(t=>`<div class="row"><label for="n-${t.k}">${t.n}<small>${t.d} · a day</small></label><input type="number" id="n-${t.k}" min="0" max="${t.max*5}" step="1" inputmode="numeric"><input type="range" id="r-${t.k}" min="0" max="${t.max}" step="1" aria-label="${t.n} per day" aria-valuetext=""></div>`).join('');
 $('days').innerHTML=[1,2,3,4,5,6,7].map(d=>`<option value="${d}">${d} day${d>1?'s':''}</option>`).join('');
 $('grid').innerHTML=G.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');
 
@@ -404,7 +405,7 @@ function drawF(){
  $('f30s').textContent=r>1.05?`${fmt(r)} times your 2026 receipt: rising use outruns efficiency.`:r<.95?`${r<.01?'Under 1%':Math.round(r*100)+'%'} of your 2026 receipt: efficiency outruns rising use.`:'About the same as today: the two forces cancel out.';
 }
 const fro=new ResizeObserver(()=>drawF());fro.observe($('fchart'));
-document.querySelector('.fsc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.e=+b.dataset.e;S.g=+b.dataset.g;sync();render()});
+document.querySelector('.fsc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;snap(true);S.e=+b.dataset.e;S.g=+b.dataset.g;sync();render()});
 function scen(){document.querySelectorAll('.fsc button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.e===S.e&&+b.dataset.g===S.g)))}
 function val(t){return S.est==='my'?(S.my[t.k]>0?S.my[t.k]:t.ref):t[S.est]}
 $('own').innerHTML=T.map(t=>`<div class="or"><label for="my-${t.k}">${t.n} <small class="note">(reference ${t.ref} Wh)</small></label><input type="number" id="my-${t.k}" min="0" step="any" inputmode="decimal"></div>`).join('');
@@ -425,9 +426,12 @@ function proof(items,tlo,thi,mc){
  const sq=Math.sqrt(R);set('pv4',`For you, \u221aR = <b>${sq.toFixed(2)}</b>: the centre is about ${kwh(Math.sqrt(tlo*thi))}, and the truth could be ${sq.toFixed(1)} times higher or lower. ${sq>1.1?'Only the first digit of your total is solid.':'Your total is unusually well pinned down.'}`);
 }
 let rq=0;function req(){if(!rq)rq=setTimeout(()=>{rq=0;render()},16)}
-function save(){try{localStorage.setItem('aimeter1',JSON.stringify(S))}catch(e){}}
+let H=[],prev=null,lastSnap=0;
+function snap(force){const now=Date.now();if(prev&&(force||now-lastSnap>800)){if(H[H.length-1]!==prev)H.push(prev);if(H.length>60)H.shift()}lastSnap=now;$('undo').disabled=!H.length}
+function undo(){if(!H.length)return;S=JSON.parse(H.pop());prev=null;sync();render();$('undo').disabled=!H.length}
+function save(){prev=JSON.stringify(S);try{localStorage.setItem('aimeter1',prev)}catch(e){}}
 function sync(){
- T.forEach(t=>{$('n-'+t.k).value=S.v[t.k]||0;$('r-'+t.k).value=Math.min(S.v[t.k]||0,t.max)});
+ T.forEach(t=>{const v=S.v[t.k]||0;$('n-'+t.k).value=v;const r=$('r-'+t.k);r.value=Math.min(v,t.max);r.setAttribute('aria-valuetext',v+' a day')});
  $('eff').value=S.e;$('gro').value=S.g;$('effV').textContent=S.e+'\u00d7';$('groV').textContent=S.g+'\u00d7';
  T.forEach(t=>{$('my-'+t.k).value=S.my[t.k]??t.ref});
  $('days').value=S.d;$('est').value=S.est;$('grid').value=S.grid;$('wat').value=S.w;if(document.activeElement!==$('price'))$('price').value=S.pr;
@@ -486,6 +490,7 @@ function render(){
  save();
 }
 document.addEventListener('input',e=>{
+ if(e.target.id&&e.target.closest('.panel,.fctl,.own'))snap();
  const id=e.target.id; if(!id)return;
  const m=id.match(/^[nr]-(\w+)$/);
  const my=id.match(/^my-(\w+)$/);
@@ -501,11 +506,11 @@ document.addEventListener('input',e=>{
  else return;
  sync();req();
 });
-function usePreset(i){const p=P[i];S.v={...p.v};S.d=p.d;S.p=i;sync();render()}
+function usePreset(i){snap(true);const p=P[i];S.v={...p.v};S.d=p.d;S.p=i;sync();render()}
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;usePreset(+b.dataset.p);try{history.replaceState(null,'','#'+SL[+b.dataset.p])}catch(err){}});
 function fromHash(){const i=SL.indexOf(location.hash.slice(1));if(i>=0)usePreset(i)}
 window.addEventListener('hashchange',fromHash);
-$('grids').addEventListener('click',e=>{const b=e.target.closest('.gr');if(!b)return;S.grid=b.dataset.g;sync();render()});
+$('grids').addEventListener('click',e=>{const b=e.target.closest('.gr');if(!b)return;snap(true);S.grid=b.dataset.g;sync();render()});
 let curItems=[],curCo2=0,curGrid='';
 async function shareImg(){
  try{await document.fonts.ready}catch(e){}
@@ -542,7 +547,9 @@ function stepStory(){const [p,t]=STORY[sI];usePreset(p);$('cap').textContent=`${
  if(sI<STORY.length)sT=setTimeout(stepStory,matchMedia('(prefers-reduced-motion: reduce)').matches?7000:4500);else{sT=null;$('play').textContent='Play again'}}
 $('play').addEventListener('click',()=>{if(sT){stopStory();return}sI=0;$('play').textContent='Stop';stepStory()});
 $('presets').addEventListener('click',()=>{if(sT)stopStory()},true);
-$('reset').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(DEF));sync();render()});
+$('undo').addEventListener('click',undo);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&H.length){e.preventDefault();undo()}});
+$('reset').addEventListener('click',()=>{snap(true);S=JSON.parse(JSON.stringify(DEF));sync();render()});
 $('copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(lastText);b.textContent='Copied'}catch(err){b.textContent='Copy blocked'}setTimeout(()=>b.textContent='Copy receipt',1600)});
 sync();render();fromHash();
 const t0=performance.now(), W25=485e9/8760; // kWh per hour at 2025 rate

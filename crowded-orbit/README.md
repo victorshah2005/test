@@ -15,6 +15,7 @@
 - **Break something.** Trigger a collision (or replay 2007 Fengyun-1C and 2009 Iridium–Cosmos) and watch the cloud spread into a ring and then, through J2 precession, a shell around the planet. Each fragment gets its own drag lifetime, so a cloud at 550 km thins out and falls back within years while one at 865 km lingers.
 - **Your sky.** Pick a city to see what is overhead right now, or open the all-sky "long exposure" view to see why dusk and dawn are the worst times for telescopes.
 - **Show the future.** Add every filed megaconstellation (+59,000 satellites) or ESA's 1.5 million untracked 1–10 cm fragments.
+- **Stop all steering.** The CRASH Clock (Thiele et al. 2025) recomputed from this page's catalogue with the paper's 10-5-10 cross-sections: 2.9 days against the published 2.5 days for May 2026, and about 6 hours with every filed plan. One button plays the wait out on the globe and sets off a collision at an exponentially drawn time, in a shell drawn by its share of the rate.
 - **Plan your own satellite.** Pick a height, size, mission length and whether it has thrusters. It computes the sun-synchronous tilt from J2, dodges per year, the odds of a hit it can't dodge (including the dead drift down), natural decay time, the deorbit burn and propellant from the rocket equation, checks the FCC 5-year rule, and draws the orbit in gold on the globe.
 - **Play 200 years forward.** A shell model of the Kessler syndrome with launch rate, disposal, collision avoidance, debris removal and solar activity sliders, plus a 30-run Monte Carlo uncertainty band and a "what would it take?" solver (both in a Web Worker) that bisects for the disposal rate or tow-truck count that holds the junk population steady.
 
@@ -32,7 +33,7 @@
 cd crowded-orbit
 npm install
 npm run dev        # http://localhost:5173 with hot reload
-npm test           # 105 unit tests (Vitest)
+npm test           # 111 unit tests (Vitest)
 npm run build      # dist/index.html, one self-contained ~112 KB file
 ```
 

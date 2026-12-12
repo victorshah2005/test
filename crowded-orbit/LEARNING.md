@@ -407,12 +407,13 @@ Prove the GPU and CPU agree on where a dot is.
 - Add it as a separate `npm run test:e2e` and a CI job.
 - **You'll learn:** how the projection maps km to pixels, `readPixels`, end-to-end testing of graphics.
 
-### Exercise 5: Move the Monte Carlo into a Web Worker (architecture, medium)
+### Exercise 5: Move the deterministic run into the worker too (architecture, medium)
 
-- Create `src/sim/worker.js` that imports `stochasticRun` and `summarise`, receives `{params, count}` and posts back the summary. Vite supports `new Worker(new URL("./worker.js", import.meta.url), { type: "module" })`.
-- Replace `runEnsembleAsync` in `ui/sandbox.js`. Keep cancellation: terminate the old worker (or tag messages with a request id and ignore stale ones).
-- Raise the run count to 200 and measure: does the UI stay at 60 fps while sliding?
-- **You'll learn:** structured cloning, why the pure `sim/` layer made this easy, race conditions with stale results.
+The Monte Carlo ensemble and the clean-up solver already run in a Web Worker: read `src/sim/jobs.js` (pure job functions), `src/sim/worker.js` (a three-line message handler) and `src/sim/offload.js` (request ids, "newest answer wins", a 150 ms debounce and a main-thread fallback when workers are blocked). `test/offload.test.js` tests it with a fake Worker class.
+
+- The two deterministic `runModel` calls in `ui/sandbox.js` still run on the main thread on every slider move (they need the heat map, which is big). Add a `"deterministic"` job, send `R.heat` back as one `Float32Array` with a transfer list (`postMessage(msg, [buf])`) so it isn't copied.
+- Measure the worst frame gap while dragging the launch slider before and after (v11: 67 ms, v12: 33 ms in headless Chrome).
+- **You'll learn:** structured cloning vs transferables, why the pure `sim/` layer made this easy, race conditions with stale results.
 
 ### Stretch ideas
 

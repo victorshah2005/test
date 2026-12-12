@@ -291,7 +291,7 @@ footer{background:var(--volt);color:#111}
 <p>The spread is <i>R</i> = &Sigma;<i>n</i><sub>i</sub>hi<sub>i</sub> / &Sigma;<i>n</i><sub>i</sub>lo<sub>i</sub>. If every ratio hi<sub>i</sub>/lo<sub>i</sub> is at least <i>m</i>, then &Sigma;<i>n</i><sub>i</sub>hi<sub>i</sub> &ge; <i>m</i>&Sigma;<i>n</i><sub>i</sub>lo<sub>i</sub>, and likewise for the largest ratio <i>M</i>. So <i>m</i> &le; <i>R</i> &le; <i>M</i>: a ratio of sums always sits between its smallest and largest term ratios (the mediant inequality).</p>
 <p class="pv" id="pv2"></p></div>
 <div class="pf"><h3>3. Averaging narrows it only if errors are independent</h3>
-<p>For a sum, Var(&Sigma;<i>X</i><sub>i</sub>) = &Sigma;&sigma;<sub>i</sub><sup>2</sup> + 2&Sigma;<sub>i&lt;j</sub>&rho;<sub>ij</sub>&sigma;<sub>i</sub>&sigma;<sub>j</sub>, which grows with the correlation &rho;. Independent errors partly cancel; perfectly correlated ones never do. Task estimates share causes (the same chips, data centres and efficiency trend), so &rho; is positive but unpublished, and the honest 80% range lies between the two cases simulated here (20,000 draws, log-triangular around each reference value).</p>
+<p>For a sum, Var(&Sigma;<i>X</i><sub>i</sub>) = &Sigma;&sigma;<sub>i</sub><sup>2</sup> + 2&Sigma;<sub>i&lt;j</sub>&rho;<sub>ij</sub>&sigma;<sub>i</sub>&sigma;<sub>j</sub>, which grows with the correlation &rho;. Independent errors partly cancel; perfectly correlated ones never do. Task estimates share causes (the same chips, data centres and efficiency trend), so &rho; is positive but unpublished, and the honest 80% range lies between the two cases simulated here (5,000 draws, log-triangular around each reference value). Simulation noise at that size is about 1% and shrinks only as 1/&radic;<i>N</i>; since the spread itself is a factor of two or more, extra draws would change nothing you can read.</p>
 <p class="pv" id="pv3"></p></div>
 <div class="pf"><h3>4. Most of the digits on the receipt are not knowable</h3>
 <p>Measured from the geometric centre &radic;(<i>T</i><sub>lo</sub><i>T</i><sub>hi</sub>), the bounds sit a factor &radic;<i>R</i> away on each side. Once &radic;<i>R</i> exceeds about 1.1, the second significant digit is unknown; the receipt prints three for readability, not because they are meaningful.</p>
@@ -407,7 +407,7 @@ function val(t){return S.est==='my'?(S.my[t.k]>0?S.my[t.k]:t.ref):t[S.est]}
 $('own').innerHTML=T.map(t=>`<div class="or"><label for="my-${t.k}">${t.n} <small class="note">(reference ${t.ref} Wh)</small></label><input type="number" id="my-${t.k}" min="0" step="any" inputmode="decimal"></div>`).join('');
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function ltri(t,u){if(S.est==='my')return val(t);const a=Math.log(t.lo),b=Math.log(t.hi),c=Math.log(t.ref),F=(c-a)/(b-a);return Math.exp(u<F?a+Math.sqrt(u*(b-a)*(c-a)):b-Math.sqrt((1-u)*(b-a)*(b-c)))}
-function sim(items,days){const N=20000,r=rng(42),ind=new Float64Array(N),cor=new Float64Array(N);
+function sim(items,days){const N=5000,r=rng(42),ind=new Float64Array(N),cor=new Float64Array(N);
  for(let k=0;k<N;k++){let a=0,b=0;const uc=r();for(const i of items){a+=i.n*ltri(i.t,r());b+=i.n*ltri(i.t,uc)}ind[k]=a*days/1000;cor[k]=b*days/1000}
  ind.sort();cor.sort();const q=(v,p)=>v[Math.min(N-1,Math.floor(p*N))];
  return{i10:q(ind,.1),i90:q(ind,.9),c10:q(cor,.1),c90:q(cor,.9)}}
@@ -421,6 +421,7 @@ function proof(items,tlo,thi,mc){
  set('pv3',`Independent errors: 80% of draws fall in <b>${kwh(mc.i10)} to ${kwh(mc.i90)}</b>. Fully correlated errors: <b>${kwh(mc.c10)} to ${kwh(mc.c90)}</b>. The receipt shows the first, more hopeful case as its likely range.`);
  const sq=Math.sqrt(R);set('pv4',`For you, \u221aR = <b>${sq.toFixed(2)}</b>: the centre is about ${kwh(Math.sqrt(tlo*thi))}, and the truth could be ${sq.toFixed(1)} times higher or lower. ${sq>1.1?'Only the first digit of your total is solid.':'Your total is unusually well pinned down.'}`);
 }
+let rq=0;function req(){if(!rq)rq=setTimeout(()=>{rq=0;render()},16)}
 function save(){try{localStorage.setItem('aimeter1',JSON.stringify(S))}catch(e){}}
 function sync(){
  T.forEach(t=>{$('n-'+t.k).value=S.v[t.k]||0;$('r-'+t.k).value=Math.min(S.v[t.k]||0,t.max)});
@@ -493,7 +494,7 @@ document.addEventListener('input',e=>{
  else if(id==='eff')S.e=+e.target.value;
  else if(id==='gro')S.g=+e.target.value;
  else return;
- sync();render();
+ sync();req();
 });
 function usePreset(i){const p=P[i];S.v={...p.v};S.d=p.d;S.p=i;sync();render()}
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;usePreset(+b.dataset.p);try{history.replaceState(null,'','#'+SL[+b.dataset.p])}catch(err){}});

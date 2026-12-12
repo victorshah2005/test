@@ -1,0 +1,22 @@
+name: AI energy receipt CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["ai-energy-receipt/**", ".github/workflows/ai-energy-receipt-ci.yml"]
+  pull_request:
+    paths: ["ai-energy-receipt/**", ".github/workflows/ai-energy-receipt-ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Unit tests (no dependencies)
+        run: node --test 'ai-energy-receipt/tests/*.test.mjs'

@@ -15,7 +15,7 @@
 - **Break something.** Trigger a collision (or replay 2007 Fengyun-1C and 2009 Iridium–Cosmos) and watch the cloud spread into a ring and then, through J2 precession, a shell around the planet. Each fragment gets its own drag lifetime, so a cloud at 550 km thins out and falls back within years while one at 865 km lingers.
 - **Your sky.** Pick a city to see what is overhead right now, or open the all-sky "long exposure" view to see why dusk and dawn are the worst times for telescopes.
 - **Show the future.** Add every filed megaconstellation (+59,000 satellites) or ESA's 1.5 million untracked 1–10 cm fragments.
-- **Play 200 years forward.** A shell model of the Kessler syndrome with launch rate, disposal, collision avoidance, debris removal and solar activity sliders, plus a 30-run Monte Carlo uncertainty band and a "what would it take?" solver that bisects for the disposal rate or tow-truck count that holds the junk population steady.
+- **Play 200 years forward.** A shell model of the Kessler syndrome with launch rate, disposal, collision avoidance, debris removal and solar activity sliders, plus a 30-run Monte Carlo uncertainty band and a "what would it take?" solver (both in a Web Worker) that bisects for the disposal rate or tow-truck count that holds the junk population steady.
 
 | Globe                    | Fragment shell after 120 days             |
 | ------------------------ | ----------------------------------------- |
@@ -31,7 +31,7 @@
 cd crowded-orbit
 npm install
 npm run dev        # http://localhost:5173 with hot reload
-npm test           # 86 unit tests (Vitest)
+npm test           # 92 unit tests (Vitest)
 npm run build      # dist/index.html, one self-contained ~112 KB file
 ```
 
@@ -109,7 +109,7 @@ The rule that shapes the layout: **`core/` and `sim/` never touch the DOM**, so 
 | **Automatic quality fallback**                    | Measures frame time: first drops device-pixel-ratio, then falls back from WebGL to an ImageData renderer.                                    | Two renderers to maintain.                                                             |
 | **Seeded PRNG everywhere**                        | Same sky every load; tests can assert exact numbers; Monte Carlo runs are reproducible.                                                      | None worth mentioning.                                                                 |
 | **Shell model for the 200-year sandbox**          | Kinetic-gas collision rates per 50 km shell are the standard first-order approach (NASA/ESA source-sink models) and run 200 years in ~20 ms. | Ignores inclination, object size spectrum and orbital eccentricity.                    |
-| **Monte Carlo in `setTimeout` chunks**            | 30 stochastic runs without freezing the page or needing a Web Worker.                                                                        | Slightly slower than a worker; good enough here.                                       |
+| **Heavy sandbox jobs in a Web Worker**            | 30 stochastic runs and the clean-up solver never block the globe; the worker is inlined, so the build is still one file.                     | Falls back to `setTimeout` chunks where workers are blocked.                           |
 | **Single-file build** (`vite-plugin-singlefile`)  | One HTML file can be hosted anywhere or opened from disk.                                                                                    | No code-splitting; the whole app is ~44 KB gzipped, so it doesn't matter.              |
 
 Each of these is explained properly, with the maths, in [LEARNING.md](LEARNING.md).

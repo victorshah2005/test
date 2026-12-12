@@ -4,8 +4,7 @@
  * Monte Carlo ensemble fills in the uncertainty band a moment later.
  */
 import { runModel, totalOf, SHELLS } from "../sim/kessler.js";
-import { runEnsembleAsync } from "../sim/ensemble.js";
-import { requirementsAsync } from "../sim/requirements.js";
+import { createOffload } from "../sim/offload.js";
 import { formatCount as fmtN } from "./format.js";
 
 const AVOID = [0, 0.9, 0.99, 0.999],
@@ -68,6 +67,7 @@ export function createSandbox({ reduceMotion }) {
     hx = heat.getContext("2d"),
     tip = el("tip"),
     svg = el("line");
+  const offload = createOffload();
   let R = null, // deterministic run
     RC = null, // comparison: same launches with strong clean-up
     MC = null, // Monte Carlo summary
@@ -124,13 +124,11 @@ export function createSandbox({ reduceMotion }) {
     cancelMC();
     cancelReq();
     el("need").innerHTML = '<span class="note">Working out what it would take to hold steady…</span>';
-    cancelReq = requirementsAsync(p, { onDone: (r) => renderNeed(r, p) });
-    cancelMC = runEnsembleAsync(p, {
-      onDone: (summary) => {
-        MC = summary;
-        drawLine();
-        renderVerdict();
-      },
+    cancelReq = offload.run("requirements", p, (r) => renderNeed(r, p));
+    cancelMC = offload.run("ensemble", p, (summary) => {
+      MC = summary;
+      drawLine();
+      renderVerdict();
     });
     drawHeat();
     drawLine();

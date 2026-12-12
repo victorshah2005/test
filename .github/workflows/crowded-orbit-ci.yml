@@ -1,0 +1,37 @@
+name: Crowded orbit CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["crowded-orbit/**", ".github/workflows/crowded-orbit-ci.yml"]
+  pull_request:
+    paths: ["crowded-orbit/**", ".github/workflows/crowded-orbit-ci.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: crowded-orbit
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: crowded-orbit/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test -- --coverage
+      - run: npm run build
+      - name: Bundle size
+        run: ls -l dist/index.html
+      - uses: actions/upload-artifact@v7
+        with:
+          name: crowded-orbit-dist
+          path: crowded-orbit/dist/index.html

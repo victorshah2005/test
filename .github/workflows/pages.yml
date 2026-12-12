@@ -1,0 +1,65 @@
+# Publishes every page in the repo to GitHub Pages on each push to main:
+#   /crowded-orbit/  built from crowded-orbit/ (npm run build)
+#   /<folder>/       any other top-level folder with a ready-made index.html
+#   /                a generated index linking to them
+# One-time setup: repository Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crowded-orbit
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: crowded-orbit/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Assemble site
+        working-directory: .
+        run: |
+          mkdir -p _site/crowded-orbit
+          cp crowded-orbit/dist/index.html _site/crowded-orbit/
+          links='<li><a href="crowded-orbit/">crowded-orbit</a></li>'
+          for d in */; do
+            d=${d%/}
+            [ "$d" = crowded-orbit ] || [ "$d" = _site ] || [ ! -f "$d/index.html" ] && continue
+            mkdir -p "_site/$d" && cp "$d/index.html" "_site/$d/"
+            links="$links<li><a href=\"$d/\">$d</a></li>"
+          done
+          printf '<!doctype html><meta charset="utf-8"><title>Projects</title><style>body{font:18px system-ui;margin:3em;background:#0a2540;color:#f4f8fc}a{color:#8fd3ff}</style><h1>Projects</h1><ul>%s</ul>\n' "$links" > _site/index.html
+          ls -R _site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

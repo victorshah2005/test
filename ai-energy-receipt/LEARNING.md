@@ -47,7 +47,7 @@ Water uses 1.1 L/kWh on site (Google: 0.26 mL per 0.24 Wh prompt) plus 3.8 L/kWh
 
 ## 3. State, rendering and undo
 
-`S` holds counts `v`, days per week `d`, estimate `est` (`lo`/`ref`/`hi`/`my`), grid, water scope `w`, price `pr`, scenario rates `e` and `g`, and custom values `my`. It is saved to `localStorage` under `aimeter1` after each render; old saves are upgraded in place by filling missing keys, so the key never changes.
+`S` holds counts `v`, days per week `d`, estimate `est` (`lo`/`ref`/`hi`/`my`), grid, water scope `w`, price `pr`, distance unit `u` (miles for en-US and en-GB browsers, kilometres elsewhere), scenario rates `e` and `g`, and custom values `my`. It is saved to `localStorage` under `aimeter1` after each render; old saves are upgraded in place by filling missing keys, so the key never changes.
 
 - **Input coalescing.** A single delegated `input` listener updates `S`, calls `sync()` to mirror `S` back into every control, then `req()` schedules one `render()` 16 ms later. Dragging a slider fires dozens of events; only one render runs per frame.
 - **Undo.** `save()` remembers the last rendered state as a JSON string in `prev`. Before a change, `snap()` pushes `prev` onto the history `H`, but only if 800 ms have passed since the last push, so one slider drag is one undo step. Presets, grid rows, scenarios and Reset force a snapshot.
@@ -72,7 +72,7 @@ The total is `T = D · Σ nᵢ eᵢ` with each `eᵢ ∈ [loᵢ, hiᵢ]`.
 
 ## 6. The 2030 scenario chart
 
-Three curves over 2026–2030: use alone `T·gᵗ`, efficiency alone `T/eᵗ`, net `T·(g/e)ᵗ`. The SVG is drawn at its real width inside a `ResizeObserver`, on a log axis so exponential curves become straight lines. End labels are nudged apart so they never overlap.
+Three curves over 2026–2030: use alone `T·gᵗ`, efficiency alone `T/eᵗ`, net `T·(g/e)ᵗ`. The SVG is drawn at its real width inside a `ResizeObserver`, on a log axis so exponential curves become straight lines. End labels are nudged apart so they never overlap. A visually hidden `#ftab` table repeats the plotted values, so screen readers get the numbers rather than just the chart's label.
 
 ## 7. Share image, story mode, live ticker
 

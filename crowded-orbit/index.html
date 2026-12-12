@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crowded orbit</title>
-<meta name="claude:search" content="An interactive simulator of low Earth orbit in December 2026: a spinning night globe carrying about 17,000 working satellites and 30,000 pieces of tracked debris, colour-coded by constellation. Visitors take a guided tour, tap any dot to see its orbit, see the sky over a city, add every filed megaconstellation, smash satellites to watch a fragment cloud become a shell, watch long-exposure satellite streaks across the night sky above a city, and run a 200-year Kessler syndrome sandbox. Space debris explorer, satellite tracker style visualization, orbital cascade model.">
+<meta name="claude:search" content="An interactive simulator of low Earth orbit in December 2026: a spinning night globe carrying about 17,000 working satellites and 30,000 pieces of tracked debris, colour-coded by constellation. Visitors take a guided tour, tap any dot to see its orbit, see the sky over a city, add every filed megaconstellation or 1.5 million untracked fragments, smash satellites to watch a fragment cloud become a shell, watch long-exposure satellite streaks across the night sky above a city, and run a 200-year Kessler syndrome sandbox. Space debris explorer, satellite tracker style visualization, orbital cascade model.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -84,6 +84,11 @@ select.chip{appearance:none;padding-right:14px;font-size:16px}
 .jump a{flex:none;padding:8px 12px;border-radius:999px;color:var(--mute);text-decoration:none;font-size:14px}
 .jump a:hover{color:var(--ink);background:rgba(143,211,255,.1)}
 @media(min-width:900px){.jump{position:sticky;top:0}}
+.proofs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-top:22px}
+.proofs article{padding:20px;border-radius:14px;background:var(--deep)}
+.proofs h3{margin-bottom:6px}
+.proofs p{font-size:15px;color:var(--mute)}
+.eq{color:var(--ink)!important;padding:10px 12px;background:rgba(143,211,255,.07);border-radius:8px;font-variant-numeric:tabular-nums}
 /* census */
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px;align-items:start}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -143,7 +148,7 @@ footer li{margin:4px 0}
   </div>
 </header>
 
-<nav class="jump scroll" aria-label="Sections"><a href="#stage">Globe</a><a href="#shells">Where it's crowded</a><a href="#dodge">Dodging</a><a href="#nightsky">Night sky</a><a href="#growth">Growth</a><a href="#future">200 years</a></nav>
+<nav class="jump scroll" aria-label="Sections"><a href="#stage">Globe</a><a href="#shells">Where it's crowded</a><a href="#dodge">Dodging</a><a href="#nightsky">Night sky</a><a href="#growth">Growth</a><a href="#future">200 years</a><a href="#limits">Limits</a></nav>
 <div class="stage" id="stage" tabindex="0" aria-describedby="keys">
   <p class="sr" id="keys">Interactive globe. Use arrow keys to turn it and plus or minus to zoom. Tap or click a dot to identify it.</p>
   <canvas id="gl" aria-hidden="true"></canvas><canvas id="ov" aria-hidden="true"></canvas>
@@ -277,6 +282,35 @@ footer li{margin:4px 0}
   </div>
 </section>
 
+<section id="limits">
+  <div class="wrap">
+    <h2>What this page can't do better, and the maths of why</h2>
+    <p class="lede">Each round of work on this page asked what could still be improved. Three limits come from physics or arithmetic rather than effort, so no amount of code removes them.</p>
+    <div class="proofs">
+      <article>
+        <h3>It cannot show which real satellite is above you right now</h3>
+        <p>A published page can't download live orbit data (its security policy blocks outside requests), so any catalogue inside it is frozen when it is published. Frozen data goes stale faster than satellites are spaced.</p>
+        <p class="eq">Spacing: about 5,000 objects share the 50 km shell at 550 km, of volume V = 4π(6,921 km)² × 50 km ≈ 3.0 × 10¹⁰ km³, so the typical gap between neighbours is (V / N)<sup>1/3</sup> ≈ 180 km.</p>
+        <p class="eq">Drift: an along-track burn of Δv puts a satellite ahead of or behind its predicted spot by about 3·Δv·t (Hill–Clohessy–Wiltshire equations). For a small 0.1 m/s dodge, after one day that is 3 × 0.1 m/s × 86,400 s ≈ 26 km. After ten days it is about 260 km.</p>
+        <p>Each Starlink satellite burns about once every 9 days on average (SpaceX's own figures). To be off by more than the 180 km gap, a satellite needs one burn at least 7 days before you look. Treating burns as random, a month after publishing the chance of that is 1 − e<sup>−23/9</sup> ≈ 92%. So within weeks almost every dot would be in the wrong place, and "this dot is that satellite" stops being true. A faithful statistical sky, which is what this page draws, is the most a static page can honestly show.</p>
+      </article>
+      <article>
+        <h3>It cannot draw every piece of debris as a dot</h3>
+        <p>ESA models about 130 million fragments between 1 mm and 1 cm. The limit is screen pixels, not speed.</p>
+        <p class="eq">On a phone the globe is about 180 CSS pixels across in radius, roughly 540 device pixels at 3× density, so the disc holds π × 540² ≈ 9.2 × 10⁵ pixels.</p>
+        <p class="eq">Even counting only the half on the near side, 65,000,000 ÷ 920,000 ≈ 70 fragments per pixel. By the pigeonhole principle, at least one pixel would have to hold 71 or more.</p>
+        <p>Past about one object per pixel, extra dots can only make the picture brighter, never show anything new. The 1.5 million 1–10 cm fragments already put about 0.8 per pixel on the near side on a phone, so they are the last layer worth drawing as dots. They run on the graphics chip: about 60 arithmetic operations per object per frame, or 1.5 × 10⁶ × 60 × 60 fps ≈ 5.4 × 10⁹ operations a second, well inside what a modern phone GPU can do.</p>
+      </article>
+      <article>
+        <h3>It cannot predict exactly when the next crash will happen</h3>
+        <p>Catastrophic collisions are rare, independent events, so their count over any period follows a Poisson distribution. For a Poisson count with mean λ, the standard deviation is √λ, so the relative uncertainty is 1/√λ, whatever model you use.</p>
+        <p class="eq">Under today's rules the sandbox expects λ ≈ 2.3 catastrophic collisions in the next 25 years. Relative uncertainty is 1/√2.3 ≈ 66%, and the chance of none at all is e<sup>−2.3</sup> ≈ 10%.</p>
+        <p>Better code can't narrow that spread, because it comes from chance rather than missing knowledge. So instead of one confident line, the sandbox now runs 30 randomised futures and shades the middle 80% of them. Only fewer objects in orbit (a smaller λ) shrinks the risk itself.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <h3>How this was made</h3>
@@ -308,10 +342,12 @@ function initPop(){
   add(N,800,12500,110);add(N,550,4000,80);add(N,1000,4500,120);add(N,1450,1600,60);add(N,420,2000,60);
   return{S,D,N};
 }
+function samp(m,r){if(m<=0)return 0;if(m<.3)return r()<m?1:0;if(m<30){const L=Math.exp(-m);let k=0,p=1;do{k++;p*=r()}while(p>L);return k-1}let u=0;while(!u)u=r();return Math.max(0,Math.round(m+Math.sqrt(m)*Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*r())))}
+function mkRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const LAUNCH_PROFILE=[[480,.25],[530,.2],[560,.15],[630,.1],[1100,.12],[800,.08],[600,.1]];
 function runModel(p){
   // p: launches/yr, pmd 0..1, avoid 0..1, adr/yr, years, solar factor, breakups/yr explosions
-  const {S,D,N}=initPop();const dt=0.05,steps=Math.round(p.years/dt);
+  const {S,D,N}=initPop();const dt=p.rng?0.1:0.05,steps=Math.round(p.years/dt);
   const Re=6371,yr=3.156e7,v=10;
   const V=[],res=[],resN=[],lw=new Float64Array(MB.n);
   for(let k=0;k<MB.n;k++){const h=MB.h0+MB.dh*(k+.5);V[k]=4*Math.PI*(Re+h)**2*MB.dh;
@@ -327,10 +363,13 @@ function runModel(p){
       const a=1-p.avoid;
       const cSS=0.5*K*S[k]*S[k]*a*0.05, cSD=K*S[k]*D[k]*a, cDD=0.5*K*D[k]*D[k];
       const cNS=Ks*N[k]*S[k]*a, cND=Ks*N[k]*D[k], cNN=0.5*Kn*N[k]*N[k];
-      const c=(cSS+cSD+cDD+cNS+cND)*dt;
+      let nSS=cSS*dt,nSD=cSD*dt,nDD=cDD*dt,nNS=cNS*dt,nND=cND*dt;
+      if(p.rng){const m=nSS+nSD+nDD+nNS+nND;let n=samp(m,p.rng);nSS=nSD=nDD=nNS=nND=0;
+        while(n-->0){let x=p.rng()*m;if((x-=cSS*dt)<0)nSS++;else if((x-=cSD*dt)<0)nSD++;else if((x-=cDD*dt)<0)nDD++;else if((x-=cNS*dt)<0)nNS++;else nND++}}
+      const c=nSS+nSD+nDD+nNS+nND;
       cum+=c;colYear+=c;
-      const frag=(cSS*1000+cSD*1200+cDD*1500+cNS*150+cND*150+cNN*5)*dt;
-      S[k]=Math.max(0,S[k]-(2*cSS+cSD+cNS)*dt);D[k]=Math.max(0,D[k]-(cSD+2*cDD+cND)*dt);
+      const frag=nSS*1000+nSD*1200+nDD*1500+nNS*150+nND*150+cNN*5*dt;
+      S[k]=Math.max(0,S[k]-(2*nSS+nSD+nNS));D[k]=Math.max(0,D[k]-(nSD+2*nDD+nND));
       N[k]=Math.max(0,N[k]-(cNN)*dt);
       spread.forEach(([o,w])=>{const j=k+o;if(j>=0&&j<MB.n)add[j]+=frag*w});
     }
@@ -345,10 +384,10 @@ function runModel(p){
     for(let k=0;k<MB.n;k++){const fd=Math.min(1,dt/res[k]),fn=Math.min(1,dt/resN[k]);
       const od=D[k]*fd,on=N[k]*fn;D[k]-=od;N[k]-=on;if(k>0){D[k-1]+=od;N[k-1]+=on}}
     for(let k=0;k<MB.n;k++)N[k]+=add[k];
-    if(s%20===0){
+    if(s%Math.round(1/dt)===0){
       let tS=0,tD=0,tN=0;for(let k=0;k<MB.n;k++){tS+=S[k];tD+=D[k];tN+=N[k]}
       yearsOut.push(s*dt);tot.push({S:tS,D:tD,N:tN});col.push(s?colYear:0);colYear=0;
-      heat.push(Array.from(S,(x,k)=>x+D[k]+N[k]));
+      if(!p.rng)heat.push(Array.from(S,(x,k)=>x+D[k]+N[k]));
     }
   }
   return{years:yearsOut,tot,col,heat,cum};
@@ -405,6 +444,71 @@ const hBin=k=>A[k]-RE;
 /* ---------- globe ---------- */
 const stage=document.getElementById('stage'),cv=document.getElementById('globe'),ctx=cv.getContext('2d');
 let dprCap=2,selSpan=1,W=0,H=0,dpr=1,yaw=-.6,pitch=.38,zoom=1,zoomT=1,simT=0,speed=200,selBin=-1;
+/* ---------- GPU renderer (WebGL): orbit maths runs in the vertex shader ---------- */
+const glc=document.getElementById('gl'),ovc=document.getElementById('ov'),octx=ovc.getContext('2d');
+let gl=null;try{gl=glc.getContext('webgl',{antialias:false,alpha:true})}catch(_){}
+let glSlow=0,useGL=!!gl,glProg=null,glCat=null,glSmall=null,smallN=0,smallOn=false,tBase=0,glDirty=true,glN=0;
+const GLA={};
+if(useGL){
+ const VS=`precision highp float;
+attribute float aA,aI,aO,aU,aG;
+uniform float uT,uCy,uSy,uCp,uSp,uS,uW,uH,uDpr,uSz,uLo,uHi,uBand,uCityOn;
+uniform vec3 uSun,uCity;uniform vec4 uCol[9];varying vec4 vC;
+const float MU=398600.4418,RE=6371.0,J2=1.08263e-3,S10=0.173648;
+void main(){int g=int(aG+.5);vec4 col=uCol[0];
+ for(int i=0;i<9;i++){if(i==g)col=uCol[i];}
+ gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vC=vec4(0.);
+ if(col.a<=0.)return;
+ float n=sqrt(MU/(aA*aA*aA)),ci=cos(aI),si=sin(aI),q=RE/aA,od=-1.5*n*J2*q*q*ci;
+ float u=aU+n*uT,O=aO+od*uT,cu=cos(u),su=sin(u),cO=cos(O),sO=sin(O);
+ vec3 p=aA*vec3(cO*cu-sO*su*ci,sO*cu+cO*su*ci,su*si);
+ float x=p.x*uCy-p.y*uSy,y=p.x*uSy+p.y*uCy,up=p.z*uCp+y*uSp,tw=p.z*uSp-y*uCp;
+ if(tw<0.&&x*x+up*up<RE*RE)return;
+ float a=col.a,sz=uSz;if(g==6)sz+=1.3;
+ bool dim=false;float h=aA-RE;
+ if(uBand>.5&&(h<uLo||h>=uHi))dim=true;
+ if(uCityOn>.5){vec3 v=p-RE*uCity;if(dot(v,uCity)<=S10*length(v))dim=true;else if(g<8)sz+=.8;}
+ else if(uBand>.5&&!dim&&g<8)sz+=.8;
+ if(dim)a=min(a,uCityOn>.5?.12:.08);
+ else if(tw<0.)a=min(a,.3);
+ else{float d=dot(p,uSun);if(d<0.&&dot(p,p)-d*d<RE*RE)a=min(a,.25);}
+ vC=vec4(col.rgb,a);gl_PointSize=max(1.,floor(sz*uDpr+.8));
+ gl_Position=vec4((uW*.5+x*uS)/uW*2.-1.,1.-(uH*.5-up*uS)/uH*2.,0.,1.);}`;
+ const FS=`precision mediump float;varying vec4 vC;void main(){if(vC.a<=0.)discard;gl_FragColor=vec4(vC.rgb*vC.a,vC.a);}`;
+ const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+ try{glProg=gl.createProgram();gl.attachShader(glProg,sh(gl.VERTEX_SHADER,VS));gl.attachShader(glProg,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(glProg);
+  if(!gl.getProgramParameter(glProg,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(glProg));
+  gl.useProgram(glProg);['aA','aI','aO','aU','aG'].forEach(n=>GLA[n]=gl.getAttribLocation(glProg,n));
+  ['uT','uCy','uSy','uCp','uSp','uS','uW','uH','uDpr','uSz','uLo','uHi','uBand','uCityOn','uSun','uCity','uCol'].forEach(n=>GLA[n]=gl.getUniformLocation(glProg,n));
+  glCat=gl.createBuffer();gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ }catch(err){useGL=false;console.warn('WebGL off',err.message)}
+}
+if(!useGL){glc.hidden=true}
+const TAU=2*Math.PI,md=x=>x-TAU*Math.floor(x/TAU);
+function glUpload(kEnd){tBase=simT;const f=new Float32Array(kEnd*5);
+ for(let k=0;k<kEnd;k++){const o=k*5;f[o]=A[k]||RE+1000;f[o+1]=Math.acos(Math.max(-1,Math.min(1,CI[k])));f[o+2]=md(O0[k]+OD[k]*tBase);f[o+3]=md(U0[k]+NN[k]*tBase);f[o+4]=A[k]?G[k]:7}
+ gl.bindBuffer(gl.ARRAY_BUFFER,glCat);gl.bufferData(gl.ARRAY_BUFFER,f,gl.DYNAMIC_DRAW);glN=kEnd;glDirty=false}
+function makeSmall(){if(glSmall)return;const N=1500000,f=new Float32Array(N*4);const deb=[];for(let k=0;k<BASE;k++)if(G[k]===5&&A[k]-RE<2200)deb.push(k);
+ for(let i=0;i<N;i++){const k=deb[(rnd()*deb.length)|0],o=i*4;let a=A[k]+gauss()*45;if(a<RE+200)a=RE+200+rnd()*60;f[o]=a;f[o+1]=Math.acos(CI[k])+gauss()*.035;f[o+2]=rnd()*TAU;f[o+3]=rnd()*TAU}
+ glSmall=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,glSmall);gl.bufferData(gl.ARRAY_BUFFER,f,gl.STATIC_DRAW);smallN=N}
+const hex3=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)/255,((n>>8)&255)/255,(n&255)/255]};
+function glDraw(S,kEnd,cc,lo,hi,sz){
+ const w=Math.round(W*dpr),h=Math.round(H*dpr);if(glc.width!==w||glc.height!==h){glc.width=w;glc.height=h}
+ gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ if(glDirty||kEnd!==glN||Math.abs(simT-tBase)>4e5)glUpload(kEnd);
+ gl.useProgram(glProg);
+ const col=new Float32Array(36);GROUPS.forEach((g,i)=>{if(i>8)return;const c=hex3(g.col);col.set([...c,g.on?(g.id==='debris'?.8:g.id==='frag'?1:g.id==='none'?0:.92):0],i*4)});
+ col.set([1,.42,.6,smallOn&&GROUPS[5].on?.12:0],32);
+ gl.uniform4fv(GLA.uCol,col);
+ gl.uniform1f(GLA.uCy,cy);gl.uniform1f(GLA.uSy,sy);gl.uniform1f(GLA.uCp,cp);gl.uniform1f(GLA.uSp,sp);gl.uniform1f(GLA.uS,S);
+ gl.uniform1f(GLA.uW,W);gl.uniform1f(GLA.uH,H);gl.uniform1f(GLA.uDpr,dpr);
+ gl.uniform1f(GLA.uBand,selBin>=0?1:0);gl.uniform1f(GLA.uLo,lo);gl.uniform1f(GLA.uHi,hi);
+ gl.uniform1f(GLA.uCityOn,cc?1:0);gl.uniform3fv(GLA.uCity,cc||[0,0,1]);gl.uniform3fv(GLA.uSun,sun);
+ const bind=(buf,stride,withG)=>{gl.bindBuffer(gl.ARRAY_BUFFER,buf);['aA','aI','aO','aU'].forEach((n,i)=>{gl.enableVertexAttribArray(GLA[n]);gl.vertexAttribPointer(GLA[n],1,gl.FLOAT,false,stride*4,i*4)});
+  if(withG){gl.enableVertexAttribArray(GLA.aG);gl.vertexAttribPointer(GLA.aG,1,gl.FLOAT,false,stride*4,16)}else{gl.disableVertexAttribArray(GLA.aG);gl.vertexAttrib1f(GLA.aG,8)}};
+ if(smallOn&&glSmall){bind(glSmall,4,false);gl.uniform1f(GLA.uT,simT%1e6);gl.uniform1f(GLA.uSz,1);gl.drawArrays(gl.POINTS,0,smallN)}
+ bind(glCat,5,true);gl.uniform1f(GLA.uT,simT-tBase);gl.uniform1f(GLA.uSz,sz);gl.drawArrays(gl.POINTS,0,glN);
+}
 let selObjDummy;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function resize(){dpr=Math.min(dprCap,devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight;cv.width=W*dpr;cv.height=H*dpr}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
@@ -472,71 +576,6 @@ document.querySelectorAll('[data-b]').forEach(el=>el.onclick=()=>breakup(BREAK[+
 function pos(a,ci,si,O,u){const cu=Math.cos(u),su=Math.sin(u),cO=Math.cos(O),sO=Math.sin(O);return[a*(cO*cu-sO*su*ci),a*(sO*cu+cO*su*ci),a*su*si]}
 let cy=1,sy=0,cp=1,sp=0;
 function view(p){const x=p[0]*cy-p[1]*sy,y=p[0]*sy+p[1]*cy;return[x,p[2]*cp+y*sp,p[2]*sp-y*cp]}// [screenX, screenUp, towardViewer]
-/* ---------- GPU renderer (WebGL): orbit maths runs in the vertex shader ---------- */
-const glc=document.getElementById('gl'),ovc=document.getElementById('ov'),octx=ovc.getContext('2d');
-let gl=null;try{gl=glc.getContext('webgl',{antialias:false,alpha:true})}catch(_){}
-let useGL=!!gl,glProg=null,glCat=null,glSmall=null,smallN=0,smallOn=false,tBase=0,glDirty=true,glN=0;
-const GLA={};
-if(useGL){
- const VS=`precision highp float;
-attribute float aA,aI,aO,aU,aG;
-uniform float uT,uCy,uSy,uCp,uSp,uS,uW,uH,uDpr,uSz,uLo,uHi,uBand,uCityOn;
-uniform vec3 uSun,uCity;uniform vec4 uCol[9];varying vec4 vC;
-const float MU=398600.4418,RE=6371.0,J2=1.08263e-3,S10=0.173648;
-void main(){int g=int(aG+.5);vec4 col=uCol[0];
- for(int i=0;i<9;i++){if(i==g)col=uCol[i];}
- gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vC=vec4(0.);
- if(col.a<=0.)return;
- float n=sqrt(MU/(aA*aA*aA)),ci=cos(aI),si=sin(aI),q=RE/aA,od=-1.5*n*J2*q*q*ci;
- float u=aU+n*uT,O=aO+od*uT,cu=cos(u),su=sin(u),cO=cos(O),sO=sin(O);
- vec3 p=aA*vec3(cO*cu-sO*su*ci,sO*cu+cO*su*ci,su*si);
- float x=p.x*uCy-p.y*uSy,y=p.x*uSy+p.y*uCy,up=p.z*uCp+y*uSp,tw=p.z*uSp-y*uCp;
- if(tw<0.&&x*x+up*up<RE*RE)return;
- float a=col.a,sz=uSz;if(g==6)sz+=1.3;
- bool dim=false;float h=aA-RE;
- if(uBand>.5&&(h<uLo||h>=uHi))dim=true;
- if(uCityOn>.5){vec3 v=p-RE*uCity;if(dot(v,uCity)<=S10*length(v))dim=true;else if(g<8)sz+=.8;}
- else if(uBand>.5&&!dim&&g<8)sz+=.8;
- if(dim)a=min(a,uCityOn>.5?.12:.08);
- else if(tw<0.)a=min(a,.3);
- else{float d=dot(p,uSun);if(d<0.&&dot(p,p)-d*d<RE*RE)a=min(a,.25);}
- vC=vec4(col.rgb,a);gl_PointSize=max(1.,floor(sz*uDpr+.4));
- gl_Position=vec4((uW*.5+x*uS)/uW*2.-1.,1.-(uH*.5-up*uS)/uH*2.,0.,1.);}`;
- const FS=`precision mediump float;varying vec4 vC;void main(){if(vC.a<=0.)discard;gl_FragColor=vec4(vC.rgb*vC.a,vC.a);}`;
- const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
- try{glProg=gl.createProgram();gl.attachShader(glProg,sh(gl.VERTEX_SHADER,VS));gl.attachShader(glProg,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(glProg);
-  if(!gl.getProgramParameter(glProg,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(glProg));
-  gl.useProgram(glProg);['aA','aI','aO','aU','aG'].forEach(n=>GLA[n]=gl.getAttribLocation(glProg,n));
-  ['uT','uCy','uSy','uCp','uSp','uS','uW','uH','uDpr','uSz','uLo','uHi','uBand','uCityOn','uSun','uCity','uCol'].forEach(n=>GLA[n]=gl.getUniformLocation(glProg,n));
-  glCat=gl.createBuffer();gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
- }catch(err){useGL=false;console.warn('WebGL off',err.message)}
-}
-if(!useGL){glc.hidden=true}
-const TAU=2*Math.PI,md=x=>x-TAU*Math.floor(x/TAU);
-function glUpload(kEnd){tBase=simT;const f=new Float32Array(kEnd*5);
- for(let k=0;k<kEnd;k++){const o=k*5;f[o]=A[k]||RE+1000;f[o+1]=Math.acos(Math.max(-1,Math.min(1,CI[k])));f[o+2]=md(O0[k]+OD[k]*tBase);f[o+3]=md(U0[k]+NN[k]*tBase);f[o+4]=A[k]?G[k]:7}
- gl.bindBuffer(gl.ARRAY_BUFFER,glCat);gl.bufferData(gl.ARRAY_BUFFER,f,gl.DYNAMIC_DRAW);glN=kEnd;glDirty=false}
-function makeSmall(){if(glSmall)return;const N=1500000,f=new Float32Array(N*4);const deb=[];for(let k=0;k<BASE;k++)if(G[k]===5&&A[k]-RE<2200)deb.push(k);
- for(let i=0;i<N;i++){const k=deb[(rnd()*deb.length)|0],o=i*4;let a=A[k]+gauss()*45;if(a<RE+200)a=RE+200+rnd()*60;f[o]=a;f[o+1]=Math.acos(CI[k])+gauss()*.035;f[o+2]=rnd()*TAU;f[o+3]=rnd()*TAU}
- glSmall=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,glSmall);gl.bufferData(gl.ARRAY_BUFFER,f,gl.STATIC_DRAW);smallN=N}
-const hex3=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)/255,((n>>8)&255)/255,(n&255)/255]};
-function glDraw(S,kEnd,cc,lo,hi,sz){
- const w=Math.round(W*dpr),h=Math.round(H*dpr);if(glc.width!==w||glc.height!==h){glc.width=w;glc.height=h}
- gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
- if(glDirty||kEnd!==glN||Math.abs(simT-tBase)>4e5)glUpload(kEnd);
- gl.useProgram(glProg);
- const col=new Float32Array(36);GROUPS.forEach((g,i)=>{if(i>8)return;const c=hex3(g.col);col.set([...c,g.on?(g.id==='debris'?.8:g.id==='frag'?1:g.id==='none'?0:.92):0],i*4)});
- col.set([1,.42,.6,smallOn&&GROUPS[5].on?.2:0],32);
- gl.uniform4fv(GLA.uCol,col);
- gl.uniform1f(GLA.uCy,cy);gl.uniform1f(GLA.uSy,sy);gl.uniform1f(GLA.uCp,cp);gl.uniform1f(GLA.uSp,sp);gl.uniform1f(GLA.uS,S);
- gl.uniform1f(GLA.uW,W);gl.uniform1f(GLA.uH,H);gl.uniform1f(GLA.uDpr,dpr);
- gl.uniform1f(GLA.uBand,selBin>=0?1:0);gl.uniform1f(GLA.uLo,lo);gl.uniform1f(GLA.uHi,hi);
- gl.uniform1f(GLA.uCityOn,cc?1:0);gl.uniform3fv(GLA.uCity,cc||[0,0,1]);gl.uniform3fv(GLA.uSun,sun);
- const bind=(buf,stride,withG)=>{gl.bindBuffer(gl.ARRAY_BUFFER,buf);['aA','aI','aO','aU'].forEach((n,i)=>{gl.enableVertexAttribArray(GLA[n]);gl.vertexAttribPointer(GLA[n],1,gl.FLOAT,false,stride*4,i*4)});
-  if(withG){gl.enableVertexAttribArray(GLA.aG);gl.vertexAttribPointer(GLA.aG,1,gl.FLOAT,false,stride*4,16)}else{gl.disableVertexAttribArray(GLA.aG);gl.vertexAttrib1f(GLA.aG,8)}};
- if(smallOn&&glSmall){bind(glSmall,4,false);gl.uniform1f(GLA.uT,simT%1e6);gl.uniform1f(GLA.uSz,1);gl.drawArrays(gl.POINTS,0,smallN)}
- bind(glCat,5,true);gl.uniform1f(GLA.uT,simT-tBase);gl.uniform1f(GLA.uSz,sz);gl.drawArrays(gl.POINTS,0,glN);
-}
 
 // buffers per group: f lit front, s shadowed front, b behind, d dimmed
 const mk=()=>({a:new Float32Array(CAP*2),n:0});
@@ -577,7 +616,7 @@ function plot(L,B,size,col){const a=B.a,u=L.u,w=L.w,h=L.h,s=Math.max(1,Math.roun
  for(let i=0;i<B.n;i++){const x0=(a[i*2]*dpr-o)|0,y0=(a[i*2+1]*dpr-o)|0;if(x0<0||y0<0||x0+s>w||y0+s>h)continue;let p=y0*w+x0;for(let j=0;j<s;j++,p+=w)for(let q=0;q<s;q++)u[p+q]=col}}
 function frame(now){
  const dt=Math.min(.1,(now-last)/1000);last=now;fc++;
- if(dt>.034)slowN++;if(fc%90===0){if(slowN>45&&dprCap>1&&dpr>1){dprCap=1;resize()}slowN=0}
+ if(dt>.034)slowN++;if(fc%90===0){if(slowN>45){if(dprCap>1&&dpr>1){dprCap=1;resize()}else if(useGL&&!smallOn&&++glSlow>=2){useGL=false;glc.hidden=true;smallBtn.hidden=true}}else glSlow=0;slowN=0}
  simT+=dt*speed;
  zoom+=(zoomT-zoom)*Math.min(1,dt*6);
  const th=TH0+WE*simT;
@@ -779,11 +818,17 @@ let upto=1,revT=0;
 function reveal(){const t0=performance.now();cancelAnimationFrame(revT);const step=n=>{upto=Math.min(1,(n-t0)/2600);drawHeat();drawLine();if(upto<1)revT=requestAnimationFrame(step)};upto=0;revT=requestAnimationFrame(step)}
 el('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)setPreset(+b.dataset.p,true)});
 Object.values(inp).forEach(x=>x.addEventListener('input',()=>{document.querySelectorAll('[data-p]').forEach(b=>b.classList.remove('act'));run()}));
-let R=null,RC=null;
+let R=null,RC=null,MC=null,mcTok=0,mcTm=0;
+function scheduleMC(p){MC=null;const tok=++mcTok;clearTimeout(mcTm);const runs=[];const RUNS=30;
+ mcTm=setTimeout(function chunk(){if(tok!==mcTok)return;for(let j=0;j<3&&runs.length<RUNS;j++){const r=runModel({...p,rng:mkRng(runs.length*7919+13)});runs.push({t:r.tot.map(t=>t.S+t.D+t.N),c:r.cum})}
+  if(runs.length<RUNS){mcTm=setTimeout(chunk,0);return}
+  const T=runs[0].t.length,q=(arr,f)=>{const a=arr.slice().sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.floor(f*a.length))]};
+  MC={lo:[],hi:[],mid:[],c:runs.map(r=>r.c)};for(let i=0;i<T;i++){const col=runs.map(r=>r.t[i]);MC.lo.push(q(col,.1));MC.hi.push(q(col,.9));MC.mid.push(q(col,.5))}
+  drawLine();verdict()},250)}
 function run(){
  const p={launches:+inp.L.value,pmd:inp.P.value/100,avoid:AV[+inp.A.value],adr:+inp.R.value,years:200,solar:SOL[+inp.S.value],explode:.5,kf:.25};
  el('vL').textContent=(+inp.L.value).toLocaleString();el('vP').textContent=inp.P.value+'%';el('vA').textContent=AVL[+inp.A.value];el('vR').textContent=inp.R.value;el('vS').textContent=SOLL[+inp.S.value];
- R=runModel(p);RC=(p.pmd>=.99&&p.adr>=50)?null:runModel({...p,pmd:.99,adr:Math.max(p.adr,50),avoid:Math.max(p.avoid,.99)});drawHeat();drawLine();verdict();
+ R=runModel(p);scheduleMC(p);RC=(p.pmd>=.99&&p.adr>=50)?null:runModel({...p,pmd:.99,adr:Math.max(p.adr,50),avoid:Math.max(p.avoid,.99)});drawHeat();drawLine();verdict();
 }
 const heat=el('heat'),hx=heat.getContext('2d');
 function cmap(t){// 0..1 deep -> sky -> white -> pink
@@ -809,13 +854,13 @@ const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1000)+'k':Math.r
 function drawLine(){
  const w=svg.clientWidth,h=svg.clientHeight,pl=44,pr=10,pt=10,pb=24;const T=R.tot.length;
  const tot=R.tot.map(t=>t.S+t.D+t.N),dead=R.tot.map(t=>t.D+t.N);
- const mxv=Math.max(...tot,...(RC?RC.tot.map(t=>t.S+t.D+t.N):[]))*1.08,X=i=>pl+i/(T-1)*(w-pl-pr),Y=v=>pt+(1-v/mxv)*(h-pt-pb);
+ const mxv=Math.max(...tot,...(MC?MC.hi:[]),...(RC?RC.tot.map(t=>t.S+t.D+t.N):[]))*1.08,X=i=>pl+i/(T-1)*(w-pl-pr),Y=v=>pt+(1-v/mxv)*(h-pt-pb);
  const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
  const ticks=[0,.5,1].map(f=>f*mxv/1.08);
  const i100=Math.round((T-1)/2);
  const cw2=pl+upto*(w-pl-pr);
  svg.innerHTML=`<defs><clipPath id="clipL"><rect x="0" y="0" width="${cw2}" height="${h}"/></clipPath></defs>`+ticks.map(v=>`<line x1="${pl}" x2="${w-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(143,211,255,.15)"/><text class="axis" x="${pl-6}" y="${Y(v)+4}" text-anchor="end">${fmtN(v)}</text>`).join('')+
- `<g clip-path="url(#clipL)"><path d="${path(tot)} L${X(T-1)} ${Y(0)} L${X(0)} ${Y(0)}Z" fill="rgba(143,211,255,.1)"/><path d="${path(tot)}" fill="none" stroke="#8fd3ff" stroke-width="2"/><path d="${path(dead)}" fill="none" stroke="#ff5c8a" stroke-width="2"/>`+
+ `<g clip-path="url(#clipL)">`+(MC&&MC.lo.length===T?`<path d="${path(MC.hi)} ${MC.lo.map((v,i)=>'L'+X(T-1-i).toFixed(1)+' '+Y(MC.lo[T-1-i]).toFixed(1)).join('')}Z" fill="rgba(255,255,255,.24)"/>`:'')+`<path d="${path(tot)}" fill="none" stroke="#8fd3ff" stroke-width="2"/><path d="${path(dead)}" fill="none" stroke="#ff5c8a" stroke-width="2"/>`+
  (RC?(()=>{const c=RC.tot.map(t=>t.S+t.D+t.N);return`<path d="${path(c)}" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="5 5" opacity=".8"/><text class="axis" x="${X(T-1)}" y="${Math.min(h-28,Y(c[T-1])-7)}" text-anchor="end" fill="#fff">dashed: same launches, 99% removed and 50 tows a year: ${fmtN(c[T-1])}</text>`})():'')+
  `<text class="axis" x="${X(T-1)}" y="${Y(tot[T-1])-8}" text-anchor="end" fill="#8fd3ff">all objects over 10 cm: ${fmtN(tot[T-1])}</text>`+
  `<text class="axis" x="${X(T-1)-6}" y="${Y(dead[T-1])+18}" text-anchor="end" fill="#ff5c8a">of which junk and dead satellites: ${fmtN(dead[T-1])}</text>`+
@@ -833,6 +878,7 @@ function verdict(){
  el('verdict').innerHTML=`<div class="fig"><span>Verdict</span><b style="font-size:22px;margin-top:6px"><span class="vtag" style="background:${col};color:#06213a">${tag}</span></b></div>
  <div class="fig"><b>${fmtN(n1)}</b><span>objects over 10 cm in 2126, ${(n1/n0).toFixed(1)}× today</span></div>
  <div class="fig ${dy&&dy<2126?'hot':''}"><b>${dy||'Not by 2226'}</b><span>year the junk population doubles</span></div>
+ ${MC?`<div class="fig"><b>${fmtN(MC.lo[Math.round((T-1)/2)])} to ${fmtN(MC.hi[Math.round((T-1)/2)])}</b><span>2126 range across 30 randomised runs, middle 80%</span></div>`:'<div class="fig"><b>…</b><span>running 30 randomised futures</span></div>'}
  <div class="fig"><b>${c100<10?c100.toFixed(1):Math.round(c100)}</b><span>catastrophic collisions this century</span></div>
  <div class="fig ${last>1?'hot':''}"><b>${last<1?'1 per '+Math.max(1,Math.round(1/Math.max(last,.001)))+' yr':last.toFixed(0)+' a year'}</b><span>crash rate by 2226</span></div>`;
 }

@@ -46,6 +46,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .row input[type=number]{width:84px;font:600 16px 'IBM Plex Mono',monospace;background:#22211c;color:#fff;border:1px solid #444;border-radius:8px;padding:8px;text-align:right}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
 .opts label{display:block;font-size:13px;color:#b8b5a3;margin-bottom:4px}
+.opts input{width:100%;font:600 16px 'IBM Plex Mono',monospace;min-height:44px;background:#22211c;color:#fff;border:1px solid #444;border-radius:10px;padding:8px 12px}
 .opts select{width:100%;border-radius:10px;background:#22211c;color:#fff;border:1px solid #444}
 /* receipt */
 .receipt{background:var(--paper);color:#151515;font:14px/1.5 'IBM Plex Mono',ui-monospace,monospace;padding:26px 22px 34px;box-shadow:0 18px 0 -8px rgba(0,0,0,.18),0 30px 40px -20px rgba(0,0,0,.35);position:relative;transform:rotate(.6deg);max-width:440px;margin-inline:auto;width:100%;
@@ -180,6 +181,8 @@ footer{background:var(--volt);color:#111}
       <div><label for="days">Days a week you use AI</label><select id="days"></select></div>
       <div><label for="est">Which estimate</label><select id="est"><option value="lo">Low end</option><option value="ref" selected>Reference</option><option value="hi">High end</option><option value="my">My own values</option></select></div>
       <div><label for="grid">Your electricity grid</label><select id="grid"></select></div>
+      <div><label for="wat">Water counted</label><select id="wat"><option value="site">At the data centre</option><option value="all">Plus power plants</option></select></div>
+      <div><label for="price">Price per kWh, your currency</label><input type="number" id="price" min="0" step="0.01" inputmode="decimal"></div>
     </div>
   </div>
   <div class="side" id="side">
@@ -305,7 +308,7 @@ footer{background:var(--volt);color:#111}
 <div class="wrap cols">
 <div>
 <h3>How the receipt is worked out</h3>
-<p>Each task type has a low, reference and high energy value per use, harmonised to include the servers and the data centre's cooling and overhead but not idle capacity or the energy used to make the chips. Your daily counts times days used per week times 52 give yearly kWh. Carbon uses your grid's average intensity; a data centre's actual supply can be cleaner or dirtier. Water is on-site cooling only, scaled from Google's figure of 0.26 mL per 0.24 Wh prompt, about 1.1 litres per kWh; counting water used at power plants would multiply it several times.</p>
+<p>Each task type has a low, reference and high energy value per use, harmonised to include the servers and the data centre's cooling and overhead but not idle capacity or the energy used to make the chips. Your daily counts times days used per week times 52 give yearly kWh. Carbon uses your grid's average intensity; a data centre's actual supply can be cleaner or dirtier. Water is on-site cooling only, scaled from Google's figure of 0.26 mL per 0.24 Wh prompt, about 1.1 litres per kWh; choosing &ldquo;plus power plants&rdquo; adds about 3.8 litres per kWh, from OpenAI&rsquo;s December 2026 average of 11 mL of power-plant water per 2.9 Wh query at US sites. The default price is a rough US residential average; type your own tariff in any currency.</p>
 <p>These are estimates with wide error bars. Providers rarely publish per-task numbers, and energy per task has been falling by around ten times a year as hardware and models improve, even as total use climbs.</p>
 </div>
 <div>
@@ -364,10 +367,10 @@ const fmt=(x,d)=>x>=100?Math.round(x).toLocaleString('en-US'):x>=10?x.toFixed(d?
 const kwh=x=>x<1?fmt(x*1000)+' Wh':fmt(x)+' kWh';
 let S;
 const SL=['casual','office','creator','developer'];
-const DEF={v:{...P[1].v},d:5,est:'ref',grid:'us',p:1,e:2.5,g:3,my:{}};
+const DEF={v:{...P[1].v},d:5,est:'ref',grid:'us',p:1,e:2.5,g:3,my:{},w:'site',pr:0.17};
 try{S=JSON.parse(localStorage.getItem('aimeter1'))}catch(e){}
 if(!S||!S.v)S=JSON.parse(JSON.stringify(DEF));
-if(!S.my)S.my={};if(!S.e)S.e=2.5;if(!S.g)S.g=3;
+if(!S.my)S.my={};if(!S.w)S.w='site';if(S.pr==null)S.pr=0.17;if(!S.e)S.e=2.5;if(!S.g)S.g=3;
 $('presets').innerHTML=P.map((p,i)=>`<button data-p="${i}">${p.n}</button>`).join('');
 $('rows').innerHTML=T.map(t=>`<div class="row"><label for="n-${t.k}">${t.n}<small>${t.d} · a day</small></label><input type="number" id="n-${t.k}" min="0" max="${t.max*5}" step="1" inputmode="numeric"><input type="range" id="r-${t.k}" min="0" max="${t.max}" step="1" aria-label="${t.n} per day"></div>`).join('');
 $('days').innerHTML=[1,2,3,4,5,6,7].map(d=>`<option value="${d}">${d} day${d>1?'s':''}</option>`).join('');
@@ -427,14 +430,14 @@ function sync(){
  T.forEach(t=>{$('n-'+t.k).value=S.v[t.k]||0;$('r-'+t.k).value=Math.min(S.v[t.k]||0,t.max)});
  $('eff').value=S.e;$('gro').value=S.g;$('effV').textContent=S.e+'\u00d7';$('groV').textContent=S.g+'\u00d7';
  T.forEach(t=>{$('my-'+t.k).value=S.my[t.k]??t.ref});
- $('days').value=S.d;$('est').value=S.est;$('grid').value=S.grid;
+ $('days').value=S.d;$('est').value=S.est;$('grid').value=S.grid;$('wat').value=S.w;if(document.activeElement!==$('price'))$('price').value=S.pr;
  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.p===S.p)));
 }
 let lastText='',curTot=0;
 function render(){
  const days=S.d*52, g=G.find(x=>x[0]===S.grid)||G[0];
  const items=T.map(t=>({t,n:S.v[t.k]||0,k:(S.v[t.k]||0)*val(t)*days/1000})).filter(i=>i.n>0);
- const tot=items.reduce((a,i)=>a+i.k,0), co2=tot*g[2], water=tot*1.1;
+ const tot=items.reduce((a,i)=>a+i.k,0), co2=tot*g[2], water=tot*(S.w==='all'?4.9:1.1);
  const tlo=items.reduce((a,i)=>a+i.n*(S.est==='my'?val(i.t):i.t.lo),0)*days/1000, thi=items.reduce((a,i)=>a+i.n*(S.est==='my'?val(i.t):i.t.hi),0)*days/1000;
  const mc=sim(items,days);
  curTot=tot;curItems=items;curCo2=co2;curGrid=g[1];
@@ -448,11 +451,11 @@ function render(){
  <tr><td class="muted">Likely range (80%)</td><td class="muted">${kwh(mc.i10)} to ${kwh(mc.i90)}</td></tr>
  <tr><td class="muted">Possible range</td><td class="muted">${kwh(tlo)} to ${kwh(thi)}</td></tr>
  <tr><td>Carbon, ${g[1]}</td><td>${co2<1?fmt(co2*1000)+' g':fmt(co2)+' kg'} CO₂</td></tr>
- <tr><td>Cooling water, on site</td><td>${water<1?fmt(water*1000)+' mL':fmt(water)+' L'}</td></tr>
+ <tr><td>${S.w==='all'?'Water, incl. power plants':'Cooling water, on site'}</td><td>${water<1?fmt(water*1000)+' mL':fmt(water)+' L'}</td></tr>
  <tr><td>Per day, averaged</td><td>${kwh(daily)}</td></tr>
- <tr><td>At US$0.17/kWh</td><td>$${(tot*.17).toFixed(2)}</td></tr></table><hr>
+ <tr><td>At ${S.pr} per kWh</td><td>${(tot*S.pr).toFixed(2)}</td></tr></table><hr>
  <div class="c">${top?`Biggest line: ${top.t.n.toLowerCase()}, ${Math.round(top.k/tot*100)}% of the total`:'&nbsp;'}<br><span class="stamp">${tot<10?'LIGHT USER':tot<100?'REGULAR':tot<500?'HEAVY USER':'POWER PLANT'}</span></div>`;
- lastText=['AI ENERGY RECEIPT · '+date,`${S.d} days/week, ${estN} estimate`,...items.map(i=>`${i.n} × ${i.t.n.toLowerCase()} per day: ${kwh(i.k)}/yr`),`TOTAL: ${kwh(tot)} a year`,`Carbon (${g[1]}): ${fmt(co2)} kg CO2`,`Cooling water: ${fmt(water)} L`,'',`That's about ${fmt(tot/0.3)} miles in an EV, or ${fmt(tot/0.08)} hours of streaming video.`,top?`Biggest line: ${top.t.n.toLowerCase()} (${Math.round(top.k/tot*100)}%).`:''].join('\n');
+ lastText=['AI ENERGY RECEIPT · '+date,`${S.d} days/week, ${estN} estimate`,...items.map(i=>`${i.n} × ${i.t.n.toLowerCase()} per day: ${kwh(i.k)}/yr`),`TOTAL: ${kwh(tot)} a year`,`Carbon (${g[1]}): ${fmt(co2)} kg CO2`,`${S.w==='all'?'Water incl. power plants':'Cooling water'}: ${fmt(water)} L`,'',`That's about ${fmt(tot/0.3)} miles in an EV, or ${fmt(tot/0.08)} hours of streaming video.`,top?`Biggest line: ${top.t.n.toLowerCase()} (${Math.round(top.k/tot*100)}%).`:''].join('\n');
  // comparisons
  $('cmpTitle').textContent=`Your ${kwh(tot)} a year, in everyday terms`;
  $('cmp').innerHTML=C.map(c=>{const n=tot/c[0];return `<div><b>${n<1?n.toFixed(2):n<10?n.toFixed(1):Math.round(n).toLocaleString('en-US')}</b>${c[1]}</div>`}).join('');
@@ -491,6 +494,8 @@ document.addEventListener('input',e=>{
  else if(id==='days')S.d=+e.target.value;
  else if(id==='est')S.est=e.target.value;
  else if(id==='grid')S.grid=e.target.value;
+ else if(id==='wat')S.w=e.target.value;
+ else if(id==='price'){const v=parseFloat(e.target.value);if(!(v>=0))return;S.pr=v}
  else if(id==='eff')S.e=+e.target.value;
  else if(id==='gro')S.g=+e.target.value;
  else return;

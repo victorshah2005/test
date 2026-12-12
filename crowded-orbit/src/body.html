@@ -10,9 +10,10 @@
   </div>
 </header>
 
-<nav class="jump scroll" aria-label="Sections"><a href="#stage">Globe</a><a href="#shells">Where it's crowded</a><a href="#dodge">Dodging</a><a href="#nightsky">Night sky</a><a href="#growth">Growth</a><a href="#future">200 years</a></nav>
+<nav class="jump scroll" aria-label="Sections"><a href="#stage">Globe</a><a href="#shells">Where it's crowded</a><a href="#dodge">Dodging</a><a href="#nightsky">Night sky</a><a href="#growth">Growth</a><a href="#future">200 years</a><a href="#limits">Limits</a></nav>
 <div class="stage" id="stage" tabindex="0" aria-describedby="keys">
   <p class="sr" id="keys">Interactive globe. Use arrow keys to turn it and plus or minus to zoom. Tap or click a dot to identify it.</p>
+  <canvas id="gl" aria-hidden="true"></canvas><canvas id="ov" aria-hidden="true"></canvas>
   <canvas id="globe" role="img" aria-label="Animated globe showing satellites and debris in orbit"></canvas>
   <div class="hud top" id="layers"></div>
   <div class="toast" id="toast" role="status"></div>
@@ -25,6 +26,7 @@
     <button class="chip" id="viewAll">Out to geostationary</button>
   </div>
   <div class="hud bot2">
+    <button class="chip" id="small">Show 1.5 million untracked fragments</button>
     <button class="chip" id="plans">Add every filed plan</button>
     <button class="chip boom" data-b="0">Break up at 550 km</button>
     <button class="chip boom" data-b="1">Repeat 2009 crash, 790 km</button>
@@ -139,6 +141,35 @@
       </div>
     </div>
     <p class="note">Toy model, not a forecast: three populations (working, dead, fragments) in 50 km shells, with drag, retirement, launches and random collisions. Its catastrophic collision rate today is about one every 15 years, similar to the historical record. Real studies use far more detail, but tell the same story: what happens to dead satellites matters more than how many live ones fly.</p>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <h2>What this page can't do better, and the maths of why</h2>
+    <p class="lede">Each round of work on this page asked what could still be improved. Three limits come from physics or arithmetic rather than effort, so no amount of code removes them.</p>
+    <div class="proofs">
+      <article>
+        <h3>It cannot show which real satellite is above you right now</h3>
+        <p>A published page can't download live orbit data (its security policy blocks outside requests), so any catalogue inside it is frozen when it is published. Frozen data goes stale faster than satellites are spaced.</p>
+        <p class="eq">Spacing: about 5,000 objects share the 50 km shell at 550 km, of volume V = 4π(6,921 km)² × 50 km ≈ 3.0 × 10¹⁰ km³, so the typical gap between neighbours is (V / N)<sup>1/3</sup> ≈ 180 km.</p>
+        <p class="eq">Drift: an along-track burn of Δv puts a satellite ahead of or behind its predicted spot by about 3·Δv·t (Hill–Clohessy–Wiltshire equations). For a small 0.1 m/s dodge, after one day that is 3 × 0.1 m/s × 86,400 s ≈ 26 km. After ten days it is about 260 km.</p>
+        <p>Each Starlink satellite burns about once every 9 days on average (SpaceX's own figures). To be off by more than the 180 km gap, a satellite needs one burn at least 7 days before you look. Treating burns as random, a month after publishing the chance of that is 1 − e<sup>−23/9</sup> ≈ 92%. So within weeks almost every dot would be in the wrong place, and "this dot is that satellite" stops being true. A faithful statistical sky, which is what this page draws, is the most a static page can honestly show.</p>
+      </article>
+      <article>
+        <h3>It cannot draw every piece of debris as a dot</h3>
+        <p>ESA models about 130 million fragments between 1 mm and 1 cm. The limit is screen pixels, not speed.</p>
+        <p class="eq">On a phone the globe is about 180 CSS pixels across in radius, roughly 540 device pixels at 3× density, so the disc holds π × 540² ≈ 9.2 × 10⁵ pixels.</p>
+        <p class="eq">Even counting only the half on the near side, 65,000,000 ÷ 920,000 ≈ 70 fragments per pixel. By the pigeonhole principle, at least one pixel would have to hold 71 or more.</p>
+        <p>Past about one object per pixel, extra dots can only make the picture brighter, never show anything new. The 1.5 million 1–10 cm fragments already put about 0.8 per pixel on the near side on a phone, so they are the last layer worth drawing as dots. They run on the graphics chip: about 60 arithmetic operations per object per frame, or 1.5 × 10⁶ × 60 × 60 fps ≈ 5.4 × 10⁹ operations a second, well inside what a modern phone GPU can do.</p>
+      </article>
+      <article>
+        <h3>It cannot predict exactly when the next crash will happen</h3>
+        <p>Catastrophic collisions are rare, independent events, so their count over any period follows a Poisson distribution. For a Poisson count with mean λ, the standard deviation is √λ, so the relative uncertainty is 1/√λ, whatever model you use.</p>
+        <p class="eq">Under today's rules the sandbox expects λ ≈ 2.3 catastrophic collisions in the next 25 years. Relative uncertainty is 1/√2.3 ≈ 66%, and the chance of none at all is e<sup>−2.3</sup> ≈ 10%.</p>
+        <p>Better code can't narrow that spread, because it comes from chance rather than missing knowledge. So instead of one confident line, the sandbox now runs 30 randomised futures and shades the middle 80% of them. Only fewer objects in orbit (a smaller λ) shrinks the risk itself.</p>
+      </article>
+    </div>
   </div>
 </section>
 

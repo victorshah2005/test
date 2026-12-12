@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crowded orbit</title>
-<meta name="claude:search" content="An interactive simulator of low Earth orbit in December 2026: a spinning night globe carrying about 17,000 working satellites and 30,000 pieces of tracked debris, colour-coded by constellation. Visitors take a guided tour, tap any dot to see its orbit, see the sky over a city, add every filed megaconstellation, smash satellites to watch a fragment cloud become a shell, watch long-exposure satellite streaks across the night sky above a city, and run a 200-year Kessler syndrome sandbox. Space debris explorer, satellite tracker style visualization, orbital cascade model.">
+<meta name="claude:search" content="An interactive simulator of low Earth orbit in December 2026: a spinning night globe carrying about 17,000 working satellites and 30,000 pieces of tracked debris, colour-coded by constellation. Visitors take a guided tour, tap any dot to see its orbit, see the sky over a city, add every filed megaconstellation or 1.5 million untracked fragments, smash satellites to watch a fragment cloud become a shell, watch long-exposure satellite streaks across the night sky above a city, and run a 200-year Kessler syndrome sandbox. Space debris explorer, satellite tracker style visualization, orbital cascade model.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -28,7 +28,7 @@ header.wrap{padding:44px 20px 22px}
 /* globe */
 .stage{position:relative;height:min(78vh,760px);min-height:460px;background:radial-gradient(ellipse at 50% 55%,#0e3157 0%,var(--deep) 70%);touch-action:none;cursor:grab;overflow:hidden}
 .stage:active{cursor:grabbing}
-#globe{position:absolute;inset:0;width:100%;height:100%;display:block}
+#globe,#gl,#ov{position:absolute;inset:0;width:100%;height:100%;display:block}#gl,#ov{pointer-events:none}#globe{z-index:0}#gl{z-index:1}#ov{z-index:2}.hud,.toast,.cap,.card,.skyinfo{z-index:3}
 .hud{position:absolute;left:16px;right:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
 .hud>*{pointer-events:auto}
 .hud.top{top:14px}.hud.bot{bottom:64px}.hud.bot2{bottom:14px}
@@ -84,6 +84,11 @@ select.chip{appearance:none;padding-right:14px;font-size:16px}
 .jump a{flex:none;padding:8px 12px;border-radius:999px;color:var(--mute);text-decoration:none;font-size:14px}
 .jump a:hover{color:var(--ink);background:rgba(143,211,255,.1)}
 @media(min-width:900px){.jump{position:sticky;top:0}}
+.proofs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-top:22px}
+.proofs article{padding:20px;border-radius:14px;background:var(--deep)}
+.proofs h3{margin-bottom:6px}
+.proofs p{font-size:15px;color:var(--mute)}
+.eq{color:var(--ink)!important;padding:10px 12px;background:rgba(143,211,255,.07);border-radius:8px;font-variant-numeric:tabular-nums}
 /* census */
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px;align-items:start}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}

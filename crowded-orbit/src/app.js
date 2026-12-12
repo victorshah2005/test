@@ -49,6 +49,71 @@ const hBin=k=>A[k]-RE;
 /* ---------- globe ---------- */
 const stage=document.getElementById('stage'),cv=document.getElementById('globe'),ctx=cv.getContext('2d');
 let dprCap=2,selSpan=1,W=0,H=0,dpr=1,yaw=-.6,pitch=.38,zoom=1,zoomT=1,simT=0,speed=200,selBin=-1;
+/* ---------- GPU renderer (WebGL): orbit maths runs in the vertex shader ---------- */
+const glc=document.getElementById('gl'),ovc=document.getElementById('ov'),octx=ovc.getContext('2d');
+let gl=null;try{gl=glc.getContext('webgl',{antialias:false,alpha:true})}catch(_){}
+let glSlow=0,useGL=!!gl,glProg=null,glCat=null,glSmall=null,smallN=0,smallOn=false,tBase=0,glDirty=true,glN=0;
+const GLA={};
+if(useGL){
+ const VS=`precision highp float;
+attribute float aA,aI,aO,aU,aG;
+uniform float uT,uCy,uSy,uCp,uSp,uS,uW,uH,uDpr,uSz,uLo,uHi,uBand,uCityOn;
+uniform vec3 uSun,uCity;uniform vec4 uCol[9];varying vec4 vC;
+const float MU=398600.4418,RE=6371.0,J2=1.08263e-3,S10=0.173648;
+void main(){int g=int(aG+.5);vec4 col=uCol[0];
+ for(int i=0;i<9;i++){if(i==g)col=uCol[i];}
+ gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vC=vec4(0.);
+ if(col.a<=0.)return;
+ float n=sqrt(MU/(aA*aA*aA)),ci=cos(aI),si=sin(aI),q=RE/aA,od=-1.5*n*J2*q*q*ci;
+ float u=aU+n*uT,O=aO+od*uT,cu=cos(u),su=sin(u),cO=cos(O),sO=sin(O);
+ vec3 p=aA*vec3(cO*cu-sO*su*ci,sO*cu+cO*su*ci,su*si);
+ float x=p.x*uCy-p.y*uSy,y=p.x*uSy+p.y*uCy,up=p.z*uCp+y*uSp,tw=p.z*uSp-y*uCp;
+ if(tw<0.&&x*x+up*up<RE*RE)return;
+ float a=col.a,sz=uSz;if(g==6)sz+=1.3;
+ bool dim=false;float h=aA-RE;
+ if(uBand>.5&&(h<uLo||h>=uHi))dim=true;
+ if(uCityOn>.5){vec3 v=p-RE*uCity;if(dot(v,uCity)<=S10*length(v))dim=true;else if(g<8)sz+=.8;}
+ else if(uBand>.5&&!dim&&g<8)sz+=.8;
+ if(dim)a=min(a,uCityOn>.5?.12:.08);
+ else if(tw<0.)a=min(a,.3);
+ else{float d=dot(p,uSun);if(d<0.&&dot(p,p)-d*d<RE*RE)a=min(a,.25);}
+ vC=vec4(col.rgb,a);gl_PointSize=max(1.,floor(sz*uDpr+.8));
+ gl_Position=vec4((uW*.5+x*uS)/uW*2.-1.,1.-(uH*.5-up*uS)/uH*2.,0.,1.);}`;
+ const FS=`precision mediump float;varying vec4 vC;void main(){if(vC.a<=0.)discard;gl_FragColor=vec4(vC.rgb*vC.a,vC.a);}`;
+ const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+ try{glProg=gl.createProgram();gl.attachShader(glProg,sh(gl.VERTEX_SHADER,VS));gl.attachShader(glProg,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(glProg);
+  if(!gl.getProgramParameter(glProg,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(glProg));
+  gl.useProgram(glProg);['aA','aI','aO','aU','aG'].forEach(n=>GLA[n]=gl.getAttribLocation(glProg,n));
+  ['uT','uCy','uSy','uCp','uSp','uS','uW','uH','uDpr','uSz','uLo','uHi','uBand','uCityOn','uSun','uCity','uCol'].forEach(n=>GLA[n]=gl.getUniformLocation(glProg,n));
+  glCat=gl.createBuffer();gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ }catch(err){useGL=false;console.warn('WebGL off',err.message)}
+}
+if(!useGL){glc.hidden=true}
+const TAU=2*Math.PI,md=x=>x-TAU*Math.floor(x/TAU);
+function glUpload(kEnd){tBase=simT;const f=new Float32Array(kEnd*5);
+ for(let k=0;k<kEnd;k++){const o=k*5;f[o]=A[k]||RE+1000;f[o+1]=Math.acos(Math.max(-1,Math.min(1,CI[k])));f[o+2]=md(O0[k]+OD[k]*tBase);f[o+3]=md(U0[k]+NN[k]*tBase);f[o+4]=A[k]?G[k]:7}
+ gl.bindBuffer(gl.ARRAY_BUFFER,glCat);gl.bufferData(gl.ARRAY_BUFFER,f,gl.DYNAMIC_DRAW);glN=kEnd;glDirty=false}
+function makeSmall(){if(glSmall)return;const N=1500000,f=new Float32Array(N*4);const deb=[];for(let k=0;k<BASE;k++)if(G[k]===5&&A[k]-RE<2200)deb.push(k);
+ for(let i=0;i<N;i++){const k=deb[(rnd()*deb.length)|0],o=i*4;let a=A[k]+gauss()*45;if(a<RE+200)a=RE+200+rnd()*60;f[o]=a;f[o+1]=Math.acos(CI[k])+gauss()*.035;f[o+2]=rnd()*TAU;f[o+3]=rnd()*TAU}
+ glSmall=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,glSmall);gl.bufferData(gl.ARRAY_BUFFER,f,gl.STATIC_DRAW);smallN=N}
+const hex3=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)/255,((n>>8)&255)/255,(n&255)/255]};
+function glDraw(S,kEnd,cc,lo,hi,sz){
+ const w=Math.round(W*dpr),h=Math.round(H*dpr);if(glc.width!==w||glc.height!==h){glc.width=w;glc.height=h}
+ gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ if(glDirty||kEnd!==glN||Math.abs(simT-tBase)>4e5)glUpload(kEnd);
+ gl.useProgram(glProg);
+ const col=new Float32Array(36);GROUPS.forEach((g,i)=>{if(i>8)return;const c=hex3(g.col);col.set([...c,g.on?(g.id==='debris'?.8:g.id==='frag'?1:g.id==='none'?0:.92):0],i*4)});
+ col.set([1,.42,.6,smallOn&&GROUPS[5].on?.12:0],32);
+ gl.uniform4fv(GLA.uCol,col);
+ gl.uniform1f(GLA.uCy,cy);gl.uniform1f(GLA.uSy,sy);gl.uniform1f(GLA.uCp,cp);gl.uniform1f(GLA.uSp,sp);gl.uniform1f(GLA.uS,S);
+ gl.uniform1f(GLA.uW,W);gl.uniform1f(GLA.uH,H);gl.uniform1f(GLA.uDpr,dpr);
+ gl.uniform1f(GLA.uBand,selBin>=0?1:0);gl.uniform1f(GLA.uLo,lo);gl.uniform1f(GLA.uHi,hi);
+ gl.uniform1f(GLA.uCityOn,cc?1:0);gl.uniform3fv(GLA.uCity,cc||[0,0,1]);gl.uniform3fv(GLA.uSun,sun);
+ const bind=(buf,stride,withG)=>{gl.bindBuffer(gl.ARRAY_BUFFER,buf);['aA','aI','aO','aU'].forEach((n,i)=>{gl.enableVertexAttribArray(GLA[n]);gl.vertexAttribPointer(GLA[n],1,gl.FLOAT,false,stride*4,i*4)});
+  if(withG){gl.enableVertexAttribArray(GLA.aG);gl.vertexAttribPointer(GLA.aG,1,gl.FLOAT,false,stride*4,16)}else{gl.disableVertexAttribArray(GLA.aG);gl.vertexAttrib1f(GLA.aG,8)}};
+ if(smallOn&&glSmall){bind(glSmall,4,false);gl.uniform1f(GLA.uT,simT%1e6);gl.uniform1f(GLA.uSz,1);gl.drawArrays(gl.POINTS,0,smallN)}
+ bind(glCat,5,true);gl.uniform1f(GLA.uT,simT-tBase);gl.uniform1f(GLA.uSz,sz);gl.drawArrays(gl.POINTS,0,glN);
+}
 let selObjDummy;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function resize(){dpr=Math.min(dprCap,devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight;cv.width=W*dpr;cv.height=H*dpr}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
@@ -66,6 +131,8 @@ stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p
 const up=e=>{pts.delete(e.pointerId);if(!pts.size)drag=null};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 stage.addEventListener('wheel',e=>{e.preventDefault();zoomT=Math.max(.15,Math.min(1.6,zoomT*Math.exp(-e.deltaY*.0012)))},{passive:false});
+const smallBtn=document.getElementById('small');if(!useGL)smallBtn.hidden=true;
+smallBtn.onclick=()=>{smallBtn.textContent='Building 1.5 million fragments…';setTimeout(()=>{makeSmall();smallOn=!smallOn;smallBtn.classList.toggle('act',smallOn);smallBtn.textContent=smallOn?'Hide untracked fragments':'Show 1.5 million untracked fragments';if(smallOn)say('ESA\'s models estimate about 1.5 million fragments between 1 and 10 cm: too small to track, big enough to destroy a satellite. Each faint pink dot is one, spread like the tracked debris they come from.')},30)};
 const plansBtn=document.getElementById('plans');
 plansBtn.onclick=()=>{makePlans();plansOn=!plansOn;exactNext=true;plansBtn.classList.toggle('act',plansOn);plansBtn.textContent=plansOn?'Back to today':'Add every filed plan';if(plansOn)say('Adding about 60,000 satellites that SpaceX, China\'s Guowang and Qianfan, and Amazon have filed for. Orbits are approximate. About 76,000 working satellites in all, four and a half times today.')};
 stage.addEventListener('keydown',e=>{if(e.target!==stage)return;const k=e.key;let used=true;
@@ -106,7 +173,7 @@ function breakup(b){
  // keep the parent's plane in sync with time too
  const r0=pos(a,Math.cos(inc),Math.sin(inc),raan,bu);flash={p:r0,t:performance.now()};
  for(let k=BASE;k<count;k++)if(G[k]===6){} // noop for clarity
- exactNext=true;say(b.msg);
+ exactNext=true;glDirty=true;say(b.msg);
  if(speed<150){spd.value=2.3;setSpeed()}
 }
 document.querySelectorAll('[data-b]').forEach(el=>el.onclick=()=>breakup(BREAK[+el.dataset.b]));
@@ -114,6 +181,7 @@ document.querySelectorAll('[data-b]').forEach(el=>el.onclick=()=>breakup(BREAK[+
 function pos(a,ci,si,O,u){const cu=Math.cos(u),su=Math.sin(u),cO=Math.cos(O),sO=Math.sin(O);return[a*(cO*cu-sO*su*ci),a*(sO*cu+cO*su*ci),a*su*si]}
 let cy=1,sy=0,cp=1,sp=0;
 function view(p){const x=p[0]*cy-p[1]*sy,y=p[0]*sy+p[1]*cy;return[x,p[2]*cp+y*sp,p[2]*sp-y*cp]}// [screenX, screenUp, towardViewer]
+
 // buffers per group: f lit front, s shadowed front, b behind, d dimmed
 const mk=()=>({a:new Float32Array(CAP*2),n:0});
 const BUF=GROUPS.map(()=>({f:mk(),s:mk(),b:mk(),d:mk()}));
@@ -153,7 +221,7 @@ function plot(L,B,size,col){const a=B.a,u=L.u,w=L.w,h=L.h,s=Math.max(1,Math.roun
  for(let i=0;i<B.n;i++){const x0=(a[i*2]*dpr-o)|0,y0=(a[i*2+1]*dpr-o)|0;if(x0<0||y0<0||x0+s>w||y0+s>h)continue;let p=y0*w+x0;for(let j=0;j<s;j++,p+=w)for(let q=0;q<s;q++)u[p+q]=col}}
 function frame(now){
  const dt=Math.min(.1,(now-last)/1000);last=now;fc++;
- if(dt>.034)slowN++;if(fc%90===0){if(slowN>45&&dprCap>1&&dpr>1){dprCap=1;resize()}slowN=0}
+ if(dt>.034)slowN++;if(fc%90===0){if(slowN>45){if(dprCap>1&&dpr>1){dprCap=1;resize()}else if(useGL&&!smallOn&&++glSlow>=2){useGL=false;glc.hidden=true;smallBtn.hidden=true}}else glSlow=0;slowN=0}
  simT+=dt*speed;
  zoom+=(zoomT-zoom)*Math.min(1,dt*6);
  const th=TH0+WE*simT;
@@ -192,10 +260,11 @@ function frame(now){
  }
  if(!globeVis){skyFrame(now,th,kEnd);requestAnimationFrame(frame);return}
  const sz=zoom<.4||plansOn?1:zoom>1.15?1.6:1.2;
+ if(useGL)glDraw(S,kEnd,cc,lo,hi,sz);else{
  if(!LB||LB.c.width!==cv.width||LB.c.height!==cv.height){LB=mkLayer();LF=mkLayer()}
  LB.u.fill(0);LF.u.fill(0);
  GROUPS.forEach((g,i)=>plot(LB,BUF[i].b,sz,rgba(g.col,.3)));
- LB.x.putImageData(LB.id,0,0);ctx.drawImage(LB.c,0,0,W,H);
+ LB.x.putImageData(LB.id,0,0);ctx.drawImage(LB.c,0,0,W,H);}
  ctx.globalAlpha=1;
  const sv=view(sun);
  const glow=ctx.createRadialGradient(cx,cyy,R*.98,cx,cyy,R*1.14);glow.addColorStop(0,'rgba(143,211,255,.35)');glow.addColorStop(1,'rgba(143,211,255,0)');
@@ -216,21 +285,24 @@ function frame(now){
  ctx.globalAlpha=1;
  const ng=ctx.createLinearGradient(cx+sv[0]*R,cyy-sv[1]*R,cx-sv[0]*R,cyy+sv[1]*R);ng.addColorStop(0,'rgba(3,10,20,0)');ng.addColorStop(.5,'rgba(3,10,20,.3)');ng.addColorStop(1,'rgba(3,10,20,.7)');
  ctx.fillStyle=ng;ctx.beginPath();ctx.arc(cx,cyy,R,0,7);ctx.fill();
+ if(!useGL){
  if(selBin>=0||cc)GROUPS.forEach((g,i)=>plot(LF,BUF[i].d,sz,rgba(g.col,cc?.12:.08)));
  GROUPS.forEach((g,i)=>plot(LF,BUF[i].s,sz,rgba(g.col,.25)));
  GROUPS.forEach((g,i)=>plot(LF,BUF[i].f,g.id==='frag'?sz+1.3:(cc||selBin>=0)?sz+.8:sz,rgba(g.col,g.id==='debris'?.8:g.id==='frag'?1:.92)));
- LF.x.putImageData(LF.id,0,0);ctx.drawImage(LF.c,0,0,W,H);
+ LF.x.putImageData(LF.id,0,0);ctx.drawImage(LF.c,0,0,W,H);}
  ctx.globalAlpha=1;
+ if(ovc.width!==cv.width||ovc.height!==cv.height){ovc.width=cv.width;ovc.height=cv.height}
+ octx.setTransform(dpr,0,0,dpr,0,0);octx.clearRect(0,0,W,H);
  // city pin
- if(cc){const q=view([cc[0]*RE,cc[1]*RE,cc[2]*RE]);if(q[2]>0){const X=cx+q[0]*S,Y=cyy-q[1]*S;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X,Y,4,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(X,Y,9+3*Math.sin(now/300),0,7);ctx.stroke();ctx.globalAlpha=1}
+ if(cc){const q=view([cc[0]*RE,cc[1]*RE,cc[2]*RE]);if(q[2]>0){const X=cx+q[0]*S,Y=cyy-q[1]*S;octx.fillStyle='#fff';octx.beginPath();octx.arc(X,Y,4,0,7);octx.fill();octx.strokeStyle='#fff';octx.globalAlpha=.6;octx.beginPath();octx.arc(X,Y,9+3*Math.sin(now/300),0,7);octx.stroke();octx.globalAlpha=1}
   if(fc%6===0)sky.innerHTML=`<b>Above ${CITIES[city][0]} right now</b><span><em style="color:var(--sky)">${va.toLocaleString()}</em> working satellites and <em style="color:var(--pink)">${vd.toLocaleString()}</em> tracked pieces of junk more than 10° above the horizon</span>`}
  // selected object: orbit ring + marker
  const so=selObj>=0?selObj:hovObj;
- if(so>=0){const a=A[so],O=O0[so]+OD[so]*simT,u0=U0[so]+NN[so]*simT;ctx.strokeStyle=GROUPS[G[so]].col;ctx.lineWidth=1.2;
-  for(let pass=0;pass<2;pass++){ctx.globalAlpha=pass?.9:.25;ctx.beginPath();let pen=false;for(let t=0;t<=128;t++){const p=pos(a,CI[so],SI[so],O,u0+t/128*2*Math.PI),q=view(p);const hid=q[2]<0&&q[0]*q[0]+q[1]*q[1]<R2;const want=pass?q[2]>=0:!hid&&q[2]<0;if(!want){pen=false;continue}const X=cx+q[0]*S,Y=cyy-q[1]*S;pen?ctx.lineTo(X,Y):ctx.moveTo(X,Y);pen=true}ctx.stroke()}
-  ctx.globalAlpha=1;const p=view(pos(a,CI[so],SI[so],O,u0)),X=cx+p[0]*S,Y=cyy-p[1]*S;ctx.beginPath();ctx.arc(X,Y,6,0,7);ctx.stroke();
+ if(so>=0){const a=A[so],O=O0[so]+OD[so]*simT,u0=U0[so]+NN[so]*simT;octx.strokeStyle=GROUPS[G[so]].col;octx.lineWidth=1.2;
+  for(let pass=0;pass<2;pass++){octx.globalAlpha=pass?.9:.25;octx.beginPath();let pen=false;for(let t=0;t<=128;t++){const p=pos(a,CI[so],SI[so],O,u0+t/128*2*Math.PI),q=view(p);const hid=q[2]<0&&q[0]*q[0]+q[1]*q[1]<R2;const want=pass?q[2]>=0:!hid&&q[2]<0;if(!want){pen=false;continue}const X=cx+q[0]*S,Y=cyy-q[1]*S;pen?octx.lineTo(X,Y):octx.moveTo(X,Y);pen=true}octx.stroke()}
+  octx.globalAlpha=1;const p=view(pos(a,CI[so],SI[so],O,u0)),X=cx+p[0]*S,Y=cyy-p[1]*S;octx.beginPath();octx.arc(X,Y,6,0,7);octx.stroke();
   if(selObj>=0&&!card.hidden){card.style.left=Math.min(W-card.offsetWidth-10,Math.max(10,X+14))+'px';card.style.top=Math.min(H-card.offsetHeight-70,Math.max(60,Y-20))+'px'}}
- if(flash){const age=(now-flash.t)/1000;if(age>2.5)flash=null;else{const q=view(flash.p);const X=cx+q[0]*S,Y=cyy-q[1]*S;ctx.strokeStyle='#ff5c8a';ctx.lineWidth=2;ctx.globalAlpha=1-age/2.5;ctx.beginPath();ctx.arc(X,Y,6+age*40,0,7);ctx.stroke();ctx.globalAlpha=1}}
+ if(flash){const age=(now-flash.t)/1000;if(age>2.5)flash=null;else{const q=view(flash.p);const X=cx+q[0]*S,Y=cyy-q[1]*S;octx.strokeStyle='#ff5c8a';octx.lineWidth=2;octx.globalAlpha=1-age/2.5;octx.beginPath();octx.arc(X,Y,6+age*40,0,7);octx.stroke();octx.globalAlpha=1}}
  skyFrame(now,th,kEnd);
  if(fc%240===0){let a=0,d0=0;for(let i=0;i<5;i++)a+=BUF[i].f.n+BUF[i].s.n;d0=BUF[5].f.n+BUF[5].s.n+BUF[6].f.n;cv.setAttribute('aria-label',`Globe of Earth seen from space, time running at ${fmtX(speed)}. On the side facing you: about ${a.toLocaleString()} working satellites and ${d0.toLocaleString()} pieces of debris.${plansOn?' Filed plans are shown.':''}`)}
  if(fc%10===0){const d=new Date(T0+simT*1000);clock.textContent=d.toLocaleString(undefined,{day:'numeric',month:'short',year:simT>2e7?'numeric':undefined,hour:'2-digit',minute:'2-digit'})+'  ·  '+fmtT(simT)}
@@ -351,11 +423,17 @@ let upto=1,revT=0;
 function reveal(){const t0=performance.now();cancelAnimationFrame(revT);const step=n=>{upto=Math.min(1,(n-t0)/2600);drawHeat();drawLine();if(upto<1)revT=requestAnimationFrame(step)};upto=0;revT=requestAnimationFrame(step)}
 el('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)setPreset(+b.dataset.p,true)});
 Object.values(inp).forEach(x=>x.addEventListener('input',()=>{document.querySelectorAll('[data-p]').forEach(b=>b.classList.remove('act'));run()}));
-let R=null,RC=null;
+let R=null,RC=null,MC=null,mcTok=0,mcTm=0;
+function scheduleMC(p){MC=null;const tok=++mcTok;clearTimeout(mcTm);const runs=[];const RUNS=30;
+ mcTm=setTimeout(function chunk(){if(tok!==mcTok)return;for(let j=0;j<3&&runs.length<RUNS;j++){const r=runModel({...p,rng:mkRng(runs.length*7919+13)});runs.push({t:r.tot.map(t=>t.S+t.D+t.N),c:r.cum})}
+  if(runs.length<RUNS){mcTm=setTimeout(chunk,0);return}
+  const T=runs[0].t.length,q=(arr,f)=>{const a=arr.slice().sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.floor(f*a.length))]};
+  MC={lo:[],hi:[],mid:[],c:runs.map(r=>r.c)};for(let i=0;i<T;i++){const col=runs.map(r=>r.t[i]);MC.lo.push(q(col,.1));MC.hi.push(q(col,.9));MC.mid.push(q(col,.5))}
+  drawLine();verdict()},250)}
 function run(){
  const p={launches:+inp.L.value,pmd:inp.P.value/100,avoid:AV[+inp.A.value],adr:+inp.R.value,years:200,solar:SOL[+inp.S.value],explode:.5,kf:.25};
  el('vL').textContent=(+inp.L.value).toLocaleString();el('vP').textContent=inp.P.value+'%';el('vA').textContent=AVL[+inp.A.value];el('vR').textContent=inp.R.value;el('vS').textContent=SOLL[+inp.S.value];
- R=runModel(p);RC=(p.pmd>=.99&&p.adr>=50)?null:runModel({...p,pmd:.99,adr:Math.max(p.adr,50),avoid:Math.max(p.avoid,.99)});drawHeat();drawLine();verdict();
+ R=runModel(p);scheduleMC(p);RC=(p.pmd>=.99&&p.adr>=50)?null:runModel({...p,pmd:.99,adr:Math.max(p.adr,50),avoid:Math.max(p.avoid,.99)});drawHeat();drawLine();verdict();
 }
 const heat=el('heat'),hx=heat.getContext('2d');
 function cmap(t){// 0..1 deep -> sky -> white -> pink
@@ -381,13 +459,13 @@ const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1000)+'k':Math.r
 function drawLine(){
  const w=svg.clientWidth,h=svg.clientHeight,pl=44,pr=10,pt=10,pb=24;const T=R.tot.length;
  const tot=R.tot.map(t=>t.S+t.D+t.N),dead=R.tot.map(t=>t.D+t.N);
- const mxv=Math.max(...tot,...(RC?RC.tot.map(t=>t.S+t.D+t.N):[]))*1.08,X=i=>pl+i/(T-1)*(w-pl-pr),Y=v=>pt+(1-v/mxv)*(h-pt-pb);
+ const mxv=Math.max(...tot,...(MC?MC.hi:[]),...(RC?RC.tot.map(t=>t.S+t.D+t.N):[]))*1.08,X=i=>pl+i/(T-1)*(w-pl-pr),Y=v=>pt+(1-v/mxv)*(h-pt-pb);
  const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
  const ticks=[0,.5,1].map(f=>f*mxv/1.08);
  const i100=Math.round((T-1)/2);
  const cw2=pl+upto*(w-pl-pr);
  svg.innerHTML=`<defs><clipPath id="clipL"><rect x="0" y="0" width="${cw2}" height="${h}"/></clipPath></defs>`+ticks.map(v=>`<line x1="${pl}" x2="${w-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(143,211,255,.15)"/><text class="axis" x="${pl-6}" y="${Y(v)+4}" text-anchor="end">${fmtN(v)}</text>`).join('')+
- `<g clip-path="url(#clipL)"><path d="${path(tot)} L${X(T-1)} ${Y(0)} L${X(0)} ${Y(0)}Z" fill="rgba(143,211,255,.1)"/><path d="${path(tot)}" fill="none" stroke="#8fd3ff" stroke-width="2"/><path d="${path(dead)}" fill="none" stroke="#ff5c8a" stroke-width="2"/>`+
+ `<g clip-path="url(#clipL)">`+(MC&&MC.lo.length===T?`<path d="${path(MC.hi)} ${MC.lo.map((v,i)=>'L'+X(T-1-i).toFixed(1)+' '+Y(MC.lo[T-1-i]).toFixed(1)).join('')}Z" fill="rgba(255,255,255,.24)"/>`:'')+`<path d="${path(tot)}" fill="none" stroke="#8fd3ff" stroke-width="2"/><path d="${path(dead)}" fill="none" stroke="#ff5c8a" stroke-width="2"/>`+
  (RC?(()=>{const c=RC.tot.map(t=>t.S+t.D+t.N);return`<path d="${path(c)}" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="5 5" opacity=".8"/><text class="axis" x="${X(T-1)}" y="${Math.min(h-28,Y(c[T-1])-7)}" text-anchor="end" fill="#fff">dashed: same launches, 99% removed and 50 tows a year: ${fmtN(c[T-1])}</text>`})():'')+
  `<text class="axis" x="${X(T-1)}" y="${Y(tot[T-1])-8}" text-anchor="end" fill="#8fd3ff">all objects over 10 cm: ${fmtN(tot[T-1])}</text>`+
  `<text class="axis" x="${X(T-1)-6}" y="${Y(dead[T-1])+18}" text-anchor="end" fill="#ff5c8a">of which junk and dead satellites: ${fmtN(dead[T-1])}</text>`+
@@ -405,6 +483,7 @@ function verdict(){
  el('verdict').innerHTML=`<div class="fig"><span>Verdict</span><b style="font-size:22px;margin-top:6px"><span class="vtag" style="background:${col};color:#06213a">${tag}</span></b></div>
  <div class="fig"><b>${fmtN(n1)}</b><span>objects over 10 cm in 2126, ${(n1/n0).toFixed(1)}× today</span></div>
  <div class="fig ${dy&&dy<2126?'hot':''}"><b>${dy||'Not by 2226'}</b><span>year the junk population doubles</span></div>
+ ${MC?`<div class="fig"><b>${fmtN(MC.lo[Math.round((T-1)/2)])} to ${fmtN(MC.hi[Math.round((T-1)/2)])}</b><span>2126 range across 30 randomised runs, middle 80%</span></div>`:'<div class="fig"><b>…</b><span>running 30 randomised futures</span></div>'}
  <div class="fig"><b>${c100<10?c100.toFixed(1):Math.round(c100)}</b><span>catastrophic collisions this century</span></div>
  <div class="fig ${last>1?'hot':''}"><b>${last<1?'1 per '+Math.max(1,Math.round(1/Math.max(last,.001)))+' yr':last.toFixed(0)+' a year'}</b><span>crash rate by 2226</span></div>`;
 }

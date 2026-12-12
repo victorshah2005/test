@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI energy receipt</title>
 <meta name="claude:search" content="An interactive calculator with a live data-centre energy ticker, undo, uncertainty ranges that prints an itemised receipt of the electricity, carbon and water behind a person's daily AI use, from quick chats to image, video and coding-agent sessions. Set how much you use each kind of AI task, pick your power grid, and see the yearly total compared with household energy, EV miles and whole countries. Bright high-voltage yellow page with a paper receipt; also called an AI carbon footprint calculator or AI energy meter.">
+<meta name="description" content="Set how much you use AI, from quick chats to coding agents, and get an itemised receipt of the electricity, carbon and water behind it, with ranges and sources.">
+<meta property="og:title" content="AI energy receipt">
+<meta property="og:description" content="What your AI habit puts on the meter: electricity, carbon and water, from quick chats to coding agents.">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
@@ -167,6 +171,17 @@ footer{background:var(--volt);color:#111}
 .rc{display:block;text-decoration:none;border:2px solid var(--ink);border-radius:14px;padding:18px;min-height:44px}
 .rc:hover,.rc:focus-visible{background:var(--volt);color:#111;border-color:var(--volt)}
 .rc p{margin:0;color:inherit;opacity:.8;font-size:15px}
+@media print{
+ .tick,.presets,.story,.panel,.actions,.snav,.mini,.modal,.fsc,.fctl input,#related,.own,footer{display:none!important}
+ body{background:#fff;color:#000}
+ .hero,.dark,.band[style]{background:#fff!important;color:#000!important}
+ .grid{grid-template-columns:1fr}
+ .receipt{transform:none;box-shadow:none;-webkit-mask:none;mask:none;border:1px solid #000;max-width:none}
+ .band{padding-block:12px;break-inside:avoid}
+ .cmp div,.oai,.gr{background:#fff!important;color:#000!important}
+ .cmp b{color:#000}
+ a{text-decoration:underline}
+}
 @media(prefers-reduced-motion:no-preference){.sc .b i,.receipt .bar{transition:width .35s ease}}
 </style>
 </head>
@@ -285,7 +300,7 @@ footer{background:var(--volt);color:#111}
 <tr><td>OpenAI, ChatGPT and Codex (Dec 2026)</td><td>0.33 Wh median, 2.9 Wh average</td><td>0.002 mL median, 0.97 mL average on site; 11 mL average at US power plants</td><td>0.15 g median, 1.5 g average</td><td>Real queries, July 2026, about a quarter of capacity; includes tool steps, cooling and spare equipment; US local-grid carbon</td></tr>
 <tr><td>Mistral, Large 2 (Jul 2025)</td><td>Not given</td><td>45 mL</td><td>1.14 g</td><td>A 400-token reply, full life cycle including training and hardware, reviewed with France&rsquo;s ADEME</td></tr>
 </tbody></table></div>
-<p class="note">None of them break figures out for reasoning, video or agent workloads, which is why this page leans on independent measurements for those. OpenAI earlier cited 0.34 Wh per average query (June 2025) with no method; its 2026 study supersedes that.</p>
+<p class="note">None of them break figures out for reasoning, video or agent workloads, which is why this page leans on independent measurements for those. OpenAI earlier cited 0.34 Wh per average query (June 2025) with no method; its 2026 study supersedes that. Training is left out everywhere here: OpenAI puts one flagship model&rsquo;s pretraining at about 2.43 Wh per query when spread over its use so far, but advises against adding that to inference figures, because the share keeps shrinking as use grows.</p>
 </div>
 </section>
 

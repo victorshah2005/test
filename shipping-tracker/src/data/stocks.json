@@ -1,0 +1,7 @@
+[
+{"metal":"Copper","exchange":"COMEX","tonnes":731914,"asof":"2026-12-01","note":"With LME US stocks, over 1.0 Mt in US warehouses","tags":"copper"},
+{"metal":"Copper","exchange":"LME","tonnes":345150,"asof":"2026-12-18","note":"Westmetall daily; about 86.6% in US warehouses on 9 Dec","tags":"copper"},
+{"metal":"Aluminium","exchange":"LME","tonnes":218350,"asof":"2026-12-18","note":"Westmetall daily; on-warrant 97% Russian metal at end-Nov","tags":"aluminium"},
+{"metal":"Zinc","exchange":"LME","tonnes":144700,"asof":"2026-12-18","note":"Westmetall daily","tags":"zinc"},
+{"metal":"Nickel","exchange":"LME","tonnes":271914,"asof":"2026-12-18","note":"Westmetall daily; Singapore 30.5%, South Korea 28.3%, Taiwan 22.3% (9 Dec)","tags":"nickel"}
+]

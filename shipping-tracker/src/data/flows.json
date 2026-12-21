@@ -1,0 +1,12 @@
+[
+{"commodity":"Bauxite","from":"Guinea (Kamsar/Boke)","to":"China (Shandong ports)","metric":"Jan-Nov loadings","value":182.6,"unit":"Mt","asof":"2026-12-15","trend":"+25% y/y","tags":"aluminium"},
+{"commodity":"Iron ore","from":"Port Hedland, Australia","to":"China","metric":"November shipments","value":42.63,"unit":"Mt","asof":"2026-12-11","trend":"-10.7% y/y","tags":"iron"},
+{"commodity":"Iron ore","from":"Brazil (Tubarao, Ponta da Madeira)","to":"China","metric":"November exports excl. pellets","value":31.39,"unit":"Mt","asof":"2026-12-09","trend":"-7% m/m","tags":"iron"},
+{"commodity":"Iron ore","from":"Simandou, Guinea","to":"China, Europe","metric":"2026 shipments (BIMCO)","value":22,"unit":"Mt","asof":"2026-11-27","trend":"Ramp-up; 120 Mt/yr target","tags":"iron"},
+{"commodity":"Iron ore","from":"All sources","to":"China","metric":"November imports","value":109.8,"unit":"Mt","asof":"2026-12-07","trend":"-0.7% y/y","tags":"iron"},
+{"commodity":"Copper concentrate","from":"Chile, Peru, DRC, Indonesia","to":"China","metric":"Jan-Oct imports","value":24.14,"unit":"Mt","asof":"2026-12-04","trend":"-3.8% y/y","tags":"copper"},
+{"commodity":"Copper scrap","from":"Thailand, Japan, Spain","to":"China","metric":"Jan-Oct imports","value":2.1,"unit":"Mt","asof":"2026-12-04","trend":"+10.8% y/y","tags":"copper"},
+{"commodity":"Steel (finished)","from":"China","to":"World","metric":"November exports","value":10.72,"unit":"Mt","asof":"2026-12-08","trend":"Jan-Nov 106.2 Mt, -1.4% y/y","tags":"steel"},
+{"commodity":"Nickel products","from":"Indonesia","to":"China","metric":"Net exports to China, Jan to 2 Nov","value":4.4,"unit":"Mt","asof":"2026-11-02","trend":"Total 10.8 Mt","tags":"nickel"},
+{"commodity":"Steel (imports)","from":"World","to":"Port Houston, Texas","metric":"August imports","value":0.503,"unit":"Mt","asof":"2026-08-31","trend":"+54% y/y","tags":"steel"}
+]

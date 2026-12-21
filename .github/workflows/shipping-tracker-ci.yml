@@ -1,0 +1,22 @@
+name: Shipping tracker CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["shipping-tracker/**", ".github/workflows/shipping-tracker-ci.yml"]
+  pull_request:
+    paths: ["shipping-tracker/**", ".github/workflows/shipping-tracker-ci.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: shipping-tracker
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: sh build.sh --check

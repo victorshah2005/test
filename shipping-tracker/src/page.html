@@ -1,0 +1,378 @@
+<style>
+#dash-root{--dash-gutter:0}
+.mt{--bg:#0a0a0b;--pn:#141416;--ln:#2a2a2e;--am:#ffb000;--tx:#e8e8ea;--mu:#8d8d95;--gr:#3ddc84;--rd:#ff5252;--yl:#ffd54a;
+ background:var(--bg);color:var(--tx);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;padding:0 0 24px}
+.mt *{box-sizing:border-box}
+.mt .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 12px;background:#000;border-bottom:2px solid var(--am)}
+.mt .logo{color:var(--am);font-weight:700;letter-spacing:.08em}
+.mt .clock{margin-left:auto;color:var(--am)}
+.mt .tape{overflow:hidden;white-space:nowrap;background:#000;border-bottom:1px solid var(--ln);height:26px;line-height:26px}
+.mt .tape .in{display:inline-block;padding-left:100%}
+@media (prefers-reduced-motion:no-preference){.mt .tape .in{animation:tp 90s linear infinite}}
+@keyframes tp{to{transform:translateX(-100%)}}
+.mt .tk{margin-right:28px}.mt .tk b{color:var(--am)}
+.up{color:var(--gr)}.down{color:var(--rd)}.flat{color:var(--mu)}
+.mt .nav{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-bottom:1px solid var(--ln)}
+.mt .nav button.tab{background:var(--pn);color:var(--am);border:1px solid var(--ln);padding:4px 12px;font:inherit;cursor:pointer;letter-spacing:.06em}
+.mt .nav button.tab[aria-selected=true]{background:var(--am);color:#000;border-color:var(--am)}
+.mt .nav button.tab:focus-visible{outline:2px solid var(--am)}
+.mt .pane[hidden]{display:none}
+.mt .nav a{color:var(--am);text-decoration:none;border:1px solid var(--ln);padding:2px 8px}
+.mt .nav a:hover,.mt .nav a:focus-visible{background:var(--am);color:#000}
+.mt .ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px}
+.mt .chip{background:var(--pn);color:var(--tx);border:1px solid var(--ln);padding:3px 10px;font:inherit;cursor:pointer}
+.mt .chip[aria-pressed=true]{background:var(--am);color:#000;border-color:var(--am)}
+.mt .chip:focus-visible,.mt input:focus-visible,.mt th:focus-visible{outline:2px solid var(--am)}
+.mt input.q{background:#000;color:var(--tx);border:1px solid var(--ln);padding:4px 8px;font:inherit;min-width:180px;flex:1;max-width:320px}
+.mt h2{color:var(--am);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:0;padding:6px 12px;background:#1a1500;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.mt .pad{padding:10px 12px}
+.mt .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.mt .kpi{background:var(--pn);border:1px solid var(--ln);padding:8px}
+.mt .kpi .v{font-size:20px;color:var(--am);font-variant-numeric:tabular-nums}
+.mt .kpi .l{color:var(--mu);font-size:11px}
+.mt .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.mt .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.mt .card{background:var(--pn);border:1px solid var(--ln);padding:8px}
+.mt .lv{display:inline-block;padding:0 6px;color:#000}
+.mt .lv1{background:var(--yl)}.mt .lv2{background:#ff9100}.mt .lv3{background:var(--rd)}
+.mt .sc{overflow-x:auto}
+.mt table{border-collapse:collapse;width:100%;min-width:600px}
+.mt th{color:var(--am);text-align:left;border-bottom:1px solid var(--am);padding:4px 8px;cursor:pointer;white-space:nowrap}
+.mt td{padding:4px 8px;border-bottom:1px solid var(--ln);vertical-align:top}
+.mt td.n{text-align:right;font-variant-numeric:tabular-nums}
+.mt .map{background:#05080c;border:1px solid var(--ln);min-height:240px}
+.mt .map svg{display:block;width:100%;height:auto}
+.mt .muted{color:var(--mu)}
+.mt .legend span{margin-right:12px}
+.mt .btn{background:var(--pn);color:var(--am);border:1px solid var(--am);padding:4px 10px;font:inherit}
+@media print{.mt .tape .in{animation:none}.mt .nav,.mt .ctl{display:none}}
+</style>
+<div class="mt">
+<div class="bar"><span class="logo">METALS SHIPPING TERMINAL</span><span class="muted">Public-report snapshot. Ship layer is refreshed every 6 hours, not a live feed.</span><span class="clock" data-draw="clock">—</span></div>
+<div class="tape" aria-label="Market ticker"><div class="in" data-draw="ticker" data-source="markets" data-field="symbol"></div></div>
+<div class="nav" role="tablist" aria-label="Tracker pages"><button class="tab" type="button" role="tab" data-pane="overview" aria-selected="true">OVERVIEW</button><button class="tab" type="button" role="tab" data-pane="ships" aria-selected="false">MAP AND SHIPS</button><button class="tab" type="button" role="tab" data-pane="markets" aria-selected="false">MARKETS</button><button class="tab" type="button" role="tab" data-pane="fcst" aria-selected="false">FORECAST</button><button class="tab" type="button" role="tab" data-pane="watch" aria-selected="false">WATCH AND SOURCES</button></div>
+
+<div class="ctl" role="group" aria-label="Filters">
+<span class="muted">FILTER</span>
+<button class="chip" data-tag="copper" aria-pressed="false">Copper</button>
+<button class="chip" data-tag="aluminium" aria-pressed="false">Aluminium</button>
+<button class="chip" data-tag="nickel" aria-pressed="false">Nickel</button>
+<button class="chip" data-tag="zinc" aria-pressed="false">Zinc</button>
+<button class="chip" data-tag="cobalt" aria-pressed="false">Cobalt</button>
+<button class="chip" data-tag="iron" aria-pressed="false">Iron ore</button>
+<button class="chip" data-tag="steel" aria-pressed="false">Steel</button>
+<button class="chip" data-tag="freight" aria-pressed="false">Freight</button>
+<button class="chip" id="clr">Clear</button>
+<input class="q" id="q" type="search" placeholder="Search everything" aria-label="Search">
+</div>
+
+<section class="pane" data-pane="overview" role="tabpanel">
+<h2 id="sec-dash">Dashboard</h2>
+<div class="pad"><div class="kpis" data-draw="kpis" data-source="chokepoints stocks markets flows">—</div></div>
+<div class="pad two">
+ <div><div class="muted">CHOKEPOINT RISK BOARD</div><div data-draw="risk" data-source="chokepoints" data-field="level">—</div></div>
+ <div><div class="muted">EXCHANGE STOCKS (TONNES)</div><div data-draw="stockchart" data-source="stocks" data-field="tonnes" style="min-height:180px">—</div></div>
+</div>
+
+<h2 id="sec-news">News</h2>
+<div class="pad sc"><table data-tbl="news" data-source="news" data-row-key="headline"><thead><tr>
+<th data-sort="date" data-field="date" tabindex="0">DATE</th><th data-sort="topic" data-field="topic" tabindex="0">TOPIC</th><th data-sort="impact" data-field="impact" tabindex="0">IMPACT</th><th data-sort="headline" data-field="headline" tabindex="0">HEADLINE</th><th data-sort="source" data-field="source" tabindex="0">SOURCE</th></tr></thead><tbody data-draw="newstable"></tbody></table></div>
+
+</section>
+<section class="pane" data-pane="ships" role="tabpanel" hidden>
+<h2 id="sec-map">Map: ports and chokepoints (schematic, not live)</h2>
+<div class="pad">
+<div class="map" data-draw="map" data-source="ports vessels" data-field="name">—</div>
+<div class="legend muted" style="margin-top:6px"><span class="lv lv3">&nbsp;</span> severe <span class="lv lv2">&nbsp;</span> elevated <span class="lv lv1">&nbsp;</span> watch &nbsp; amber dot = port, cyan dot = ship. Click or focus a point for details. Positions are approximate.</div>
+<div class="card" style="margin-top:8px" data-draw="mapdetail" data-source="ports" data-field="note">—</div>
+
+</div>
+
+<h2 id="sec-ships">Ships snapshot (AIS, refreshed every 6 hours; each row shows its own time)</h2>
+<div class="pad"><p class="muted">Positions come from the Open Waters AIS network, not a live feed in this page. Ask me to refresh. Counts are vessels heard in the last 30 minutes in each box.</p>
+<div class="sc"><table data-tbl="areas" data-source="areas" data-row-key="area"><thead><tr><th data-sort="area" data-field="area" tabindex="0">AREA</th><th data-sort="count" data-field="count" tabindex="0">SHIPS HEARD</th><th data-sort="note" data-field="note" tabindex="0">NOTE</th></tr></thead><tbody data-draw="areatable"></tbody></table></div>
+<div class="sc" style="margin-top:8px"><table data-tbl="ships" data-source="vessels" data-row-key="mmsi"><thead><tr><th data-sort="name" data-field="name" tabindex="0">VESSEL</th><th data-sort="area" data-field="area" tabindex="0">AREA</th><th data-sort="type" data-field="type" tabindex="0">TYPE</th><th data-sort="status" data-field="status" tabindex="0">STATUS</th><th data-sort="sog" data-field="sog" tabindex="0">KN</th><th data-sort="dest" data-field="dest" tabindex="0">DEST</th><th data-sort="flag" data-field="flag" tabindex="0">FLAG</th><th data-sort="mmsi" data-field="mmsi" tabindex="0">MMSI</th></tr></thead><tbody data-draw="shiptable"></tbody></table></div>
+<p class="muted">Credit: Open Waters AIS (openwaters.io/ais), AISHub (aishub.net), aisstream.io. A supplement to onboard AIS, not for navigation.</p></div>
+
+<h2 id="sec-choke">Chokepoints</h2>
+<div class="pad cards" data-draw="choke" data-source="chokepoints" data-field="name">—</div>
+
+</section>
+<section class="pane" data-pane="markets" role="tabpanel" hidden>
+<h2 id="sec-mkts">Markets and freight</h2>
+<div class="pad sc"><table data-tbl="markets" data-source="markets" data-row-key="symbol"><thead><tr>
+<th data-sort="symbol" data-field="symbol" tabindex="0">SYMBOL</th><th data-sort="name" data-field="name" tabindex="0">NAME</th><th data-sort="display" data-field="display" tabindex="0">LAST</th><th data-sort="unit" data-field="unit" tabindex="0">UNIT</th><th data-sort="change" data-field="change" tabindex="0">CHG</th><th data-sort="asof" data-field="asof" tabindex="0">AS OF</th><th data-sort="source" data-field="source" tabindex="0">SOURCE</th></tr></thead><tbody data-draw="markettable"></tbody></table></div>
+
+<h2 id="sec-lme">LME daily prices and stocks (last 130 trading days)</h2>
+<div class="pad"><p class="muted">Cash settlement price in USD per tonne, with the cash-to-3-month spread (positive means cash is above the 3-month price, called backwardation) and warehouse stocks. Source: Westmetall, which republishes LME data.</p>
+<div class="cards" data-draw="lmecards" data-source="lme" data-field="cash">—</div></div>
+
+<h2 id="sec-stock">Exchange stocks</h2>
+<div class="pad sc"><table data-tbl="stocks" data-source="stocks" data-row-key="metal,exchange"><thead><tr>
+<th data-sort="metal" data-field="metal" tabindex="0">METAL</th><th data-sort="exchange" data-field="exchange" tabindex="0">EXCH</th><th data-sort="tonnes" data-field="tonnes" tabindex="0">TONNES</th><th data-sort="asof" data-field="asof" tabindex="0">AS OF</th><th data-sort="note" data-field="note" tabindex="0">NOTE</th></tr></thead><tbody data-draw="stocktable"></tbody></table></div>
+
+<h2 id="sec-flows">Key flows</h2>
+<div class="pad sc"><table data-tbl="flows" data-source="flows" data-row-key="from,metric"><thead><tr>
+<th data-sort="commodity" data-field="commodity" tabindex="0">COMMODITY</th><th data-sort="from" data-field="from" tabindex="0">FROM</th><th data-sort="to" data-field="to" tabindex="0">TO</th><th data-sort="metric" data-field="metric" tabindex="0">MEASURE</th><th data-sort="value" data-field="value" tabindex="0">VALUE</th><th data-sort="unit" data-field="unit" tabindex="0">UNIT</th><th data-sort="trend" data-field="trend" tabindex="0">TREND</th><th data-sort="asof" data-field="asof" tabindex="0">AS OF</th></tr></thead><tbody data-draw="flowtable"></tbody></table></div>
+
+</section>
+<section class="pane" data-pane="fcst" role="tabpanel" hidden>
+<h2 id="sec-fcst">Price forecasts (statistical model)</h2>
+<div class="pad">
+<label class="muted" for="hz">Horizon</label>
+<select id="hz" class="dash-select" aria-label="Forecast horizon"><option value="1">1 month</option><option value="3" selected>3 months</option><option value="6">6 months</option><option value="12">12 months</option></select>
+<div class="map" style="min-height:120px;margin-top:8px" data-draw="fcstchart" data-source="fcst" data-field="point_pct">—</div>
+<div class="sc" style="margin-top:8px"><table data-tbl="fcst" data-source="fcst" data-row-key="metal,horizon"><thead><tr><th data-sort="metal" data-field="metal" tabindex="0">METAL</th><th data-sort="horizon" data-field="horizon" tabindex="0">MONTHS</th><th data-sort="target_month" data-field="target_month" tabindex="0">TARGET</th><th data-sort="last" data-field="last" tabindex="0">NOV AVG (USD)</th><th data-sort="spot" data-field="spot" tabindex="0">SPOT (USD)</th><th data-sort="point_pct" data-field="point_pct" tabindex="0">POINT %</th><th data-sort="lo80_pct" data-field="lo80_pct" tabindex="0">LOW 80 %</th><th data-sort="hi80_pct" data-field="hi80_pct" tabindex="0">HIGH 80 %</th><th data-sort="lo95_pct" data-field="lo95_pct" tabindex="0">LOW 95 %</th><th data-sort="hi95_pct" data-field="hi95_pct" tabindex="0">HIGH 95 %</th><th data-sort="p_up" data-field="p_up" tabindex="0">CHANCE UP</th><th data-sort="p_up10" data-field="p_up10" tabindex="0">UP >10%</th><th data-sort="p_down10" data-field="p_down10" tabindex="0">DOWN >10%</th><th data-sort="high_vol_regime_prob" data-field="high_vol_regime_prob" tabindex="0">HIGH-VOL CHANCE</th></tr></thead><tbody data-draw="fcsttable"></tbody></table></div>
+<h3 class="muted" style="margin:14px 0 4px">WHAT-IF (historical co-movement, not cause and effect)</h3>
+<p class="muted">Typical price change at the horizon above when the US dollar rises 5% or Brent falls 20%, from a Bayesian VAR fitted on past data. Metals and the dollar move together for many reasons, so this does not say one causes the other.</p>
+<div class="sc"><table data-tbl="scen" data-source="scen" data-row-key="key"><thead><tr><th data-sort="scenario" data-field="scenario" tabindex="0">SCENARIO</th><th data-sort="metal" data-field="metal" tabindex="0">METAL</th><th data-sort="impact_pct" data-field="impact_pct" tabindex="0">PRICE IMPACT</th></tr></thead><tbody data-draw="scentable"></tbody></table></div>
+<p class="muted">Source: World Bank Pink Sheet monthly prices (updated 2 Dec 2026) and FRED; model and backtests by Claude in a separate thread (code in the project files, metals-forecast). In backtests the 80% ranges covered about 77% of outcomes. Thick bar = 80% range, thin line = 95% range.</p>
+<h3 class="muted" style="margin:14px 0 4px">ABOUT THE MODEL</h3>
+<p class="muted">Stacked ensemble of AR, Bayesian VAR (with USD and Brent), ridge with macro drivers, pooled LightGBM and ETS, with weights fitted by non-negative least squares and the remainder on no-change. Data: World Bank monthly averages (USD, nominal) through Nov 2026, daily prices to 18 Dec, macro drivers from FRED. The 1-month row is a nowcast of the December average, built from daily prices to 18 Dec (LME via Westmetall, futures via Yahoo), with about 1% typical error once 60% of the month is known. In backtests (2012-2026) against a no-change forecast from the monthly average, error is about 17-20% lower at 1 month, 4-6% at 3 months, 3-5% at 6 months and 7-9% at 12 months, strongest for aluminium and copper. Treat the ranges as the main output. The base is the November monthly average, so apply the % change to today's price. Chance up and the 10% columns are probabilities from the model, which scored better than historical base rates in 2010-2026 backtests. High-vol chance is the model's chance that a metal is in a high-volatility state. Steel is the US hot-rolled coil price.Not investment advice.</p></div>
+
+<h2 id="sec-outlook">Disruption outlook (heuristic model)</h2>
+<div class="pad"><p class="muted">Scores 0-100 per metal from two inputs: how many severe chokepoints touch it, and how many high-impact headlines mention it. It is a simple rule, not a statistical forecast. No price history was available to fit one, so it says nothing about price direction.</p>
+<label class="muted" for="w">Weight on chokepoints vs headlines: <span data-draw="wlabel">—</span></label><br>
+<input id="w" type="range" min="0" max="100" value="50" aria-label="Weight on chokepoints versus headlines" style="width:min(320px,100%)">
+<div class="sc" style="margin-top:8px"><table data-tbl="outlook" data-source="chokepoints news" data-row-key="metal"><thead><tr><th data-field="metal">METAL</th><th data-field="score">SCORE</th><th data-field="label">OUTLOOK</th><th data-field="drivers">DRIVERS</th></tr></thead><tbody data-draw="outlooktable"></tbody></table></div>
+<p class="muted">Rule: chokepoint part = sum of levels (1 to 3) of chokepoints tagged to the metal, divided by 9 and capped at 1. Headline part = (2 per High + 1 per Medium) divided by 6, capped at 1. Score = 100 x (weight x chokepoints + (1 - weight) x headlines). 60 or more is High, 35 or more is Elevated.</p></div>
+
+</section>
+<section class="pane" data-pane="watch" role="tabpanel" hidden>
+<h2 id="sec-watch">My watchlist</h2>
+<div class="pad"><p class="muted">Pick ports or chokepoints to follow. The list is saved for you only and shows each one's status and the latest ship count from the snapshot.</p>
+<select id="wsel" class="dash-select" data-draw="watchsel" data-source="ports" aria-label="Port or chokepoint to add"></select>
+<button class="btn" id="wadd" type="button">Add to watchlist</button>
+<p id="unsaved" class="down" hidden>That wasn't saved. Only people who can save in this dashboard can change the list.</p>
+<div class="sc" style="margin-top:8px"><table data-tbl="watch" data-source="watch ports areas" data-row-key="name"><thead><tr><th data-field="name">NAME</th><th data-field="role">ROLE</th><th data-field="status">STATUS</th><th data-field="ships">SHIPS HEARD</th><th data-field="note">NOTE</th><th>REMOVE</th></tr></thead><tbody data-draw="watchtable"></tbody></table></div></div>
+
+<h2 id="sec-src">Sources and gaps</h2>
+<div class="pad muted">Free sources: LME prices and stocks westmetall.com; stocks by country thevaultreport.com/lme; market news news.metal.com, alcircle.com; chokepoint briefs lloydslistintelligence.com; transits portwatch.imf.org; Panama pancanal.com; vessels marinetraffic.com, vesselfinder.com.<br>Gaps: no Dampier or Saldanha volumes, no SHFE total stocks, no current LME cancelled warrants, no Cape rerouting volumes, no nickel pig iron/matte/MHP split. Port coordinates and map outlines are approximate.</div>
+</div>
+</section>
+<script>
+const S={tags:new Set(),q:'',sort:{},sel:null};
+const fmt=d3.format(',');
+const NAMES=['lmecards','scentable','fcsttable','fcstchart','outlooktable','wlabel','areatable','shiptable','ticker','kpis','risk','stockchart','map','mapdetail','choke','markettable','stocktable','flowtable','newstable'];
+function rows(id){const g=dash.data(id);return g.status==='ok'?g.data:null}
+function pass(r){
+  if(S.tags.size&&r.tags!==''){const t=String(r.tags||'').split(',');if(!t.some(x=>S.tags.has(x)))return false}
+  if(S.q&&!Object.values(r).join(' ').toLowerCase().includes(S.q))return false;
+  return true}
+function fl(id){const r=rows(id);return r?r.filter(pass):null}
+function redraw(){NAMES.forEach(n=>dash.draw(n))}
+document.querySelectorAll('button.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('button.tab').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
+  document.querySelectorAll('.pane').forEach(p=>{p.hidden=p.dataset.pane!==b.dataset.pane});
+  redraw()}));
+document.querySelectorAll('.chip[data-tag]').forEach(b=>b.addEventListener('click',()=>{
+  const t=b.dataset.tag;const on=!S.tags.has(t);on?S.tags.add(t):S.tags.delete(t);
+  b.setAttribute('aria-pressed',String(on));redraw()}));
+document.getElementById('clr').addEventListener('click',()=>{S.tags.clear();S.q='';
+  document.querySelectorAll('.chip[data-tag]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  document.getElementById('q').value='';redraw()});
+document.getElementById('q').addEventListener('input',e=>{S.q=e.target.value.trim().toLowerCase();redraw()});
+function sortBy(th){const tb=th.closest('table').dataset.tbl,c=th.dataset.sort,cur=S.sort[tb];
+  S.sort[tb]={col:c,dir:cur&&cur.col===c&&cur.dir===1?-1:1};
+  th.closest('tr').querySelectorAll('th').forEach(x=>x.setAttribute('aria-sort','none'));
+  th.setAttribute('aria-sort',S.sort[tb].dir===1?'ascending':'descending');
+  dash.draw(({areas:'areatable',ships:'shiptable',markets:'markettable',stocks:'stocktable',flows:'flowtable',news:'newstable',fcst:'fcsttable'})[tb]||tb+'table')}
+document.querySelectorAll('th[data-sort]').forEach(th=>{th.addEventListener('click',()=>sortBy(th));
+  th.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sortBy(th)}})});
+function table(el,id,tbl,cols,nums,cls){
+  let r=fl(id);if(!r){el.replaceChildren();return}
+  const s=S.sort[tbl];
+  if(s)r=[...r].sort((a,b)=>{const x=a[s.col],y=b[s.col];return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),undefined,{numeric:true}))*s.dir});
+  if(!r.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=cols.length;td.textContent='No rows match the filters.';td.className='muted';tr.appendChild(td);el.replaceChildren(tr);return}
+  el.replaceChildren(...r.map(o=>{const tr=document.createElement('tr');
+    cols.forEach(c=>{const td=document.createElement('td');const v=o[c];
+      td.textContent=nums.includes(c)&&typeof v==='number'?fmt(v):String(v??'');
+      if(nums.includes(c))td.className='n';
+      if(cls&&cls[c])td.classList.add(o[cls[c]]);
+      tr.appendChild(td)});return tr}));
+}
+
+S.w=0.5;
+document.getElementById('w').addEventListener('input',e=>{S.w=e.target.value/100;dash.draw('outlooktable');dash.draw('wlabel')});
+dash.draw('wlabel',el=>{el.textContent=Math.round(S.w*100)+'% chokepoints, '+Math.round((1-S.w)*100)+'% headlines'});
+dash.draw('outlooktable',el=>{
+  const ck=rows('chokepoints'),nw=rows('news');
+  if(!ck||!nw){el.replaceChildren();return}
+  const metals=[['copper','Copper'],['aluminium','Aluminium'],['nickel','Nickel'],['zinc','Zinc'],['cobalt','Cobalt'],['iron','Iron ore'],['steel','Steel']];
+  const out=metals.filter(([k])=>!S.tags.size||S.tags.has(k)).map(([k,n])=>{
+    const has=r=>String(r.tags||'').split(',').includes(k);
+    const cs=ck.filter(has),ns=nw.filter(has);
+    const c=Math.min(1,d3.sum(cs,d=>d.level)/9);
+    const hi=ns.filter(x=>x.impact==='High').length,md=ns.filter(x=>x.impact==='Medium').length;
+    const nws=Math.min(1,(2*hi+md)/6);
+    const score=Math.round(100*(S.w*c+(1-S.w)*nws));
+    const label=score>=60?'High':score>=35?'Elevated':'Moderate';
+    const dr=cs.filter(d=>d.level>=2).map(d=>d.name);
+    if(hi)dr.push(hi+' high-impact headline'+(hi>1?'s':''));
+    return {n,score,label,drivers:dr.join('; ')||'None flagged'}});
+  el.replaceChildren(...out.map(o=>{const tr=document.createElement('tr');
+    [o.n,String(o.score),o.label,o.drivers].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;
+      if(i===2)td.className=o.label==='High'?'down':o.label==='Elevated'?'':'up';tr.appendChild(td)});return tr}))});
+
+S.hz=3;
+document.getElementById('hz').addEventListener('change',e=>{S.hz=+e.target.value;dash.draw('fcstchart');dash.draw('scentable')});
+dash.draw('scentable',el=>{let r=fl('scen');if(!r){el.replaceChildren();return}r=r.filter(d=>d.horizon===S.hz);const s=S.sort.scen;if(s)r=[...r].sort((a,b)=>(typeof a[s.col]==='number'?a[s.col]-b[s.col]:String(a[s.col]).localeCompare(String(b[s.col])))*s.dir);
+  el.replaceChildren(...r.map(o=>{const tr=document.createElement('tr');[o.scenario,o.metal,o.impact_pct.toFixed(1)+'%'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});return tr}))});
+dash.draw('fcsttable',el=>table(el,'fcst','fcst',['metal','horizon','target_month','last','spot','point_pct','lo80_pct','hi80_pct','lo95_pct','hi95_pct','p_up','p_up10','p_down10','high_vol_regime_prob'],['last','spot','point_pct','lo80_pct','hi80_pct','lo95_pct','hi95_pct']));
+dash.draw('fcstchart',el=>{
+  const r=(fl('fcst')||[]).filter(d=>d.horizon===S.hz);
+  if(!rows('fcst')){el.textContent='—';return}
+  if(!r.length){el.textContent='No forecasts match the filters. ';return}
+  const w=Math.max(280,el.clientWidth||600),rh=26,left=Math.min(90,w*.25),right=10,top=18,h=r.length*rh+top+22;
+  const lo=d3.min(r,d=>d.lo95_pct),hi=d3.max(r,d=>d.hi95_pct);
+  const x=d3.scaleLinear([Math.min(lo,-2),Math.max(hi,2)],[left,w-right]);
+  const svg=d3.create('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('role','img').attr('aria-label','80 and 95 percent forecast ranges as percent change from November average, by metal, for '+S.hz+' months ahead');
+  svg.append('line').attr('x1',x(0)).attr('x2',x(0)).attr('y1',top-6).attr('y2',h-18).attr('stroke','#555');
+  r.forEach((d,i)=>{const y=top+i*rh+10;
+    svg.append('text').attr('x',left-6).attr('y',y+4).attr('text-anchor','end').attr('fill','#8d8d95').attr('font-size',11).text(d.metal);
+    svg.append('line').attr('x1',x(d.lo95_pct)).attr('x2',x(d.hi95_pct)).attr('y1',y).attr('y2',y).attr('stroke','#ffb000').attr('stroke-width',2).attr('opacity',.5);
+    svg.append('line').attr('x1',x(d.lo80_pct)).attr('x2',x(d.hi80_pct)).attr('y1',y).attr('y2',y).attr('stroke','#ffb000').attr('stroke-width',6).attr('stroke-linecap','round').attr('opacity',.45);
+    svg.append('circle').attr('cx',x(d.point_pct)).attr('cy',y).attr('r',4).attr('fill','#ffb000');
+    svg.append('text').attr('x',x(d.hi95_pct)+6).attr('y',y+4).attr('fill','#e8e8ea').attr('font-size',10).text(d.point_pct.toFixed(1)+'%');});
+  const ax=d3.axisBottom(x).ticks(Math.max(3,Math.floor(w/90))).tickFormat(v=>v+'%');
+  svg.append('g').attr('transform',`translate(0,${h-18})`).call(ax).call(g=>{g.selectAll('text').attr('fill','#8d8d95').attr('font-size',10);g.selectAll('line,path').attr('stroke','#555')});
+  el.replaceChildren(svg.node())});
+
+const wid=n=>n.replace(/[^A-Za-z0-9_.~:@+-]/g,'_');
+function wflag(ok){document.querySelectorAll('#unsaved').forEach(p=>{p.hidden=ok})}
+async function wsave(name){let ok=true;try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  await db.doc('data/users/'+(await user.id())+'/watchlist/items/'+wid(name)).set({name});}catch(e){ok=false}wflag(ok)}
+async function wdel(name){let ok=true;try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  await db.doc('data/users/'+(await user.id())+'/watchlist/items/'+wid(name)).delete();}catch(e){ok=false}wflag(ok)}
+document.getElementById('wadd').addEventListener('click',()=>{const s=document.getElementById('wsel');if(s&&s.value)wsave(s.value)});
+dash.draw('watchsel',sel=>{const r=rows('ports');if(!r){sel.replaceChildren();return}
+  const cur=sel.value;sel.replaceChildren(...[...r].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>new Option(p.name+(p.kind==='choke'?' (chokepoint)':''),p.name)));if(cur)sel.value=cur});
+dash.draw('watchtable',el=>{
+  const w=rows('watch'),p=rows('ports'),a=rows('areas');
+  if(!w||!p||!a){el.replaceChildren();return}
+  if(!w.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.className='muted';td.textContent='Your watchlist is empty. Pick a port above and press Add.';tr.appendChild(td);el.replaceChildren(tr);return}
+  const LV={0:'Normal',1:'Watch',2:'Elevated',3:'Severe'};
+  el.replaceChildren(...w.map(x=>{const pt=p.find(q=>q.name===x.name)||{};
+    const key=String(x.name||'').toLowerCase().split(/[ \/(]/)[0];
+    const ar=a.find(q=>key&&q.area.toLowerCase().includes(key));
+    const tr=document.createElement('tr');
+    [x.name,pt.role||'',LV[pt.level]??'',ar?String(ar.count):'n/a',pt.note||''].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
+    const td=document.createElement('td');const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Remove';
+    b.setAttribute('aria-label','Remove '+x.name);b.addEventListener('click',()=>wdel(x.name));td.appendChild(b);tr.appendChild(td);return tr}))});
+
+dash.draw('lmecards',el=>{
+  const all=fl('lme');if(!all){el.textContent='—';return}
+  if(!all.length){el.textContent='No LME metals match the filters.';return}
+  const by=d3.group(all,d=>d.metal);
+  const pc=(a,b)=>b?((a-b)/b*100):0;
+  el.replaceChildren(...[...by.entries()].map(([m,r])=>{
+    r=[...r].sort((a,b)=>a.date.localeCompare(b.date));
+    const l=r[r.length-1],p=r[r.length-2]||l,m30=r[Math.max(0,r.length-22)];
+    const c=document.createElement('div');c.className='card';
+    const h=document.createElement('b');h.textContent=m+' cash '+d3.format(',.0f')(l.cash)+' $/t';
+    const s1=document.createElement('div');s1.className='muted';
+    s1.textContent=l.date+': '+(pc(l.cash,p.cash)>=0?'+':'')+pc(l.cash,p.cash).toFixed(1)+'% vs prior day, '+(pc(l.cash,m30.cash)>=0?'+':'')+pc(l.cash,m30.cash).toFixed(1)+'% over about a month';
+    const s2=document.createElement('div');s2.className='muted';
+    const sp=l.cash-l.three_month;
+    s2.textContent='Cash minus 3-month: '+(sp>=0?'+':'')+d3.format(',.0f')(sp)+' $/t. Stock '+d3.format(',')(l.stock)+' t ('+(pc(l.stock,m30.stock)>=0?'+':'')+pc(l.stock,m30.stock).toFixed(1)+'% over about a month)';
+    const w=Math.max(200,el.clientWidth?Math.min(el.clientWidth,320):260),hh=70;
+    const x=d3.scaleLinear([0,r.length-1],[2,w-2]),y=d3.scaleLinear(d3.extent(r,d=>d.cash),[hh-4,4]);
+    const svg=d3.create('svg').attr('viewBox',`0 0 ${w} ${hh}`).attr('width','100%').attr('role','img').attr('aria-label',m+' cash price over the last '+r.length+' trading days, from '+d3.format(',.0f')(r[0].cash)+' to '+d3.format(',.0f')(l.cash)+' dollars per tonne');
+    svg.append('path').attr('d',d3.line().x((d,i)=>x(i)).y(d=>y(d.cash))(r)).attr('fill','none').attr('stroke','#ffb000').attr('stroke-width',1.5);
+    svg.append('circle').attr('cx',x(r.length-1)).attr('cy',y(l.cash)).attr('r',3).attr('fill','#ffb000');
+    c.append(h,s1,s2,svg.node());return c}))});
+dash.draw('areatable',el=>table(el,'areas','areas',['area','count','note'],['count']));
+dash.draw('shiptable',el=>table(el,'vessels','ships',['name','area','type','status','sog','dest','flag','mmsi'],[]));
+dash.draw('markettable',el=>table(el,'markets','markets',['symbol','name','display','unit','change','asof','source'],[],{change:'dir'}));
+dash.draw('stocktable',el=>table(el,'stocks','stocks',['metal','exchange','tonnes','asof','note'],['tonnes']));
+dash.draw('flowtable',el=>table(el,'flows','flows',['commodity','from','to','metric','value','unit','trend','asof'],['value']));
+dash.draw('newstable',el=>table(el,'news','news',['date','topic','impact','headline','source'],[]));
+dash.draw('clock',{mount(el){const t=()=>{el.textContent=new Date().toISOString().slice(0,19).replace('T',' ')+' UTC'};t();const id=setInterval(t,1000);return id},update(){},unmount(el,id){clearInterval(id)}});
+dash.draw('ticker',el=>{
+  const r=fl('markets');if(!r||!r.length){el.textContent='—';return}
+  const one=()=>r.map(m=>{const s=document.createElement('span');s.className='tk';
+    const b=document.createElement('b');b.textContent=m.symbol+' ';
+    const v=document.createElement('span');v.textContent=m.display+' ';
+    const c=document.createElement('span');c.className=m.dir;c.textContent=(m.dir==='up'?'\u25B2 ':m.dir==='down'?'\u25BC ':'')+m.change;
+    s.append(b,v,c);return s});
+  el.replaceChildren(...one(),...one())});
+dash.draw('kpis',el=>{
+  const ck=rows('chokepoints'),st=rows('stocks'),mk=rows('markets'),fw=rows('flows');
+  if(!ck||!st||!mk||!fw){el.textContent='—';return}
+  const f=(a,k,v)=>a.find(x=>x[k]===v);
+  const items=[
+   ['Severe chokepoints',String(ck.filter(c=>c.level===3).length),'of '+ck.length+' monitored'],
+   ['COMEX copper',d3.format('.3s')(f(st,'exchange','COMEX').tonnes)+' t','as of '+f(st,'exchange','COMEX').asof],
+   ['Iron ore 62%','$'+f(mk,'symbol','IODEX').display,f(mk,'symbol','IODEX').change],
+   ['Capesize 5TC','$'+f(mk,'symbol','C5TC').display+'/d',f(mk,'symbol','C5TC').change],
+   ['Guinea bauxite loadings',f(fw,'commodity','Bauxite').value+' Mt','Jan-Nov, '+f(fw,'commodity','Bauxite').trend],
+   ['China steel exports',f(fw,'commodity','Steel (finished)').value+' Mt','Nov, '+f(fw,'commodity','Steel (finished)').trend]];
+  el.replaceChildren(...items.map(([l,v,s])=>{const d=document.createElement('div');d.className='kpi';
+    const a=document.createElement('div');a.className='l';a.textContent=l;
+    const b=document.createElement('div');b.className='v';b.textContent=v;
+    const c=document.createElement('div');c.className='l';c.textContent=s;d.append(a,b,c);return d}))});
+dash.draw('risk',el=>{
+  const r=fl('chokepoints');if(!r){el.textContent='—';return}
+  const sorted=[...r].sort((a,b)=>b.level-a.level);
+  el.replaceChildren(...sorted.map(c=>{const d=document.createElement('div');d.style.cssText='display:flex;gap:8px;margin:3px 0;align-items:center';
+    const l=document.createElement('span');l.className='lv lv'+c.level;l.textContent='L'+c.level;
+    const n=document.createElement('span');n.textContent=c.name+' \u2014 '+c.status;d.append(l,n);return d}))});
+dash.draw('choke',el=>{
+  const r=fl('chokepoints');if(!r){el.textContent='—';return}
+  if(!r.length){el.textContent='No chokepoints match the filters.';return}
+  el.replaceChildren(...r.map(c=>{const d=document.createElement('div');d.className='card';
+    const h=document.createElement('b');h.textContent=c.name+' ';
+    const l=document.createElement('span');l.className='lv lv'+c.level;l.textContent=c.status;
+    const p=document.createElement('p');p.textContent=c.detail;
+    const m=document.createElement('div');m.className='muted';m.textContent='Metals: '+c.metals;
+    d.append(h,l,p,m);return d}))});
+dash.draw('stockchart',el=>{
+  const r=fl('stocks');if(!r){el.textContent='—';return}
+  if(!r.length){el.textContent='No stocks match the filters.';return}
+  const w=el.clientWidth||320,rh=28,left=Math.min(130,w*.38),right=56,h=r.length*rh+4;
+  const x=d3.scaleLinear([0,d3.max(r,d=>d.tonnes)],[0,Math.max(30,w-left-right)]);
+  const svg=d3.create('svg').attr('width',w).attr('height',h).attr('role','img').attr('aria-label','Exchange warehouse stocks in tonnes');
+  const g=svg.selectAll('g').data(r).join('g').attr('transform',(d,i)=>`translate(0,${i*rh+2})`);
+  g.append('text').attr('x',left-6).attr('y',15).attr('text-anchor','end').attr('fill','#8d8d95').attr('font-size',11).text(d=>d.metal+' '+d.exchange);
+  g.append('rect').attr('x',left).attr('y',3).attr('height',16).attr('width',d=>x(d.tonnes)).attr('fill','#ffb000');
+  g.append('text').attr('x',d=>left+x(d.tonnes)+5).attr('y',15).attr('fill','#e8e8ea').attr('font-size',11).text(d=>d3.format('.3s')(d.tonnes));
+  el.replaceChildren(svg.node())});
+const LAND={
+ na:[[-168,66],[-140,70],[-95,72],[-80,70],[-62,60],[-55,50],[-67,45],[-76,35],[-81,25],[-97,26],[-97,18],[-88,15],[-83,9],[-77,8],[-92,16],[-105,20],[-115,30],[-124,40],[-125,49],[-140,60],[-165,60]],
+ sa:[[-77,8],[-60,10],[-50,0],[-35,-6],[-39,-15],[-48,-26],[-58,-38],[-65,-42],[-68,-52],[-74,-50],[-73,-37],[-71,-18],[-81,-6],[-80,0]],
+ eu:[[-10,36],[-9,43],[-1,46],[-5,48],[5,52],[8,57],[12,56],[20,60],[28,70],[60,70],[100,77],[140,72],[180,68],[170,60],[160,55],[142,50],[135,35],[122,30],[122,22],[108,21],[106,10],[100,13],[104,1],[98,8],[92,22],[80,15],[77,8],[72,20],[67,24],[57,25],[56,26],[50,30],[48,29],[52,24],[56,17],[44,12],[39,22],[35,30],[32,31],[36,36],[27,37],[23,36],[14,38],[8,44],[3,43],[-5,36]],
+ af:[[-17,21],[-6,36],[10,37],[32,31],[34,28],[43,12],[51,12],[41,-2],[40,-15],[35,-24],[32,-29],[20,-35],[18,-33],[12,-18],[13,-6],[9,3],[-8,5],[-17,14]],
+ au:[[114,-22],[122,-18],[130,-12],[137,-12],[142,-11],[146,-19],[153,-26],[150,-37],[141,-38],[131,-31],[115,-34]],
+ bo:[[109,2],[117,7],[119,1],[116,-4],[110,-3]],
+ su:[[95,5],[98,4],[106,-6],[104,-5]],
+ jp:[[130,32],[135,34],[141,40],[142,45],[140,36]]};
+const LC={0:'#ffb000',1:'#ffd54a',2:'#ff9100',3:'#ff5252'};
+dash.draw('map',el=>{
+  const r=fl('ports');if(!r){el.textContent='—';return}
+  const W=Math.max(300,el.clientWidth||600),H=W*145/360;
+  const X=lon=>(lon+180)/360*W,Y=lat=>(85-lat)/145*H;
+  const svg=d3.create('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','group').attr('aria-label','Schematic map of metals ports and chokepoints');
+  for(let lo=-180;lo<=180;lo+=30)svg.append('line').attr('x1',X(lo)).attr('x2',X(lo)).attr('y1',0).attr('y2',H).attr('stroke','#10161d');
+  for(let la=-60;la<=80;la+=20)svg.append('line').attr('y1',Y(la)).attr('y2',Y(la)).attr('x1',0).attr('x2',W).attr('stroke','#10161d');
+  Object.values(LAND).forEach(p=>svg.append('path').attr('d','M'+p.map(q=>X(q[0])+','+Y(q[1])).join('L')+'Z').attr('fill','#16202b').attr('stroke','#26384a'));
+  const rad=W<500?5:7;
+  const pts=svg.selectAll('circle').data(r).join('circle').attr('cx',d=>X(d.lon)).attr('cy',d=>Y(d.lat))
+    .attr('r',d=>d.kind==='choke'?rad+2:rad-1).attr('fill',d=>LC[d.level]).attr('stroke',d=>S.sel===d.name?'#fff':'#000').attr('stroke-width',d=>S.sel===d.name?2:1)
+    .attr('tabindex',0).attr('role','button').attr('aria-label',d=>d.name+', '+d.role).style('cursor','pointer');
+  const sh=fl('vessels')||[];
+  svg.selectAll('rect.ship').data(sh).join('rect').attr('class','ship').attr('x',d=>X(d.lon)-2).attr('y',d=>Y(d.lat)-2).attr('width',4).attr('height',4).attr('fill','#35d6ff').append('title').text(d=>d.name+' ('+d.type+', '+d.status+')');
+  const pick=(e,d)=>{S.sel=d.name;dash.draw('map');dash.draw('mapdetail')};
+  pts.on('click',pick).on('keydown',(e,d)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e,d)}});
+  svg.selectAll('text.t').data(r.filter(d=>d.kind==='choke')).join('text').attr('class','t')
+    .attr('x',d=>Math.min(W-90,X(d.lon)+rad+4)).attr('y',d=>Y(d.lat)+3).attr('font-size',W<500?8:10).attr('fill','#e8e8ea').text(d=>W<500?'':d.name);
+  el.replaceChildren(svg.node())});
+dash.draw('mapdetail',el=>{
+  const r=rows('ports');if(!r)return;
+  const d=r.find(x=>x.name===S.sel);
+  if(!d){el.textContent='Select a point on the map.';return}
+  el.replaceChildren();
+  const b=document.createElement('b');b.textContent=d.name;
+  const p=document.createElement('div');p.textContent=d.role+(d.note?' \u2014 '+d.note:'');
+  const m=document.createElement('div');m.className='muted';m.textContent='Metals: '+d.tags.split(',').join(', ');
+  el.append(b,p,m)});
+</script>

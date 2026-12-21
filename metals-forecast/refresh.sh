@@ -3,8 +3,7 @@
 # Downloads: World Bank Pink Sheet, FRED macro + primary-metals manufacturing, Westmetall daily LME
 # (current + previous year; older years cached in raw/), Yahoo futures/FX, GPR + global EPU.
 set -e
-D=$(cd "$(dirname "$0")" && pwd); R=$D/raw
-mkdir -p $R/dl2 $R/dl3/wm $R/dl3/yf $R/dl4
+D=/mnt/project-files/metals-forecast; R=$D/raw
 pip install -q statsmodels lightgbm scikit-learn openpyxl xlrd scipy pandas 2>/dev/null
 WK=$(mktemp -d); W4=$(mktemp -d); OUT=$(mktemp -d); CODE=$(mktemp -d)
 cp $D/*.py $CODE/
@@ -36,3 +35,4 @@ mkdir -p $D/v3 && cp $OUT/forecasts_ensemble.json $D/v3/forecasts_ensemble.json
 cp $WK/*.csv $OUT/*.csv $D/
 cp $OUT/forecasts_v4.json $D/forecasts_ensemble.json
 echo "refreshed: $(python3 -c "import json;print(json.load(open('$D/forecasts_ensemble.json'))['as_of_data'])")"
+python3 -I $D/chart_data.py $D >/dev/null

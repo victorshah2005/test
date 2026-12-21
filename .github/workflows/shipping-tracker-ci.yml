@@ -3,9 +3,9 @@ name: Shipping tracker CI
 on:
   push:
     branches: [main]
-    paths: ["shipping-tracker/**", "metals-forecast/forecasts_ensemble.json", ".github/workflows/shipping-tracker-ci.yml"]
+    paths: ["shipping-tracker/**", "metals-forecast/forecasts_ensemble.json", "metals-forecast/chart_data.json", ".github/workflows/shipping-tracker-ci.yml"]
   pull_request:
-    paths: ["shipping-tracker/**", "metals-forecast/forecasts_ensemble.json", ".github/workflows/shipping-tracker-ci.yml"]
+    paths: ["shipping-tracker/**", "metals-forecast/forecasts_ensemble.json", "metals-forecast/chart_data.json", ".github/workflows/shipping-tracker-ci.yml"]
 
 permissions:
   contents: read

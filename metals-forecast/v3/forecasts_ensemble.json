@@ -1,0 +1,1010 @@
+{
+ "version": 3,
+ "forecasts": [
+  {
+   "metal": "Aluminum",
+   "horizon_months": 1,
+   "high_vol_regime_prob": 0.14,
+   "last": 3093.0,
+   "point": 3095.281561916111,
+   "lo80": 2897.6151854469567,
+   "hi80": 3287.617812750749,
+   "target_month": "2026-12",
+   "p_up": 0.504,
+   "p_up10": 0.027,
+   "p_down10": 0.046
+  },
+  {
+   "metal": "Aluminum",
+   "horizon_months": 3,
+   "high_vol_regime_prob": 0.14,
+   "last": 3093.0,
+   "point": 3027.2601813841634,
+   "lo80": 2671.066514979569,
+   "hi80": 3425.3874893578577,
+   "target_month": "2027-02",
+   "p_up": 0.431,
+   "p_up10": 0.108,
+   "p_down10": 0.215
+  },
+  {
+   "metal": "Aluminum",
+   "horizon_months": 6,
+   "high_vol_regime_prob": 0.14,
+   "last": 3093.0,
+   "point": 2999.077771771045,
+   "lo80": 2510.8070004177825,
+   "hi80": 3759.330834172054,
+   "target_month": "2027-05",
+   "p_up": 0.447,
+   "p_up10": 0.226,
+   "p_down10": 0.319
+  },
+  {
+   "metal": "Aluminum",
+   "horizon_months": 12,
+   "high_vol_regime_prob": 0.14,
+   "last": 3093.0,
+   "point": 2778.112526655086,
+   "lo80": 2093.520643458449,
+   "hi80": 3786.4357192058615,
+   "target_month": "2027-11",
+   "p_up": 0.311,
+   "p_up10": 0.195,
+   "p_down10": 0.51
+  },
+  {
+   "metal": "Iron ore",
+   "horizon_months": 1,
+   "high_vol_regime_prob": 0.08,
+   "last": 90.6,
+   "point": 90.23739398922343,
+   "lo80": 84.94599638678825,
+   "hi80": 95.56261371625013,
+   "target_month": "2026-12",
+   "p_up": 0.479,
+   "p_up10": 0.021,
+   "p_down10": 0.032
+  },
+  {
+   "metal": "Iron ore",
+   "horizon_months": 3,
+   "high_vol_regime_prob": 0.08,
+   "last": 90.6,
+   "point": 90.38077854726612,
+   "lo80": 80.85622529252372,
+   "hi80": 103.02263128045448,
+   "target_month": "2027-02",
+   "p_up": 0.489,
+   "p_up10": 0.165,
+   "p_down10": 0.16
+  },
+  {
+   "metal": "Iron ore",
+   "horizon_months": 6,
+   "high_vol_regime_prob": 0.08,
+   "last": 90.6,
+   "point": 89.393044372483,
+   "lo80": 76.97703398917506,
+   "hi80": 108.17353355480664,
+   "target_month": "2027-05",
+   "p_up": 0.459,
+   "p_up10": 0.211,
+   "p_down10": 0.259
+  },
+  {
+   "metal": "Iron ore",
+   "horizon_months": 12,
+   "high_vol_regime_prob": 0.08,
+   "last": 90.6,
+   "point": 88.97933921539052,
+   "lo80": 71.98035365861199,
+   "hi80": 112.10886244662984,
+   "target_month": "2027-11",
+   "p_up": 0.464,
+   "p_up10": 0.235,
+   "p_down10": 0.235
+  },
+  {
+   "metal": "Copper",
+   "horizon_months": 1,
+   "high_vol_regime_prob": 0.17,
+   "last": 13109.0,
+   "point": 12742.321678444676,
+   "lo80": 12086.58288639936,
+   "hi80": 13446.13846794526,
+   "target_month": "2026-12",
+   "p_up": 0.29,
+   "p_up10": 0.008,
+   "p_down10": 0.076
+  },
+  {
+   "metal": "Copper",
+   "horizon_months": 3,
+   "high_vol_regime_prob": 0.17,
+   "last": 13109.0,
+   "point": 12667.561967693526,
+   "lo80": 11155.429167292432,
+   "hi80": 14381.791078036733,
+   "target_month": "2027-02",
+   "p_up": 0.331,
+   "p_up10": 0.092,
+   "p_down10": 0.273
+  },
+  {
+   "metal": "Copper",
+   "horizon_months": 6,
+   "high_vol_regime_prob": 0.17,
+   "last": 13109.0,
+   "point": 12873.394615550063,
+   "lo80": 10862.417283949875,
+   "hi80": 16174.131990721353,
+   "target_month": "2027-05",
+   "p_up": 0.459,
+   "p_up10": 0.253,
+   "p_down10": 0.268
+  },
+  {
+   "metal": "Copper",
+   "horizon_months": 12,
+   "high_vol_regime_prob": 0.17,
+   "last": 13109.0,
+   "point": 13251.531421962783,
+   "lo80": 10183.940352448852,
+   "hi80": 19117.98102577767,
+   "target_month": "2027-11",
+   "p_up": 0.51,
+   "p_up10": 0.402,
+   "p_down10": 0.275
+  },
+  {
+   "metal": "Lead",
+   "horizon_months": 1,
+   "high_vol_regime_prob": 0.01,
+   "last": 1837.0,
+   "point": 1828.0751448604128,
+   "lo80": 1722.2471320515,
+   "hi80": 1913.0190072087375,
+   "target_month": "2026-12",
+   "p_up": 0.435,
+   "p_up10": 0.004,
+   "p_down10": 0.031
+  },
+  {
+   "metal": "Lead",
+   "horizon_months": 3,
+   "high_vol_regime_prob": 0.01,
+   "last": 1837.0,
+   "point": 1826.4383355836776,
+   "lo80": 1649.9275295769105,
+   "hi80": 2023.775717183175,
+   "target_month": "2027-02",
+   "p_up": 0.477,
+   "p_up10": 0.108,
+   "p_down10": 0.123
+  },
+  {
+   "metal": "Lead",
+   "horizon_months": 6,
+   "high_vol_regime_prob": 0.01,
+   "last": 1837.0,
+   "point": 1855.439684805684,
+   "lo80": 1603.7758877634346,
+   "hi80": 2157.8704613708583,
+   "target_month": "2027-05",
+   "p_up": 0.549,
+   "p_up10": 0.233,
+   "p_down10": 0.136
+  },
+  {
+   "metal": "Lead",
+   "horizon_months": 12,
+   "high_vol_regime_prob": 0.01,
+   "last": 1837.0,
+   "point": 1932.014356325555,
+   "lo80": 1641.8832261908556,
+   "hi80": 2428.439096768732,
+   "target_month": "2027-11",
+   "p_up": 0.657,
+   "p_up10": 0.39,
+   "p_down10": 0.124
+  },
+  {
+   "metal": "Tin",
+   "horizon_months": 1,
+   "high_vol_regime_prob": 1.0,
+   "last": 44151.0,
+   "point": 42631.93230040996,
+   "lo80": 39419.24468299165,
+   "hi80": 46294.26654834119,
+   "target_month": "2026-12",
+   "p_up": 0.275,
+   "p_up10": 0.011,
+   "p_down10": 0.149
+  },
+  {
+   "metal": "Tin",
+   "horizon_months": 3,
+   "high_vol_regime_prob": 1.0,
+   "last": 44151.0,
+   "point": 42546.76420184472,
+   "lo80": 35800.19508892372,
+   "hi80": 50045.86177377518,
+   "target_month": "2027-02",
+   "p_up": 0.404,
+   "p_up10": 0.142,
+   "p_down10": 0.338
+  },
+  {
+   "metal": "Tin",
+   "horizon_months": 6,
+   "high_vol_regime_prob": 1.0,
+   "last": 44151.0,
+   "point": 43442.8332300955,
+   "lo80": 32867.63314269623,
+   "hi80": 54589.53359897371,
+   "target_month": "2027-05",
+   "p_up": 0.471,
+   "p_up10": 0.272,
+   "p_down10": 0.323
+  },
+  {
+   "metal": "Tin",
+   "horizon_months": 12,
+   "high_vol_regime_prob": 1.0,
+   "last": 44151.0,
+   "point": 44035.601119349456,
+   "lo80": 27844.41928381234,
+   "hi80": 64479.80292088387,
+   "target_month": "2027-11",
+   "p_up": 0.498,
+   "p_up10": 0.339,
+   "p_down10": 0.382
+  },
+  {
+   "metal": "Nickel",
+   "horizon_months": 1,
+   "high_vol_regime_prob": 0.02,
+   "last": 15646.0,
+   "point": 15692.647394277064,
+   "lo80": 14718.561174892116,
+   "hi80": 16765.796947479575,
+   "target_month": "2026-12",
+   "p_up": 0.519,
+   "p_up10": 0.042,
+   "p_down10": 0.038
+  },
+  {
+   "metal": "Nickel",
+   "horizon_months": 3,
+   "high_vol_regime_prob": 0.02,
+   "last": 15646.0,
+   "point": 15641.17070771646,
+   "lo80": 13705.168250625278,
+   "hi80": 18285.821976114566,
+   "target_month": "2027-02",
+   "p_up": 0.5,
+   "p_up10": 0.242,
+   "p_down10": 0.177
+  },
+  {
+   "metal": "Nickel",
+   "horizon_months": 6,
+   "high_vol_regime_prob": 0.02,
+   "last": 15646.0,
+   "point": 15790.213974454944,
+   "lo80": 12627.259669581494,
+   "hi80": 20394.34211088968,
+   "target_month": "2027-05",
+   "p_up": 0.518,
+   "p_up10": 0.339,
+   "p_down10": 0.272
+  },
+  {
+   "metal": "Nickel",
+   "horizon_months": 12,
+   "high_vol_regime_prob": 0.02,
+   "last": 15646.0,
+   "point": 16742.05013998716,
+   "lo80": 12062.815375321055,
+   "hi80": 22908.079366609592,
+   "target_month": "2027-11",
+   "p_up": 0.622,
+   "p_up10": 0.446,
+   "p_down10": 0.219
+  },
+  {
+   "metal": "Zinc",
+   "horizon_months": 1,
+   "high_vol_regime_prob": 0.02,
+   "last": 3735.0,
+   "point": 3706.484060603994,
+   "lo80": 3481.0088843032786,
+   "hi80": 3898.50581615862,
+   "target_month": "2026-12",
+   "p_up": 0.412,
+   "p_up10": 0.015,
+   "p_down10": 0.046
+  },
+  {
+   "metal": "Zinc",
+   "horizon_months": 3,
+   "high_vol_regime_prob": 0.02,
+   "last": 3735.0,
+   "point": 3703.3691362588174,
+   "lo80": 3165.577621865844,
+   "hi80": 4119.918872467765,
+   "target_month": "2027-02",
+   "p_up": 0.465,
+   "p_up10": 0.108,
+   "p_down10": 0.227
+  },
+  {
+   "metal": "Zinc",
+   "horizon_months": 6,
+   "high_vol_regime_prob": 0.02,
+   "last": 3735.0,
+   "point": 3769.532830168333,
+   "lo80": 3107.931302030805,
+   "hi80": 4537.639413774008,
+   "target_month": "2027-05",
+   "p_up": 0.521,
+   "p_up10": 0.3,
+   "p_down10": 0.249
+  },
+  {
+   "metal": "Zinc",
+   "horizon_months": 12,
+   "high_vol_regime_prob": 0.02,
+   "last": 3735.0,
+   "point": 3853.948579089222,
+   "lo80": 2909.93281001035,
+   "hi80": 5189.302890648961,
+   "target_month": "2027-11",
+   "p_up": 0.566,
+   "p_up10": 0.39,
+   "p_down10": 0.279
+  },
+  {
+   "metal": "Gold",
+   "horizon_months": 1,
+   "high_vol_regime_prob": 1.0,
+   "last": 3821.0,
+   "point": 3756.130622587166,
+   "lo80": 3559.871657852819,
+   "hi80": 4038.2299972203423,
+   "target_month": "2026-12",
+   "p_up": 0.397,
+   "p_up10": 0.023,
+   "p_down10": 0.042
+  },
+  {
+   "metal": "Gold",
+   "horizon_months": 3,
+   "high_vol_regime_prob": 1.0,
+   "last": 3821.0,
+   "point": 3810.862759043531,
+   "lo80": 3373.865676300176,
+   "hi80": 4401.468065767413,
+   "target_month": "2027-02",
+   "p_up": 0.485,
+   "p_up10": 0.188,
+   "p_down10": 0.181
+  },
+  {
+   "metal": "Gold",
+   "horizon_months": 6,
+   "high_vol_regime_prob": 1.0,
+   "last": 3821.0,
+   "point": 3919.863369862192,
+   "lo80": 3175.0242661616994,
+   "hi80": 4901.052550520082,
+   "target_month": "2027-05",
+   "p_up": 0.58,
+   "p_up10": 0.315,
+   "p_down10": 0.237
+  },
+  {
+   "metal": "Gold",
+   "horizon_months": 12,
+   "high_vol_regime_prob": 1.0,
+   "last": 3821.0,
+   "point": 4068.629446239848,
+   "lo80": 3175.3956624723314,
+   "hi80": 5696.332930588119,
+   "target_month": "2027-11",
+   "p_up": 0.594,
+   "p_up10": 0.458,
+   "p_down10": 0.255
+  },
+  {
+   "metal": "Platinum",
+   "horizon_months": 1,
+   "high_vol_regime_prob": 0.97,
+   "last": 1421.0,
+   "point": 1381.766448014801,
+   "lo80": 1228.6235780628426,
+   "hi80": 1516.056420118516,
+   "target_month": "2026-12",
+   "p_up": 0.344,
+   "p_up10": 0.046,
+   "p_down10": 0.21
+  },
+  {
+   "metal": "Platinum",
+   "horizon_months": 3,
+   "high_vol_regime_prob": 0.97,
+   "last": 1421.0,
+   "point": 1390.3655454284758,
+   "lo80": 1117.5897187120447,
+   "hi80": 1652.0518542866143,
+   "target_month": "2027-02",
+   "p_up": 0.435,
+   "p_up10": 0.196,
+   "p_down10": 0.3
+  },
+  {
+   "metal": "Platinum",
+   "horizon_months": 6,
+   "high_vol_regime_prob": 0.97,
+   "last": 1421.0,
+   "point": 1439.489903295012,
+   "lo80": 1070.726283444742,
+   "hi80": 1953.029465354947,
+   "target_month": "2027-05",
+   "p_up": 0.533,
+   "p_up10": 0.35,
+   "p_down10": 0.311
+  },
+  {
+   "metal": "Platinum",
+   "horizon_months": 12,
+   "high_vol_regime_prob": 0.97,
+   "last": 1421.0,
+   "point": 1600.8605759424277,
+   "lo80": 1146.2407624825105,
+   "hi80": 2516.4867914087654,
+   "target_month": "2027-11",
+   "p_up": 0.661,
+   "p_up10": 0.538,
+   "p_down10": 0.203
+  },
+  {
+   "metal": "Silver",
+   "horizon_months": 1,
+   "high_vol_regime_prob": 1.0,
+   "last": 47.4,
+   "point": 45.67991234905867,
+   "lo80": 40.82299186201508,
+   "hi80": 51.62077712578429,
+   "target_month": "2026-12",
+   "p_up": 0.374,
+   "p_up10": 0.08,
+   "p_down10": 0.286
+  },
+  {
+   "metal": "Silver",
+   "horizon_months": 3,
+   "high_vol_regime_prob": 1.0,
+   "last": 47.4,
+   "point": 46.16906351277126,
+   "lo80": 36.30202326964041,
+   "hi80": 61.56116752783864,
+   "target_month": "2027-02",
+   "p_up": 0.431,
+   "p_up10": 0.246,
+   "p_down10": 0.338
+  },
+  {
+   "metal": "Silver",
+   "horizon_months": 6,
+   "high_vol_regime_prob": 1.0,
+   "last": 47.4,
+   "point": 47.69137185960353,
+   "lo80": 34.35538149066396,
+   "hi80": 72.37707882535865,
+   "target_month": "2027-05",
+   "p_up": 0.51,
+   "p_up10": 0.346,
+   "p_down10": 0.346
+  },
+  {
+   "metal": "Silver",
+   "horizon_months": 12,
+   "high_vol_regime_prob": 1.0,
+   "last": 47.4,
+   "point": 50.57214544127667,
+   "lo80": 32.722744208712534,
+   "hi80": 103.2436564801744,
+   "target_month": "2027-11",
+   "p_up": 0.566,
+   "p_up10": 0.494,
+   "p_down10": 0.347
+  }
+ ],
+ "scenarios": {
+  "method": "Bayesian VAR generalized impulse response; % impact on price vs. baseline after h months",
+  "rows": [
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Aluminum",
+    "h": 1,
+    "impact_pct": -6.6
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Aluminum",
+    "h": 3,
+    "impact_pct": -9.44
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Aluminum",
+    "h": 6,
+    "impact_pct": -9.94
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Aluminum",
+    "h": 12,
+    "impact_pct": -9.96
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Iron ore",
+    "h": 1,
+    "impact_pct": -7.26
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Iron ore",
+    "h": 3,
+    "impact_pct": -12.65
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Iron ore",
+    "h": 6,
+    "impact_pct": -13.15
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Iron ore",
+    "h": 12,
+    "impact_pct": -13.17
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Copper",
+    "h": 1,
+    "impact_pct": -9.15
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Copper",
+    "h": 3,
+    "impact_pct": -13.51
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Copper",
+    "h": 6,
+    "impact_pct": -14.19
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Copper",
+    "h": 12,
+    "impact_pct": -14.22
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Lead",
+    "h": 1,
+    "impact_pct": -7.5
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Lead",
+    "h": 3,
+    "impact_pct": -9.92
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Lead",
+    "h": 6,
+    "impact_pct": -10.16
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Lead",
+    "h": 12,
+    "impact_pct": -10.16
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Tin",
+    "h": 1,
+    "impact_pct": -9.32
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Tin",
+    "h": 3,
+    "impact_pct": -13.76
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Tin",
+    "h": 6,
+    "impact_pct": -14.67
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Tin",
+    "h": 12,
+    "impact_pct": -14.72
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Nickel",
+    "h": 1,
+    "impact_pct": -9.92
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Nickel",
+    "h": 3,
+    "impact_pct": -13.95
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Nickel",
+    "h": 6,
+    "impact_pct": -14.37
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Nickel",
+    "h": 12,
+    "impact_pct": -14.38
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Zinc",
+    "h": 1,
+    "impact_pct": -8.52
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Zinc",
+    "h": 3,
+    "impact_pct": -11.15
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Zinc",
+    "h": 6,
+    "impact_pct": -11.51
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Zinc",
+    "h": 12,
+    "impact_pct": -11.53
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Gold",
+    "h": 1,
+    "impact_pct": -5.43
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Gold",
+    "h": 3,
+    "impact_pct": -6.47
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Gold",
+    "h": 6,
+    "impact_pct": -6.37
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Gold",
+    "h": 12,
+    "impact_pct": -6.37
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Platinum",
+    "h": 1,
+    "impact_pct": -8.42
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Platinum",
+    "h": 3,
+    "impact_pct": -11.29
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Platinum",
+    "h": 6,
+    "impact_pct": -11.35
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Platinum",
+    "h": 12,
+    "impact_pct": -11.35
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Silver",
+    "h": 1,
+    "impact_pct": -9.97
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Silver",
+    "h": 3,
+    "impact_pct": -12.35
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Silver",
+    "h": 6,
+    "impact_pct": -12.28
+   },
+   {
+    "scenario": "Dollar +5%",
+    "metal": "Silver",
+    "h": 12,
+    "impact_pct": -12.28
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Aluminum",
+    "h": 1,
+    "impact_pct": -4.17
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Aluminum",
+    "h": 3,
+    "impact_pct": -5.8
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Aluminum",
+    "h": 6,
+    "impact_pct": -5.99
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Aluminum",
+    "h": 12,
+    "impact_pct": -5.99
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Iron ore",
+    "h": 1,
+    "impact_pct": -3.54
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Iron ore",
+    "h": 3,
+    "impact_pct": -5.59
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Iron ore",
+    "h": 6,
+    "impact_pct": -5.77
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Iron ore",
+    "h": 12,
+    "impact_pct": -5.77
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Copper",
+    "h": 1,
+    "impact_pct": -4.63
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Copper",
+    "h": 3,
+    "impact_pct": -6.94
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Copper",
+    "h": 6,
+    "impact_pct": -7.21
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Copper",
+    "h": 12,
+    "impact_pct": -7.22
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Lead",
+    "h": 1,
+    "impact_pct": -2.94
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Lead",
+    "h": 3,
+    "impact_pct": -3.91
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Lead",
+    "h": 6,
+    "impact_pct": -3.99
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Lead",
+    "h": 12,
+    "impact_pct": -3.99
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Tin",
+    "h": 1,
+    "impact_pct": -3.47
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Tin",
+    "h": 3,
+    "impact_pct": -5.37
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Tin",
+    "h": 6,
+    "impact_pct": -5.73
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Tin",
+    "h": 12,
+    "impact_pct": -5.75
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Nickel",
+    "h": 1,
+    "impact_pct": -5.14
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Nickel",
+    "h": 3,
+    "impact_pct": -6.94
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Nickel",
+    "h": 6,
+    "impact_pct": -7.12
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Nickel",
+    "h": 12,
+    "impact_pct": -7.12
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Zinc",
+    "h": 1,
+    "impact_pct": -3.58
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Zinc",
+    "h": 3,
+    "impact_pct": -4.72
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Zinc",
+    "h": 6,
+    "impact_pct": -4.89
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Zinc",
+    "h": 12,
+    "impact_pct": -4.9
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Gold",
+    "h": 1,
+    "impact_pct": -0.75
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Gold",
+    "h": 3,
+    "impact_pct": -0.84
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Gold",
+    "h": 6,
+    "impact_pct": -0.79
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Gold",
+    "h": 12,
+    "impact_pct": -0.79
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Platinum",
+    "h": 1,
+    "impact_pct": -4.35
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Platinum",
+    "h": 3,
+    "impact_pct": -5.48
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Platinum",
+    "h": 6,
+    "impact_pct": -5.47
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Platinum",
+    "h": 12,
+    "impact_pct": -5.47
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Silver",
+    "h": 1,
+    "impact_pct": -3.46
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Silver",
+    "h": 3,
+    "impact_pct": -4.4
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Silver",
+    "h": 6,
+    "impact_pct": -4.35
+   },
+   {
+    "scenario": "Brent -20%",
+    "metal": "Silver",
+    "h": 12,
+    "impact_pct": -4.35
+   }
+  ]
+ }
+}

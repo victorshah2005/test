@@ -1,0 +1,6242 @@
+[
+{
+"metal": "Copper",
+"date": "2026-06-19",
+"cash": 13530.5,
+"three_month": 13600.0,
+"stock": 352150.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-06-22",
+"cash": 13642.0,
+"three_month": 13712.0,
+"stock": 349225.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-06-23",
+"cash": 13334.0,
+"three_month": 13395.0,
+"stock": 344925.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-06-24",
+"cash": 13181.5,
+"three_month": 13240.0,
+"stock": 341925.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-06-25",
+"cash": 13194.0,
+"three_month": 13235.0,
+"stock": 339100.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-06-26",
+"cash": 13287.0,
+"three_month": 13310.0,
+"stock": 336475.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-06-29",
+"cash": 13302.5,
+"three_month": 13330.0,
+"stock": 333100.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-06-30",
+"cash": 13341.0,
+"three_month": 13366.0,
+"stock": 329225.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-01",
+"cash": 13170.0,
+"three_month": 13209.0,
+"stock": 324850.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-02",
+"cash": 13202.0,
+"three_month": 13250.0,
+"stock": 322350.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-03",
+"cash": 13298.5,
+"three_month": 13345.0,
+"stock": 318900.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-06",
+"cash": 13310.0,
+"three_month": 13370.0,
+"stock": 314950.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-07",
+"cash": 13309.0,
+"three_month": 13360.5,
+"stock": 312575.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-08",
+"cash": 13090.0,
+"three_month": 13169.0,
+"stock": 310650.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-09",
+"cash": 13356.5,
+"three_month": 13411.0,
+"stock": 307750.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-10",
+"cash": 13408.5,
+"three_month": 13454.0,
+"stock": 306500.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-13",
+"cash": 13460.5,
+"three_month": 13503.0,
+"stock": 305200.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-14",
+"cash": 13541.0,
+"three_month": 13592.0,
+"stock": 303525.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-15",
+"cash": 13537.0,
+"three_month": 13585.0,
+"stock": 302275.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-16",
+"cash": 13565.0,
+"three_month": 13606.0,
+"stock": 300600.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-17",
+"cash": 13373.5,
+"three_month": 13415.0,
+"stock": 296625.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-20",
+"cash": 13629.0,
+"three_month": 13616.0,
+"stock": 295275.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-21",
+"cash": 13856.0,
+"three_month": 13836.0,
+"stock": 290925.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-22",
+"cash": 13895.0,
+"three_month": 13876.0,
+"stock": 284175.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-23",
+"cash": 13745.0,
+"three_month": 13741.0,
+"stock": 281425.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-24",
+"cash": 13617.0,
+"three_month": 13617.0,
+"stock": 276775.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-27",
+"cash": 13810.0,
+"three_month": 13771.0,
+"stock": 272975.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-28",
+"cash": 13643.5,
+"three_month": 13606.0,
+"stock": 268775.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-29",
+"cash": 13633.0,
+"three_month": 13608.0,
+"stock": 262300.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-30",
+"cash": 13795.0,
+"three_month": 13770.0,
+"stock": 255400.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-07-31",
+"cash": 13834.0,
+"three_month": 13800.0,
+"stock": 249850.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-03",
+"cash": 13945.0,
+"three_month": 13876.0,
+"stock": 244025.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-04",
+"cash": 14195.0,
+"three_month": 14070.0,
+"stock": 238350.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-05",
+"cash": 14167.5,
+"three_month": 14055.0,
+"stock": 231825.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-06",
+"cash": 14455.0,
+"three_month": 14260.0,
+"stock": 226650.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-07",
+"cash": 14240.0,
+"three_month": 14092.0,
+"stock": 222975.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-10",
+"cash": 14290.0,
+"three_month": 14152.0,
+"stock": 218300.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-11",
+"cash": 14424.5,
+"three_month": 14217.0,
+"stock": 214550.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-12",
+"cash": 14376.0,
+"three_month": 14201.0,
+"stock": 212125.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-13",
+"cash": 14285.0,
+"three_month": 14082.0,
+"stock": 207725.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-14",
+"cash": 14545.0,
+"three_month": 14134.0,
+"stock": 204975.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-17",
+"cash": 14850.0,
+"three_month": 14315.0,
+"stock": 207825.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-18",
+"cash": 14335.0,
+"three_month": 14080.0,
+"stock": 223550.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-19",
+"cash": 14180.0,
+"three_month": 13890.0,
+"stock": 235975.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-20",
+"cash": 14170.0,
+"three_month": 13970.5,
+"stock": 239925.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-21",
+"cash": 14291.0,
+"three_month": 14235.0,
+"stock": 238575.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-24",
+"cash": 14344.0,
+"three_month": 14245.0,
+"stock": 240250.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-25",
+"cash": 14425.0,
+"three_month": 14298.0,
+"stock": 238725.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-26",
+"cash": 14525.0,
+"three_month": 14336.0,
+"stock": 237475.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-27",
+"cash": 14490.0,
+"three_month": 14236.0,
+"stock": 235575.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-08-28",
+"cash": 14535.0,
+"three_month": 14370.0,
+"stock": 234275.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-01",
+"cash": 14395.5,
+"three_month": 14215.0,
+"stock": 233500.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-02",
+"cash": 14355.0,
+"three_month": 14227.0,
+"stock": 233850.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-03",
+"cash": 14359.0,
+"three_month": 14275.0,
+"stock": 234650.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-04",
+"cash": 14371.0,
+"three_month": 14365.0,
+"stock": 234175.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-07",
+"cash": 14540.0,
+"three_month": 14448.0,
+"stock": 236475.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-08",
+"cash": 14737.0,
+"three_month": 14705.0,
+"stock": 237725.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-09",
+"cash": 14672.0,
+"three_month": 14632.0,
+"stock": 235825.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-10",
+"cash": 14390.0,
+"three_month": 14371.0,
+"stock": 234750.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-11",
+"cash": 14238.5,
+"three_month": 14233.0,
+"stock": 234475.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-14",
+"cash": 14044.0,
+"three_month": 14065.5,
+"stock": 242900.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-15",
+"cash": 14045.0,
+"three_month": 14077.0,
+"stock": 249225.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-16",
+"cash": 14227.0,
+"three_month": 14232.0,
+"stock": 254150.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-17",
+"cash": 14400.5,
+"three_month": 14409.0,
+"stock": 255900.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-18",
+"cash": 14529.0,
+"three_month": 14515.0,
+"stock": 255100.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-21",
+"cash": 14788.0,
+"three_month": 14730.0,
+"stock": 255875.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-22",
+"cash": 14797.0,
+"three_month": 14760.0,
+"stock": 254250.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-23",
+"cash": 14735.0,
+"three_month": 14658.0,
+"stock": 252500.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-24",
+"cash": 14765.0,
+"three_month": 14640.0,
+"stock": 251175.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-25",
+"cash": 14740.0,
+"three_month": 14647.0,
+"stock": 251500.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-28",
+"cash": 14544.5,
+"three_month": 14455.0,
+"stock": 251350.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-29",
+"cash": 14474.5,
+"three_month": 14448.0,
+"stock": 250475.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-09-30",
+"cash": 14487.0,
+"three_month": 14455.0,
+"stock": 249400.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-01",
+"cash": 14335.0,
+"three_month": 14290.0,
+"stock": 248075.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-02",
+"cash": 14355.0,
+"three_month": 14320.0,
+"stock": 248650.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-05",
+"cash": 14430.0,
+"three_month": 14366.0,
+"stock": 244900.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-06",
+"cash": 14505.0,
+"three_month": 14434.0,
+"stock": 242975.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-07",
+"cash": 14510.0,
+"three_month": 14422.0,
+"stock": 239875.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-08",
+"cash": 14526.0,
+"three_month": 14417.0,
+"stock": 235225.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-09",
+"cash": 14689.0,
+"three_month": 14570.0,
+"stock": 233025.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-12",
+"cash": 14822.0,
+"three_month": 14657.5,
+"stock": 231275.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-13",
+"cash": 14741.0,
+"three_month": 14625.5,
+"stock": 229650.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-14",
+"cash": 14751.0,
+"three_month": 14635.0,
+"stock": 228000.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-15",
+"cash": 14539.0,
+"three_month": 14362.0,
+"stock": 226600.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-16",
+"cash": 14595.0,
+"three_month": 14485.0,
+"stock": 225425.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-19",
+"cash": 14496.0,
+"three_month": 14378.0,
+"stock": 232175.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-20",
+"cash": 14540.0,
+"three_month": 14357.0,
+"stock": 233800.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-21",
+"cash": 14441.0,
+"three_month": 14315.0,
+"stock": 245275.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-22",
+"cash": 14215.0,
+"three_month": 14096.0,
+"stock": 272950.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-23",
+"cash": 14415.0,
+"three_month": 14270.0,
+"stock": 273750.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-26",
+"cash": 14500.0,
+"three_month": 14332.0,
+"stock": 272975.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-27",
+"cash": 14625.0,
+"three_month": 14435.0,
+"stock": 272725.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-28",
+"cash": 14675.5,
+"three_month": 14484.0,
+"stock": 271450.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-29",
+"cash": 14560.0,
+"three_month": 14350.0,
+"stock": 272200.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-10-30",
+"cash": 14449.0,
+"three_month": 14250.0,
+"stock": 274000.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-02",
+"cash": 14380.0,
+"three_month": 14242.0,
+"stock": 293775.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-03",
+"cash": 14110.5,
+"three_month": 14001.0,
+"stock": 309650.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-04",
+"cash": 14201.0,
+"three_month": 14095.0,
+"stock": 312250.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-05",
+"cash": 14110.0,
+"three_month": 14030.0,
+"stock": 318675.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-06",
+"cash": 13955.0,
+"three_month": 13780.0,
+"stock": 316675.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-09",
+"cash": 14030.0,
+"three_month": 13855.0,
+"stock": 317400.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-10",
+"cash": 13992.0,
+"three_month": 13830.0,
+"stock": 316625.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-11",
+"cash": 13875.5,
+"three_month": 13795.0,
+"stock": 319675.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-12",
+"cash": 13712.0,
+"three_month": 13655.0,
+"stock": 328600.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-13",
+"cash": 13610.0,
+"three_month": 13545.0,
+"stock": 329100.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-16",
+"cash": 13375.0,
+"three_month": 13305.0,
+"stock": 327475.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-17",
+"cash": 13225.5,
+"three_month": 13211.0,
+"stock": 327600.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-18",
+"cash": 12750.0,
+"three_month": 12773.5,
+"stock": 327400.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-19",
+"cash": 12570.0,
+"three_month": 12555.0,
+"stock": 327525.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-20",
+"cash": 12230.5,
+"three_month": 12237.0,
+"stock": 332025.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-23",
+"cash": 12165.0,
+"three_month": 12170.0,
+"stock": 330975.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-24",
+"cash": 12035.0,
+"three_month": 12055.0,
+"stock": 337825.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-25",
+"cash": 11703.0,
+"three_month": 11758.0,
+"stock": 336750.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-26",
+"cash": 11965.0,
+"three_month": 11960.0,
+"stock": 337925.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-27",
+"cash": 12311.5,
+"three_month": 12330.0,
+"stock": 338325.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-11-30",
+"cash": 12177.0,
+"three_month": 12173.0,
+"stock": 346175.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-12-01",
+"cash": 12292.0,
+"three_month": 12310.0,
+"stock": 352275.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-12-02",
+"cash": 12296.5,
+"three_month": 12330.0,
+"stock": 352375.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-12-03",
+"cash": 12276.5,
+"three_month": 12322.0,
+"stock": 347525.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-12-04",
+"cash": 12106.5,
+"three_month": 12175.0,
+"stock": 343825.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-12-07",
+"cash": 12075.5,
+"three_month": 12145.0,
+"stock": 340650.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-12-08",
+"cash": 12095.5,
+"three_month": 12160.0,
+"stock": 338925.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-12-09",
+"cash": 12195.0,
+"three_month": 12265.0,
+"stock": 336525.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-12-10",
+"cash": 12270.0,
+"three_month": 12291.0,
+"stock": 331075.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-12-11",
+"cash": 12007.0,
+"three_month": 12055.5,
+"stock": 332850.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-12-14",
+"cash": 11696.0,
+"three_month": 11758.0,
+"stock": 334325.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-12-15",
+"cash": 11510.5,
+"three_month": 11580.0,
+"stock": 338250.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-12-16",
+"cash": 11637.0,
+"three_month": 11700.0,
+"stock": 341700.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-12-17",
+"cash": 11892.5,
+"three_month": 11962.0,
+"stock": 340950.0,
+"tags": "copper"
+},
+{
+"metal": "Copper",
+"date": "2026-12-18",
+"cash": 11866.0,
+"three_month": 11920.0,
+"stock": 345150.0,
+"tags": "copper"
+},
+{
+"metal": "Aluminum",
+"date": "2026-06-19",
+"cash": 3400.0,
+"three_month": 3398.0,
+"stock": 315300.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-06-22",
+"cash": 3405.0,
+"three_month": 3406.0,
+"stock": 313800.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-06-23",
+"cash": 3263.5,
+"three_month": 3271.0,
+"stock": 311725.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-06-24",
+"cash": 3150.0,
+"three_month": 3160.5,
+"stock": 310225.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-06-25",
+"cash": 3132.0,
+"three_month": 3146.0,
+"stock": 308225.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-06-26",
+"cash": 3164.0,
+"three_month": 3176.0,
+"stock": 306725.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-06-29",
+"cash": 3160.5,
+"three_month": 3166.0,
+"stock": 305225.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-06-30",
+"cash": 3105.5,
+"three_month": 3112.0,
+"stock": 303675.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-01",
+"cash": 3075.0,
+"three_month": 3073.0,
+"stock": 301775.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-02",
+"cash": 3061.5,
+"three_month": 3065.0,
+"stock": 300275.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-03",
+"cash": 3080.0,
+"three_month": 3087.0,
+"stock": 298775.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-06",
+"cash": 3105.0,
+"three_month": 3113.0,
+"stock": 295550.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-07",
+"cash": 3119.0,
+"three_month": 3127.5,
+"stock": 292425.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-08",
+"cash": 3141.0,
+"three_month": 3147.0,
+"stock": 290825.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-09",
+"cash": 3164.0,
+"three_month": 3169.0,
+"stock": 289225.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-10",
+"cash": 3156.0,
+"three_month": 3153.0,
+"stock": 287725.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-13",
+"cash": 3138.5,
+"three_month": 3147.0,
+"stock": 286225.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-14",
+"cash": 3171.0,
+"three_month": 3167.5,
+"stock": 284600.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-15",
+"cash": 3153.5,
+"three_month": 3150.5,
+"stock": 283100.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-16",
+"cash": 3170.0,
+"three_month": 3166.5,
+"stock": 281600.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-17",
+"cash": 3154.0,
+"three_month": 3146.5,
+"stock": 280100.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-20",
+"cash": 3156.0,
+"three_month": 3147.5,
+"stock": 279775.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-21",
+"cash": 3183.5,
+"three_month": 3170.5,
+"stock": 278275.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-22",
+"cash": 3205.0,
+"three_month": 3185.0,
+"stock": 276775.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-23",
+"cash": 3194.0,
+"three_month": 3182.0,
+"stock": 275175.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-24",
+"cash": 3175.0,
+"three_month": 3160.5,
+"stock": 272775.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-27",
+"cash": 3192.0,
+"three_month": 3181.0,
+"stock": 271275.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-28",
+"cash": 3159.5,
+"three_month": 3143.5,
+"stock": 269300.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-29",
+"cash": 3207.0,
+"three_month": 3177.0,
+"stock": 267800.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-30",
+"cash": 3231.0,
+"three_month": 3187.0,
+"stock": 266300.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-07-31",
+"cash": 3196.0,
+"three_month": 3179.0,
+"stock": 264400.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-03",
+"cash": 3260.0,
+"three_month": 3212.0,
+"stock": 262650.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-04",
+"cash": 3271.0,
+"three_month": 3236.5,
+"stock": 260900.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-05",
+"cash": 3229.0,
+"three_month": 3229.5,
+"stock": 259400.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-06",
+"cash": 3261.0,
+"three_month": 3260.0,
+"stock": 257900.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-07",
+"cash": 3279.5,
+"three_month": 3280.0,
+"stock": 256400.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-10",
+"cash": 3327.5,
+"three_month": 3320.5,
+"stock": 254900.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-11",
+"cash": 3373.0,
+"three_month": 3374.0,
+"stock": 253400.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-12",
+"cash": 3307.5,
+"three_month": 3308.5,
+"stock": 251700.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-13",
+"cash": 3279.0,
+"three_month": 3275.0,
+"stock": 250000.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-14",
+"cash": 3248.0,
+"three_month": 3246.0,
+"stock": 248300.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-17",
+"cash": 3272.0,
+"three_month": 3272.0,
+"stock": 246925.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-18",
+"cash": 3219.0,
+"three_month": 3234.0,
+"stock": 246925.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-19",
+"cash": 3191.5,
+"three_month": 3212.0,
+"stock": 246925.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-20",
+"cash": 3182.0,
+"three_month": 3183.0,
+"stock": 246925.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-21",
+"cash": 3227.0,
+"three_month": 3244.0,
+"stock": 246925.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-24",
+"cash": 3215.5,
+"three_month": 3235.0,
+"stock": 246925.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-25",
+"cash": 3188.0,
+"three_month": 3206.5,
+"stock": 246825.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-26",
+"cash": 3227.5,
+"three_month": 3239.0,
+"stock": 246825.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-27",
+"cash": 3212.5,
+"three_month": 3216.0,
+"stock": 246825.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-08-28",
+"cash": 3222.0,
+"three_month": 3241.0,
+"stock": 246725.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-01",
+"cash": 3261.0,
+"three_month": 3261.0,
+"stock": 246725.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-02",
+"cash": 3255.5,
+"three_month": 3253.5,
+"stock": 246225.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-03",
+"cash": 3303.0,
+"three_month": 3303.5,
+"stock": 245975.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-04",
+"cash": 3292.5,
+"three_month": 3293.0,
+"stock": 244525.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-07",
+"cash": 3310.0,
+"three_month": 3308.0,
+"stock": 244525.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-08",
+"cash": 3325.0,
+"three_month": 3319.0,
+"stock": 244525.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-09",
+"cash": 3352.0,
+"three_month": 3338.0,
+"stock": 244525.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-10",
+"cash": 3343.0,
+"three_month": 3318.0,
+"stock": 244350.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-11",
+"cash": 3274.0,
+"three_month": 3250.0,
+"stock": 244100.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-14",
+"cash": 3311.0,
+"three_month": 3257.0,
+"stock": 243850.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-15",
+"cash": 3260.0,
+"three_month": 3236.0,
+"stock": 243600.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-16",
+"cash": 3310.0,
+"three_month": 3289.0,
+"stock": 243600.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-17",
+"cash": 3303.5,
+"three_month": 3285.0,
+"stock": 242600.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-18",
+"cash": 3285.0,
+"three_month": 3282.0,
+"stock": 242600.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-21",
+"cash": 3262.5,
+"three_month": 3273.0,
+"stock": 242200.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-22",
+"cash": 3242.0,
+"three_month": 3264.0,
+"stock": 242125.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-23",
+"cash": 3240.0,
+"three_month": 3260.0,
+"stock": 241375.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-24",
+"cash": 3228.0,
+"three_month": 3252.5,
+"stock": 241375.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-25",
+"cash": 3254.0,
+"three_month": 3267.0,
+"stock": 241375.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-28",
+"cash": 3248.5,
+"three_month": 3252.0,
+"stock": 241375.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-29",
+"cash": 3225.5,
+"three_month": 3232.0,
+"stock": 241375.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-09-30",
+"cash": 3204.0,
+"three_month": 3210.0,
+"stock": 241375.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-01",
+"cash": 3120.0,
+"three_month": 3131.0,
+"stock": 240625.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-02",
+"cash": 3109.5,
+"three_month": 3122.0,
+"stock": 240375.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-05",
+"cash": 3107.0,
+"three_month": 3118.0,
+"stock": 240375.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-06",
+"cash": 3134.5,
+"three_month": 3148.5,
+"stock": 238875.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-07",
+"cash": 3102.5,
+"three_month": 3114.0,
+"stock": 238875.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-08",
+"cash": 3060.5,
+"three_month": 3069.0,
+"stock": 238875.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-09",
+"cash": 3055.5,
+"three_month": 3070.0,
+"stock": 238875.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-12",
+"cash": 3055.0,
+"three_month": 3060.0,
+"stock": 238625.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-13",
+"cash": 3036.0,
+"three_month": 3037.0,
+"stock": 238625.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-14",
+"cash": 3010.0,
+"three_month": 3013.5,
+"stock": 238375.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-15",
+"cash": 2999.0,
+"three_month": 2994.5,
+"stock": 238125.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-16",
+"cash": 3014.0,
+"three_month": 3012.0,
+"stock": 237875.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-19",
+"cash": 3019.0,
+"three_month": 3012.0,
+"stock": 236375.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-20",
+"cash": 3003.5,
+"three_month": 2997.0,
+"stock": 236225.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-21",
+"cash": 3031.0,
+"three_month": 3024.5,
+"stock": 236125.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-22",
+"cash": 3033.0,
+"three_month": 3008.0,
+"stock": 236025.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-23",
+"cash": 3043.0,
+"three_month": 3018.0,
+"stock": 235800.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-26",
+"cash": 3047.5,
+"three_month": 3027.0,
+"stock": 234050.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-27",
+"cash": 3078.0,
+"three_month": 3064.0,
+"stock": 232100.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-28",
+"cash": 3101.0,
+"three_month": 3084.0,
+"stock": 231900.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-29",
+"cash": 3071.0,
+"three_month": 3064.0,
+"stock": 231675.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-10-30",
+"cash": 3114.0,
+"three_month": 3080.0,
+"stock": 231200.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-02",
+"cash": 3095.0,
+"three_month": 3060.0,
+"stock": 230775.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-03",
+"cash": 3082.0,
+"three_month": 3042.0,
+"stock": 229475.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-04",
+"cash": 3135.0,
+"three_month": 3074.0,
+"stock": 228750.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-05",
+"cash": 3160.0,
+"three_month": 3097.5,
+"stock": 228475.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-06",
+"cash": 3117.0,
+"three_month": 3050.0,
+"stock": 227600.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-09",
+"cash": 3147.0,
+"three_month": 3059.5,
+"stock": 226975.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-10",
+"cash": 3137.0,
+"three_month": 3027.0,
+"stock": 226850.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-11",
+"cash": 3223.5,
+"three_month": 3064.0,
+"stock": 226725.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-12",
+"cash": 3155.5,
+"three_month": 3032.0,
+"stock": 226350.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-13",
+"cash": 3150.5,
+"three_month": 3018.0,
+"stock": 224150.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-16",
+"cash": 3332.0,
+"three_month": 3020.0,
+"stock": 221900.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-17",
+"cash": 3060.5,
+"three_month": 2940.0,
+"stock": 220350.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-18",
+"cash": 3095.0,
+"three_month": 2865.0,
+"stock": 226150.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-19",
+"cash": 3105.0,
+"three_month": 2845.0,
+"stock": 224425.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-20",
+"cash": 3184.5,
+"three_month": 2831.5,
+"stock": 223525.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-23",
+"cash": 3201.5,
+"three_month": 2834.0,
+"stock": 221400.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-24",
+"cash": 3120.5,
+"three_month": 2789.0,
+"stock": 220350.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-25",
+"cash": 2849.0,
+"three_month": 2760.0,
+"stock": 219200.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-26",
+"cash": 2980.0,
+"three_month": 2820.5,
+"stock": 216650.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-27",
+"cash": 2983.0,
+"three_month": 2835.5,
+"stock": 215625.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-11-30",
+"cash": 2929.0,
+"three_month": 2806.0,
+"stock": 215025.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-12-01",
+"cash": 2905.0,
+"three_month": 2818.0,
+"stock": 213025.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-12-02",
+"cash": 2961.0,
+"three_month": 2845.0,
+"stock": 212050.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-12-03",
+"cash": 2910.5,
+"three_month": 2807.5,
+"stock": 211825.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-12-04",
+"cash": 2997.5,
+"three_month": 2842.0,
+"stock": 211600.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-12-07",
+"cash": 2960.5,
+"three_month": 2816.5,
+"stock": 211350.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-12-08",
+"cash": 2949.0,
+"three_month": 2814.0,
+"stock": 210700.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-12-09",
+"cash": 2980.0,
+"three_month": 2811.0,
+"stock": 209700.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-12-10",
+"cash": 3080.0,
+"three_month": 2812.0,
+"stock": 210000.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-12-11",
+"cash": 2975.0,
+"three_month": 2757.0,
+"stock": 209425.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-12-14",
+"cash": 3071.0,
+"three_month": 2714.5,
+"stock": 208675.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-12-15",
+"cash": 2770.0,
+"three_month": 2669.0,
+"stock": 215275.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-12-16",
+"cash": 2925.0,
+"three_month": 2690.5,
+"stock": 218400.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-12-17",
+"cash": 2872.5,
+"three_month": 2706.0,
+"stock": 218025.0,
+"tags": "aluminium"
+},
+{
+"metal": "Aluminum",
+"date": "2026-12-18",
+"cash": 2925.0,
+"three_month": 2713.0,
+"stock": 218350.0,
+"tags": "aluminium"
+},
+{
+"metal": "Nickel",
+"date": "2026-06-19",
+"cash": 17590.0,
+"three_month": 17780.0,
+"stock": 276216.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-06-22",
+"cash": 17640.0,
+"three_month": 17780.0,
+"stock": 276192.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-06-23",
+"cash": 17105.0,
+"three_month": 17295.0,
+"stock": 276138.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-06-24",
+"cash": 16610.0,
+"three_month": 16825.0,
+"stock": 275448.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-06-25",
+"cash": 16660.0,
+"three_month": 16820.0,
+"stock": 274830.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-06-26",
+"cash": 16570.0,
+"three_month": 16740.0,
+"stock": 274806.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-06-29",
+"cash": 16455.0,
+"three_month": 16640.0,
+"stock": 274434.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-06-30",
+"cash": 16275.0,
+"three_month": 16405.0,
+"stock": 274440.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-01",
+"cash": 16175.0,
+"three_month": 16395.0,
+"stock": 274230.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-02",
+"cash": 16070.0,
+"three_month": 16225.0,
+"stock": 274620.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-03",
+"cash": 16115.0,
+"three_month": 16330.0,
+"stock": 274620.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-06",
+"cash": 16065.0,
+"three_month": 16250.0,
+"stock": 274620.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-07",
+"cash": 16160.0,
+"three_month": 16350.0,
+"stock": 274620.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-08",
+"cash": 16160.0,
+"three_month": 16355.0,
+"stock": 274584.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-09",
+"cash": 16355.0,
+"three_month": 16535.0,
+"stock": 274584.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-10",
+"cash": 16410.0,
+"three_month": 16600.0,
+"stock": 274584.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-13",
+"cash": 16405.0,
+"three_month": 16600.0,
+"stock": 274704.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-14",
+"cash": 16590.0,
+"three_month": 16775.0,
+"stock": 274704.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-15",
+"cash": 16505.0,
+"three_month": 16725.0,
+"stock": 274548.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-16",
+"cash": 17150.0,
+"three_month": 17360.0,
+"stock": 274848.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-17",
+"cash": 16725.0,
+"three_month": 16870.0,
+"stock": 274284.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-20",
+"cash": 16850.0,
+"three_month": 17040.0,
+"stock": 273222.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-21",
+"cash": 16970.0,
+"three_month": 17160.0,
+"stock": 272040.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-22",
+"cash": 16940.0,
+"three_month": 17145.0,
+"stock": 270528.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-23",
+"cash": 17200.0,
+"three_month": 17420.0,
+"stock": 268548.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-24",
+"cash": 17205.0,
+"three_month": 17430.0,
+"stock": 267342.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-27",
+"cash": 17165.0,
+"three_month": 17380.0,
+"stock": 267342.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-28",
+"cash": 16860.0,
+"three_month": 17080.0,
+"stock": 267522.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-29",
+"cash": 17000.0,
+"three_month": 17195.0,
+"stock": 267522.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-30",
+"cash": 16945.0,
+"three_month": 17170.0,
+"stock": 267522.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-07-31",
+"cash": 17100.0,
+"three_month": 17335.0,
+"stock": 266172.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-03",
+"cash": 16785.0,
+"three_month": 17050.0,
+"stock": 264876.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-04",
+"cash": 17125.0,
+"three_month": 17310.0,
+"stock": 264876.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-05",
+"cash": 16915.0,
+"three_month": 17085.0,
+"stock": 264780.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-06",
+"cash": 16595.0,
+"three_month": 16775.0,
+"stock": 264444.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-07",
+"cash": 16745.0,
+"three_month": 16950.0,
+"stock": 264444.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-10",
+"cash": 16775.0,
+"three_month": 16980.0,
+"stock": 264444.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-11",
+"cash": 16640.0,
+"three_month": 16840.0,
+"stock": 264744.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-12",
+"cash": 16725.0,
+"three_month": 16940.0,
+"stock": 264744.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-13",
+"cash": 16690.0,
+"three_month": 16850.0,
+"stock": 264732.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-14",
+"cash": 16575.0,
+"three_month": 16785.0,
+"stock": 264732.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-17",
+"cash": 16670.0,
+"three_month": 16880.0,
+"stock": 264762.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-18",
+"cash": 16740.0,
+"three_month": 16920.0,
+"stock": 265170.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-19",
+"cash": 16690.0,
+"three_month": 16885.0,
+"stock": 265248.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-20",
+"cash": 16660.0,
+"three_month": 16860.0,
+"stock": 268194.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-21",
+"cash": 16860.0,
+"three_month": 17025.0,
+"stock": 268488.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-24",
+"cash": 16940.0,
+"three_month": 17100.0,
+"stock": 268488.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-25",
+"cash": 16780.0,
+"three_month": 16940.0,
+"stock": 268608.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-26",
+"cash": 16895.0,
+"three_month": 17050.0,
+"stock": 268554.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-27",
+"cash": 16660.0,
+"three_month": 16840.0,
+"stock": 268314.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-08-28",
+"cash": 16850.0,
+"three_month": 17000.0,
+"stock": 268362.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-01",
+"cash": 16350.0,
+"three_month": 16675.0,
+"stock": 268536.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-02",
+"cash": 16530.0,
+"three_month": 16675.0,
+"stock": 268848.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-03",
+"cash": 16615.0,
+"three_month": 16760.0,
+"stock": 270768.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-04",
+"cash": 16690.0,
+"three_month": 16845.0,
+"stock": 270768.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-07",
+"cash": 16600.0,
+"three_month": 16755.0,
+"stock": 270744.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-08",
+"cash": 16675.0,
+"three_month": 16820.0,
+"stock": 271008.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-09",
+"cash": 16675.0,
+"three_month": 16830.0,
+"stock": 270924.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-10",
+"cash": 16630.0,
+"three_month": 16760.0,
+"stock": 271500.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-11",
+"cash": 16270.0,
+"three_month": 16415.0,
+"stock": 274320.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-14",
+"cash": 16205.0,
+"three_month": 16400.0,
+"stock": 274332.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-15",
+"cash": 16135.0,
+"three_month": 16250.0,
+"stock": 278580.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-16",
+"cash": 16090.0,
+"three_month": 16250.0,
+"stock": 278790.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-17",
+"cash": 16170.0,
+"three_month": 16350.0,
+"stock": 278790.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-18",
+"cash": 16055.0,
+"three_month": 16180.0,
+"stock": 278826.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-21",
+"cash": 16125.0,
+"three_month": 16265.0,
+"stock": 278526.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-22",
+"cash": 16410.0,
+"three_month": 16540.0,
+"stock": 278628.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-23",
+"cash": 16430.0,
+"three_month": 16600.0,
+"stock": 278598.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-24",
+"cash": 16320.0,
+"three_month": 16475.0,
+"stock": 278898.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-25",
+"cash": 16050.0,
+"three_month": 16230.0,
+"stock": 284946.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-28",
+"cash": 16050.0,
+"three_month": 16220.0,
+"stock": 284922.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-29",
+"cash": 15860.0,
+"three_month": 16085.0,
+"stock": 284898.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-09-30",
+"cash": 15860.0,
+"three_month": 16060.0,
+"stock": 284898.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-01",
+"cash": 15570.0,
+"three_month": 15760.0,
+"stock": 284682.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-02",
+"cash": 15435.0,
+"three_month": 15625.0,
+"stock": 285168.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-05",
+"cash": 15470.0,
+"three_month": 15690.0,
+"stock": 284970.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-06",
+"cash": 15530.0,
+"three_month": 15720.0,
+"stock": 284178.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-07",
+"cash": 15645.0,
+"three_month": 15840.0,
+"stock": 284178.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-08",
+"cash": 15415.0,
+"three_month": 15600.0,
+"stock": 284178.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-09",
+"cash": 15545.0,
+"three_month": 15720.0,
+"stock": 282864.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-12",
+"cash": 15515.0,
+"three_month": 15720.0,
+"stock": 282228.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-13",
+"cash": 15445.0,
+"three_month": 15630.0,
+"stock": 282504.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-14",
+"cash": 15475.0,
+"three_month": 15680.0,
+"stock": 282654.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-15",
+"cash": 14885.0,
+"three_month": 15125.0,
+"stock": 282066.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-16",
+"cash": 15170.0,
+"three_month": 15355.0,
+"stock": 279990.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-19",
+"cash": 15275.0,
+"three_month": 15490.0,
+"stock": 280110.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-20",
+"cash": 15350.0,
+"three_month": 15570.0,
+"stock": 280866.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-21",
+"cash": 15830.0,
+"three_month": 16040.0,
+"stock": 280866.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-22",
+"cash": 15935.0,
+"three_month": 16135.0,
+"stock": 280674.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-23",
+"cash": 15695.0,
+"three_month": 15900.0,
+"stock": 280674.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-26",
+"cash": 15535.0,
+"three_month": 15750.0,
+"stock": 279942.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-27",
+"cash": 15440.0,
+"three_month": 15650.0,
+"stock": 280218.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-28",
+"cash": 15580.0,
+"three_month": 15750.0,
+"stock": 278814.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-29",
+"cash": 15360.0,
+"three_month": 15550.0,
+"stock": 278790.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-10-30",
+"cash": 15240.0,
+"three_month": 15425.0,
+"stock": 278238.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-02",
+"cash": 15260.0,
+"three_month": 15500.0,
+"stock": 278238.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-03",
+"cash": 15200.0,
+"three_month": 15375.0,
+"stock": 277854.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-04",
+"cash": 15465.0,
+"three_month": 15675.0,
+"stock": 275592.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-05",
+"cash": 16100.0,
+"three_month": 16265.0,
+"stock": 273042.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-06",
+"cash": 16095.0,
+"three_month": 16280.0,
+"stock": 271968.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-09",
+"cash": 16190.0,
+"three_month": 16400.0,
+"stock": 271662.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-10",
+"cash": 15875.0,
+"three_month": 16075.0,
+"stock": 271662.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-11",
+"cash": 15930.0,
+"three_month": 16140.0,
+"stock": 271632.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-12",
+"cash": 16010.0,
+"three_month": 16215.0,
+"stock": 272526.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-13",
+"cash": 16025.0,
+"three_month": 16230.0,
+"stock": 272724.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-16",
+"cash": 15805.0,
+"three_month": 16000.0,
+"stock": 272682.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-17",
+"cash": 15790.0,
+"three_month": 15990.0,
+"stock": 274140.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-18",
+"cash": 15800.0,
+"three_month": 15985.0,
+"stock": 274116.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-19",
+"cash": 15425.0,
+"three_month": 15625.0,
+"stock": 275118.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-20",
+"cash": 15310.0,
+"three_month": 15490.0,
+"stock": 275184.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-23",
+"cash": 15215.0,
+"three_month": 15380.0,
+"stock": 274098.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-24",
+"cash": 15060.0,
+"three_month": 15295.0,
+"stock": 275604.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-25",
+"cash": 15035.0,
+"three_month": 15210.0,
+"stock": 275604.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-26",
+"cash": 15665.0,
+"three_month": 15770.0,
+"stock": 275604.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-27",
+"cash": 15745.0,
+"three_month": 15845.0,
+"stock": 275604.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-11-30",
+"cash": 15720.0,
+"three_month": 15850.0,
+"stock": 275604.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-12-01",
+"cash": 16030.0,
+"three_month": 16185.0,
+"stock": 277134.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-12-02",
+"cash": 15650.0,
+"three_month": 15850.0,
+"stock": 278256.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-12-03",
+"cash": 15625.0,
+"three_month": 15850.0,
+"stock": 278040.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-12-04",
+"cash": 15430.0,
+"three_month": 15620.0,
+"stock": 278010.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-12-07",
+"cash": 15270.0,
+"three_month": 15490.0,
+"stock": 278010.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-12-08",
+"cash": 15065.0,
+"three_month": 15260.0,
+"stock": 281046.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-12-09",
+"cash": 15160.0,
+"three_month": 15365.0,
+"stock": 280938.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-12-10",
+"cash": 15240.0,
+"three_month": 15450.0,
+"stock": 280488.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-12-11",
+"cash": 15025.0,
+"three_month": 15230.0,
+"stock": 281340.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-12-14",
+"cash": 14940.0,
+"three_month": 15150.0,
+"stock": 281328.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-12-15",
+"cash": 14830.0,
+"three_month": 15050.0,
+"stock": 276480.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-12-16",
+"cash": 14830.0,
+"three_month": 15040.0,
+"stock": 275862.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-12-17",
+"cash": 14925.0,
+"three_month": 15125.0,
+"stock": 274728.0,
+"tags": "nickel"
+},
+{
+"metal": "Nickel",
+"date": "2026-12-18",
+"cash": 14805.0,
+"three_month": 15010.0,
+"stock": 271914.0,
+"tags": "nickel"
+},
+{
+"metal": "Zinc",
+"date": "2026-06-19",
+"cash": 3584.5,
+"three_month": 3590.0,
+"stock": 123775.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-06-22",
+"cash": 3612.5,
+"three_month": 3612.0,
+"stock": 123450.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-06-23",
+"cash": 3503.0,
+"three_month": 3500.0,
+"stock": 123150.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-06-24",
+"cash": 3437.0,
+"three_month": 3428.0,
+"stock": 122825.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-06-25",
+"cash": 3432.0,
+"three_month": 3425.0,
+"stock": 122400.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-06-26",
+"cash": 3460.0,
+"three_month": 3447.0,
+"stock": 121300.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-06-29",
+"cash": 3491.0,
+"three_month": 3479.0,
+"stock": 120525.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-06-30",
+"cash": 3565.5,
+"three_month": 3546.0,
+"stock": 119825.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-01",
+"cash": 3529.0,
+"three_month": 3512.0,
+"stock": 119200.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-02",
+"cash": 3475.0,
+"three_month": 3465.0,
+"stock": 118950.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-03",
+"cash": 3546.0,
+"three_month": 3532.0,
+"stock": 118675.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-06",
+"cash": 3599.0,
+"three_month": 3582.0,
+"stock": 118425.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-07",
+"cash": 3560.0,
+"three_month": 3562.0,
+"stock": 116350.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-08",
+"cash": 3529.0,
+"three_month": 3537.0,
+"stock": 115925.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-09",
+"cash": 3622.0,
+"three_month": 3615.0,
+"stock": 115525.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-10",
+"cash": 3602.0,
+"three_month": 3588.0,
+"stock": 114800.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-13",
+"cash": 3571.0,
+"three_month": 3565.0,
+"stock": 114275.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-14",
+"cash": 3589.5,
+"three_month": 3587.0,
+"stock": 113450.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-15",
+"cash": 3553.5,
+"three_month": 3550.0,
+"stock": 112450.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-16",
+"cash": 3591.0,
+"three_month": 3576.5,
+"stock": 111875.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-17",
+"cash": 3549.0,
+"three_month": 3529.0,
+"stock": 111725.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-20",
+"cash": 3575.0,
+"three_month": 3545.5,
+"stock": 109150.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-21",
+"cash": 3591.0,
+"three_month": 3566.0,
+"stock": 108500.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-22",
+"cash": 3614.0,
+"three_month": 3583.0,
+"stock": 107650.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-23",
+"cash": 3653.0,
+"three_month": 3611.0,
+"stock": 106075.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-24",
+"cash": 3633.0,
+"three_month": 3592.0,
+"stock": 105800.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-27",
+"cash": 3685.5,
+"three_month": 3621.0,
+"stock": 103725.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-28",
+"cash": 3631.5,
+"three_month": 3576.0,
+"stock": 102500.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-29",
+"cash": 3639.0,
+"three_month": 3579.0,
+"stock": 101800.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-30",
+"cash": 3662.0,
+"three_month": 3601.0,
+"stock": 100700.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-07-31",
+"cash": 3710.5,
+"three_month": 3631.0,
+"stock": 99800.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-03",
+"cash": 3751.0,
+"three_month": 3678.0,
+"stock": 99825.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-04",
+"cash": 3730.0,
+"three_month": 3672.5,
+"stock": 98650.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-05",
+"cash": 3737.0,
+"three_month": 3693.0,
+"stock": 98450.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-06",
+"cash": 3857.0,
+"three_month": 3797.0,
+"stock": 97475.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-07",
+"cash": 3785.0,
+"three_month": 3732.0,
+"stock": 97075.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-10",
+"cash": 3786.0,
+"three_month": 3721.0,
+"stock": 97125.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-11",
+"cash": 3822.0,
+"three_month": 3741.0,
+"stock": 97075.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-12",
+"cash": 3852.0,
+"three_month": 3780.0,
+"stock": 95350.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-13",
+"cash": 3806.0,
+"three_month": 3727.5,
+"stock": 92550.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-14",
+"cash": 3875.0,
+"three_month": 3763.5,
+"stock": 88000.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-17",
+"cash": 3855.0,
+"three_month": 3768.0,
+"stock": 86825.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-18",
+"cash": 3795.0,
+"three_month": 3724.0,
+"stock": 86525.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-19",
+"cash": 3750.0,
+"three_month": 3652.0,
+"stock": 95050.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-20",
+"cash": 3865.5,
+"three_month": 3743.0,
+"stock": 94400.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-21",
+"cash": 3980.0,
+"three_month": 3824.0,
+"stock": 93125.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-24",
+"cash": 3985.0,
+"three_month": 3840.0,
+"stock": 93250.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-25",
+"cash": 3987.0,
+"three_month": 3853.0,
+"stock": 95050.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-26",
+"cash": 4107.0,
+"three_month": 3933.0,
+"stock": 97325.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-27",
+"cash": 4107.0,
+"three_month": 3890.0,
+"stock": 97875.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-08-28",
+"cash": 4070.0,
+"three_month": 3930.0,
+"stock": 97950.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-01",
+"cash": 4115.0,
+"three_month": 3937.0,
+"stock": 99125.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-02",
+"cash": 4000.0,
+"three_month": 3877.0,
+"stock": 100525.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-03",
+"cash": 3995.5,
+"three_month": 3868.0,
+"stock": 110500.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-04",
+"cash": 4087.0,
+"three_month": 3930.0,
+"stock": 112175.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-07",
+"cash": 4157.0,
+"three_month": 3975.0,
+"stock": 113100.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-08",
+"cash": 4110.0,
+"three_month": 4004.0,
+"stock": 115375.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-09",
+"cash": 4186.0,
+"three_month": 4036.0,
+"stock": 115675.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-10",
+"cash": 4105.0,
+"three_month": 3962.0,
+"stock": 111350.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-11",
+"cash": 4015.0,
+"three_month": 3872.0,
+"stock": 109575.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-14",
+"cash": 3951.0,
+"three_month": 3809.0,
+"stock": 109550.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-15",
+"cash": 3922.0,
+"three_month": 3794.0,
+"stock": 111225.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-16",
+"cash": 3937.0,
+"three_month": 3837.0,
+"stock": 112675.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-17",
+"cash": 3941.0,
+"three_month": 3862.0,
+"stock": 114250.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-18",
+"cash": 4010.0,
+"three_month": 3913.0,
+"stock": 115300.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-21",
+"cash": 4018.0,
+"three_month": 3931.0,
+"stock": 116850.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-22",
+"cash": 4006.0,
+"three_month": 3938.0,
+"stock": 114725.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-23",
+"cash": 3949.0,
+"three_month": 3893.0,
+"stock": 114875.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-24",
+"cash": 3981.0,
+"three_month": 3915.5,
+"stock": 123200.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-25",
+"cash": 4060.0,
+"three_month": 3952.0,
+"stock": 121600.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-28",
+"cash": 3957.0,
+"three_month": 3852.0,
+"stock": 123475.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-29",
+"cash": 3977.0,
+"three_month": 3871.0,
+"stock": 123550.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-09-30",
+"cash": 3954.0,
+"three_month": 3842.0,
+"stock": 121600.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-01",
+"cash": 3834.0,
+"three_month": 3766.0,
+"stock": 123975.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-02",
+"cash": 3798.0,
+"three_month": 3733.0,
+"stock": 123750.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-05",
+"cash": 3774.0,
+"three_month": 3714.0,
+"stock": 126975.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-06",
+"cash": 3803.0,
+"three_month": 3766.0,
+"stock": 127275.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-07",
+"cash": 3799.0,
+"three_month": 3756.0,
+"stock": 127750.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-08",
+"cash": 3781.0,
+"three_month": 3737.0,
+"stock": 127425.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-09",
+"cash": 3840.0,
+"three_month": 3781.5,
+"stock": 126850.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-12",
+"cash": 3811.0,
+"three_month": 3760.0,
+"stock": 132850.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-13",
+"cash": 3821.0,
+"three_month": 3756.0,
+"stock": 138400.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-14",
+"cash": 3803.0,
+"three_month": 3749.0,
+"stock": 144125.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-15",
+"cash": 3724.0,
+"three_month": 3681.5,
+"stock": 151050.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-16",
+"cash": 3739.0,
+"three_month": 3699.0,
+"stock": 158275.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-19",
+"cash": 3776.0,
+"three_month": 3737.0,
+"stock": 163050.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-20",
+"cash": 3736.0,
+"three_month": 3695.0,
+"stock": 166325.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-21",
+"cash": 3771.0,
+"three_month": 3724.0,
+"stock": 167825.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-22",
+"cash": 3727.0,
+"three_month": 3692.0,
+"stock": 167075.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-23",
+"cash": 3790.0,
+"three_month": 3726.0,
+"stock": 167025.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-26",
+"cash": 3900.0,
+"three_month": 3797.0,
+"stock": 166950.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-27",
+"cash": 3927.0,
+"three_month": 3830.0,
+"stock": 165650.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-28",
+"cash": 3960.0,
+"three_month": 3870.0,
+"stock": 164625.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-29",
+"cash": 3980.0,
+"three_month": 3880.0,
+"stock": 162675.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-10-30",
+"cash": 3955.5,
+"three_month": 3890.0,
+"stock": 161275.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-02",
+"cash": 3935.0,
+"three_month": 3861.0,
+"stock": 158575.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-03",
+"cash": 3869.0,
+"three_month": 3810.0,
+"stock": 154350.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-04",
+"cash": 3875.0,
+"three_month": 3840.0,
+"stock": 150450.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-05",
+"cash": 3877.0,
+"three_month": 3842.0,
+"stock": 148225.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-06",
+"cash": 3759.0,
+"three_month": 3735.0,
+"stock": 146875.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-09",
+"cash": 3754.0,
+"three_month": 3724.0,
+"stock": 146375.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-10",
+"cash": 3768.0,
+"three_month": 3734.0,
+"stock": 144975.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-11",
+"cash": 3794.0,
+"three_month": 3746.0,
+"stock": 143575.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-12",
+"cash": 3760.5,
+"three_month": 3722.0,
+"stock": 142625.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-13",
+"cash": 3745.0,
+"three_month": 3705.0,
+"stock": 142625.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-16",
+"cash": 3848.0,
+"three_month": 3715.0,
+"stock": 141275.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-17",
+"cash": 3776.0,
+"three_month": 3661.0,
+"stock": 148375.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-18",
+"cash": 3732.0,
+"three_month": 3600.0,
+"stock": 146775.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-19",
+"cash": 3714.5,
+"three_month": 3536.0,
+"stock": 146200.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-20",
+"cash": 3670.0,
+"three_month": 3502.5,
+"stock": 145675.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-23",
+"cash": 3630.5,
+"three_month": 3488.0,
+"stock": 144650.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-24",
+"cash": 3665.0,
+"three_month": 3508.0,
+"stock": 143425.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-25",
+"cash": 3520.5,
+"three_month": 3394.0,
+"stock": 143450.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-26",
+"cash": 3646.0,
+"three_month": 3523.0,
+"stock": 143325.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-27",
+"cash": 3677.0,
+"three_month": 3565.0,
+"stock": 143050.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-11-30",
+"cash": 3715.0,
+"three_month": 3592.5,
+"stock": 142475.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-12-01",
+"cash": 3707.0,
+"three_month": 3602.0,
+"stock": 142475.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-12-02",
+"cash": 3711.0,
+"three_month": 3602.0,
+"stock": 142650.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-12-03",
+"cash": 3525.5,
+"three_month": 3519.0,
+"stock": 142275.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-12-04",
+"cash": 3538.5,
+"three_month": 3541.5,
+"stock": 142100.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-12-07",
+"cash": 3506.0,
+"three_month": 3510.0,
+"stock": 142525.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-12-08",
+"cash": 3481.0,
+"three_month": 3480.0,
+"stock": 144225.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-12-09",
+"cash": 3503.5,
+"three_month": 3497.5,
+"stock": 148075.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-12-10",
+"cash": 3550.0,
+"three_month": 3535.0,
+"stock": 147850.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-12-11",
+"cash": 3495.0,
+"three_month": 3470.0,
+"stock": 147575.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-12-14",
+"cash": 3421.5,
+"three_month": 3413.0,
+"stock": 147500.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-12-15",
+"cash": 3401.0,
+"three_month": 3395.0,
+"stock": 146600.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-12-16",
+"cash": 3431.0,
+"three_month": 3425.0,
+"stock": 145550.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-12-17",
+"cash": 3545.0,
+"three_month": 3517.5,
+"stock": 145550.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-12-18",
+"cash": 3536.5,
+"three_month": 3523.0,
+"stock": 144700.0,
+"tags": "zinc"
+},
+{
+"metal": "Lead",
+"date": "2026-06-19",
+"cash": 1935.0,
+"three_month": 1969.0,
+"stock": 301950.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-06-22",
+"cash": 1928.5,
+"three_month": 1957.0,
+"stock": 301850.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-06-23",
+"cash": 1910.0,
+"three_month": 1945.0,
+"stock": 300650.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-06-24",
+"cash": 1896.0,
+"three_month": 1931.0,
+"stock": 299650.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-06-25",
+"cash": 1894.0,
+"three_month": 1920.0,
+"stock": 298525.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-06-26",
+"cash": 1880.0,
+"three_month": 1909.0,
+"stock": 297450.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-06-29",
+"cash": 1871.5,
+"three_month": 1909.0,
+"stock": 297000.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-06-30",
+"cash": 1845.0,
+"three_month": 1885.0,
+"stock": 297375.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-01",
+"cash": 1840.0,
+"three_month": 1878.0,
+"stock": 295900.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-02",
+"cash": 1828.5,
+"three_month": 1870.0,
+"stock": 294450.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-03",
+"cash": 1851.0,
+"three_month": 1891.0,
+"stock": 293150.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-06",
+"cash": 1852.5,
+"three_month": 1888.0,
+"stock": 292275.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-07",
+"cash": 1849.0,
+"three_month": 1891.5,
+"stock": 292075.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-08",
+"cash": 1851.0,
+"three_month": 1895.5,
+"stock": 291425.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-09",
+"cash": 1850.0,
+"three_month": 1890.0,
+"stock": 291425.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-10",
+"cash": 1851.0,
+"three_month": 1899.5,
+"stock": 289375.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-13",
+"cash": 1832.0,
+"three_month": 1875.0,
+"stock": 289375.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-14",
+"cash": 1803.0,
+"three_month": 1856.0,
+"stock": 370075.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-15",
+"cash": 1797.0,
+"three_month": 1843.0,
+"stock": 456575.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-16",
+"cash": 1827.5,
+"three_month": 1875.0,
+"stock": 454025.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-17",
+"cash": 1821.0,
+"three_month": 1871.0,
+"stock": 452075.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-20",
+"cash": 1830.0,
+"three_month": 1874.0,
+"stock": 451775.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-21",
+"cash": 1842.0,
+"three_month": 1888.5,
+"stock": 449750.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-22",
+"cash": 1841.5,
+"three_month": 1886.0,
+"stock": 449325.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-23",
+"cash": 1875.0,
+"three_month": 1903.0,
+"stock": 449325.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-24",
+"cash": 1865.5,
+"three_month": 1902.0,
+"stock": 448850.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-27",
+"cash": 1859.0,
+"three_month": 1895.0,
+"stock": 447800.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-28",
+"cash": 1856.0,
+"three_month": 1891.0,
+"stock": 447750.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-29",
+"cash": 1877.0,
+"three_month": 1914.0,
+"stock": 447200.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-30",
+"cash": 1863.0,
+"three_month": 1900.0,
+"stock": 445850.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-07-31",
+"cash": 1851.5,
+"three_month": 1895.0,
+"stock": 441275.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-03",
+"cash": 1828.0,
+"three_month": 1873.0,
+"stock": 438450.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-04",
+"cash": 1847.0,
+"three_month": 1891.0,
+"stock": 434875.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-05",
+"cash": 1845.0,
+"three_month": 1890.0,
+"stock": 431550.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-06",
+"cash": 1851.0,
+"three_month": 1895.0,
+"stock": 428425.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-07",
+"cash": 1840.5,
+"three_month": 1890.0,
+"stock": 424575.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-10",
+"cash": 1858.0,
+"three_month": 1902.0,
+"stock": 421800.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-11",
+"cash": 1878.0,
+"three_month": 1907.0,
+"stock": 420300.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-12",
+"cash": 1880.0,
+"three_month": 1919.0,
+"stock": 417075.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-13",
+"cash": 1856.0,
+"three_month": 1901.0,
+"stock": 414375.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-14",
+"cash": 1846.0,
+"three_month": 1889.0,
+"stock": 412675.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-17",
+"cash": 1851.5,
+"three_month": 1898.0,
+"stock": 410975.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-18",
+"cash": 1840.5,
+"three_month": 1891.0,
+"stock": 409000.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-19",
+"cash": 1827.0,
+"three_month": 1872.0,
+"stock": 418575.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-20",
+"cash": 1848.0,
+"three_month": 1886.0,
+"stock": 417100.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-21",
+"cash": 1857.0,
+"three_month": 1898.0,
+"stock": 416850.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-24",
+"cash": 1862.5,
+"three_month": 1908.0,
+"stock": 415800.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-25",
+"cash": 1867.0,
+"three_month": 1912.0,
+"stock": 412200.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-26",
+"cash": 1866.0,
+"three_month": 1907.0,
+"stock": 410600.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-27",
+"cash": 1872.0,
+"three_month": 1903.0,
+"stock": 408500.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-08-28",
+"cash": 1880.0,
+"three_month": 1911.0,
+"stock": 406250.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-01",
+"cash": 1874.0,
+"three_month": 1908.0,
+"stock": 404675.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-02",
+"cash": 1873.0,
+"three_month": 1906.0,
+"stock": 399600.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-03",
+"cash": 1870.0,
+"three_month": 1905.0,
+"stock": 396825.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-04",
+"cash": 1871.0,
+"three_month": 1914.0,
+"stock": 391975.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-07",
+"cash": 1875.0,
+"three_month": 1914.5,
+"stock": 388450.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-08",
+"cash": 1859.0,
+"three_month": 1906.0,
+"stock": 385050.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-09",
+"cash": 1871.0,
+"three_month": 1908.0,
+"stock": 384450.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-10",
+"cash": 1870.5,
+"three_month": 1902.5,
+"stock": 382375.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-11",
+"cash": 1854.0,
+"three_month": 1897.0,
+"stock": 380025.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-14",
+"cash": 1834.0,
+"three_month": 1873.5,
+"stock": 378525.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-15",
+"cash": 1829.0,
+"three_month": 1875.0,
+"stock": 379850.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-16",
+"cash": 1848.0,
+"three_month": 1889.0,
+"stock": 378350.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-17",
+"cash": 1862.0,
+"three_month": 1903.0,
+"stock": 375600.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-18",
+"cash": 1868.0,
+"three_month": 1911.0,
+"stock": 373625.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-21",
+"cash": 1890.0,
+"three_month": 1928.0,
+"stock": 372725.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-22",
+"cash": 1909.0,
+"three_month": 1935.5,
+"stock": 369700.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-23",
+"cash": 1885.5,
+"three_month": 1928.0,
+"stock": 365925.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-24",
+"cash": 1900.0,
+"three_month": 1925.0,
+"stock": 364075.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-25",
+"cash": 1902.5,
+"three_month": 1929.0,
+"stock": 362525.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-28",
+"cash": 1886.0,
+"three_month": 1911.5,
+"stock": 358700.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-29",
+"cash": 1876.0,
+"three_month": 1907.0,
+"stock": 357550.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-09-30",
+"cash": 1856.0,
+"three_month": 1890.0,
+"stock": 357350.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-01",
+"cash": 1837.0,
+"three_month": 1869.0,
+"stock": 356600.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-02",
+"cash": 1827.0,
+"three_month": 1865.0,
+"stock": 354175.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-05",
+"cash": 1829.5,
+"three_month": 1872.0,
+"stock": 351475.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-06",
+"cash": 1837.5,
+"three_month": 1880.0,
+"stock": 349625.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-07",
+"cash": 1844.5,
+"three_month": 1884.0,
+"stock": 349400.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-08",
+"cash": 1833.0,
+"three_month": 1874.0,
+"stock": 347875.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-09",
+"cash": 1847.0,
+"three_month": 1883.5,
+"stock": 347125.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-12",
+"cash": 1842.0,
+"three_month": 1885.0,
+"stock": 345550.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-13",
+"cash": 1860.0,
+"three_month": 1895.5,
+"stock": 341825.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-14",
+"cash": 1866.0,
+"three_month": 1906.0,
+"stock": 340075.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-15",
+"cash": 1853.0,
+"three_month": 1889.0,
+"stock": 339800.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-16",
+"cash": 1854.0,
+"three_month": 1891.0,
+"stock": 339275.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-19",
+"cash": 1856.0,
+"three_month": 1891.0,
+"stock": 338125.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-20",
+"cash": 1851.0,
+"three_month": 1894.0,
+"stock": 334200.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-21",
+"cash": 1880.0,
+"three_month": 1904.0,
+"stock": 329300.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-22",
+"cash": 1872.0,
+"three_month": 1897.0,
+"stock": 323975.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-23",
+"cash": 1886.0,
+"three_month": 1908.0,
+"stock": 322175.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-26",
+"cash": 1900.0,
+"three_month": 1921.0,
+"stock": 318650.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-27",
+"cash": 1900.0,
+"three_month": 1920.0,
+"stock": 314675.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-28",
+"cash": 1910.0,
+"three_month": 1926.0,
+"stock": 312675.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-29",
+"cash": 1878.0,
+"three_month": 1909.0,
+"stock": 311525.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-10-30",
+"cash": 1890.0,
+"three_month": 1920.0,
+"stock": 311375.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-02",
+"cash": 1869.5,
+"three_month": 1902.0,
+"stock": 311375.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-03",
+"cash": 1862.0,
+"three_month": 1894.0,
+"stock": 310900.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-04",
+"cash": 1858.0,
+"three_month": 1886.5,
+"stock": 310250.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-05",
+"cash": 1866.5,
+"three_month": 1899.0,
+"stock": 308650.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-06",
+"cash": 1857.0,
+"three_month": 1887.0,
+"stock": 304000.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-09",
+"cash": 1854.0,
+"three_month": 1889.0,
+"stock": 300300.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-10",
+"cash": 1846.0,
+"three_month": 1882.0,
+"stock": 300300.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-11",
+"cash": 1845.0,
+"three_month": 1880.0,
+"stock": 292125.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-12",
+"cash": 1843.0,
+"three_month": 1879.0,
+"stock": 286650.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-13",
+"cash": 1853.0,
+"three_month": 1886.0,
+"stock": 283350.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-16",
+"cash": 1856.0,
+"three_month": 1886.0,
+"stock": 279325.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-17",
+"cash": 1840.0,
+"three_month": 1874.0,
+"stock": 270800.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-18",
+"cash": 1831.0,
+"three_month": 1864.0,
+"stock": 269000.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-19",
+"cash": 1822.0,
+"three_month": 1860.0,
+"stock": 266325.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-20",
+"cash": 1825.0,
+"three_month": 1861.0,
+"stock": 261525.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-23",
+"cash": 1788.0,
+"three_month": 1832.0,
+"stock": 259675.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-24",
+"cash": 1786.0,
+"three_month": 1828.0,
+"stock": 256950.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-25",
+"cash": 1792.0,
+"three_month": 1827.0,
+"stock": 256675.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-26",
+"cash": 1844.0,
+"three_month": 1869.0,
+"stock": 253825.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-27",
+"cash": 1840.0,
+"three_month": 1871.0,
+"stock": 252225.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-11-30",
+"cash": 1835.0,
+"three_month": 1860.0,
+"stock": 248650.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-12-01",
+"cash": 1843.0,
+"three_month": 1873.0,
+"stock": 244025.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-12-02",
+"cash": 1856.0,
+"three_month": 1876.0,
+"stock": 242525.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-12-03",
+"cash": 1837.5,
+"three_month": 1866.0,
+"stock": 241025.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-12-04",
+"cash": 1860.0,
+"three_month": 1887.0,
+"stock": 241375.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-12-07",
+"cash": 1857.0,
+"three_month": 1881.0,
+"stock": 240100.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-12-08",
+"cash": 1858.0,
+"three_month": 1881.0,
+"stock": 239050.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-12-09",
+"cash": 1883.5,
+"three_month": 1890.0,
+"stock": 238650.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-12-10",
+"cash": 1909.0,
+"three_month": 1912.5,
+"stock": 236500.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-12-11",
+"cash": 1872.5,
+"three_month": 1886.0,
+"stock": 234625.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-12-14",
+"cash": 1850.0,
+"three_month": 1880.0,
+"stock": 234000.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-12-15",
+"cash": 1835.0,
+"three_month": 1869.0,
+"stock": 233225.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-12-16",
+"cash": 1862.5,
+"three_month": 1887.0,
+"stock": 231725.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-12-17",
+"cash": 1863.0,
+"three_month": 1886.0,
+"stock": 229850.0,
+"tags": "lead"
+},
+{
+"metal": "Lead",
+"date": "2026-12-18",
+"cash": 1847.0,
+"three_month": 1872.0,
+"stock": 228825.0,
+"tags": "lead"
+},
+{
+"metal": "Tin",
+"date": "2026-06-19",
+"cash": 53200.0,
+"three_month": 53175.0,
+"stock": 8970.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-06-22",
+"cash": 54995.0,
+"three_month": 55100.0,
+"stock": 8965.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-06-23",
+"cash": 51900.0,
+"three_month": 52100.0,
+"stock": 8955.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-06-24",
+"cash": 49550.0,
+"three_month": 50100.0,
+"stock": 8825.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-06-25",
+"cash": 50100.0,
+"three_month": 50350.0,
+"stock": 8635.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-06-26",
+"cash": 50325.0,
+"three_month": 50550.0,
+"stock": 8600.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-06-29",
+"cash": 51000.0,
+"three_month": 51300.0,
+"stock": 8560.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-06-30",
+"cash": 51100.0,
+"three_month": 51400.0,
+"stock": 8575.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-01",
+"cash": 51150.0,
+"three_month": 51200.0,
+"stock": 8575.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-02",
+"cash": 51200.0,
+"three_month": 51450.0,
+"stock": 8525.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-03",
+"cash": 52000.0,
+"three_month": 52010.0,
+"stock": 8455.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-06",
+"cash": 52525.0,
+"three_month": 53025.0,
+"stock": 8325.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-07",
+"cash": 52900.0,
+"three_month": 53400.0,
+"stock": 8215.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-08",
+"cash": 52350.0,
+"three_month": 52800.0,
+"stock": 8160.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-09",
+"cash": 53450.0,
+"three_month": 53580.0,
+"stock": 8050.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-10",
+"cash": 52575.0,
+"three_month": 52950.0,
+"stock": 8000.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-13",
+"cash": 52705.0,
+"three_month": 53250.0,
+"stock": 7955.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-14",
+"cash": 53900.0,
+"three_month": 54200.0,
+"stock": 7840.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-15",
+"cash": 52705.0,
+"three_month": 53000.0,
+"stock": 7795.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-16",
+"cash": 52860.0,
+"three_month": 53225.0,
+"stock": 7655.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-17",
+"cash": 52045.0,
+"three_month": 52400.0,
+"stock": 7595.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-20",
+"cash": 53300.0,
+"three_month": 53650.0,
+"stock": 7520.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-21",
+"cash": 54100.0,
+"three_month": 54050.0,
+"stock": 7490.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-22",
+"cash": 53900.0,
+"three_month": 54100.0,
+"stock": 7350.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-23",
+"cash": 53800.0,
+"three_month": 54100.0,
+"stock": 7225.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-24",
+"cash": 53250.0,
+"three_month": 53500.0,
+"stock": 7085.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-27",
+"cash": 54250.0,
+"three_month": 54550.0,
+"stock": 6710.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-28",
+"cash": 53600.0,
+"three_month": 53625.0,
+"stock": 6410.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-29",
+"cash": 53990.0,
+"three_month": 54225.0,
+"stock": 6330.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-30",
+"cash": 54125.0,
+"three_month": 54300.0,
+"stock": 6195.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-07-31",
+"cash": 54660.0,
+"three_month": 55050.0,
+"stock": 6010.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-03",
+"cash": 55200.0,
+"three_month": 55550.0,
+"stock": 5960.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-04",
+"cash": 55700.0,
+"three_month": 55950.0,
+"stock": 5870.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-05",
+"cash": 56225.0,
+"three_month": 56450.0,
+"stock": 5850.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-06",
+"cash": 56500.0,
+"three_month": 56695.0,
+"stock": 5795.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-07",
+"cash": 56100.0,
+"three_month": 56300.0,
+"stock": 5690.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-10",
+"cash": 55900.0,
+"three_month": 56200.0,
+"stock": 5590.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-11",
+"cash": 55305.0,
+"three_month": 55850.0,
+"stock": 5640.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-12",
+"cash": 56050.0,
+"three_month": 56300.0,
+"stock": 5590.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-13",
+"cash": 56150.0,
+"three_month": 56300.0,
+"stock": 5535.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-14",
+"cash": 56075.0,
+"three_month": 56200.0,
+"stock": 5485.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-17",
+"cash": 56225.0,
+"three_month": 56500.0,
+"stock": 5320.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-18",
+"cash": 55550.0,
+"three_month": 55900.0,
+"stock": 5300.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-19",
+"cash": 54375.0,
+"three_month": 54755.0,
+"stock": 5560.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-20",
+"cash": 54850.0,
+"three_month": 54800.0,
+"stock": 5430.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-21",
+"cash": 55900.0,
+"three_month": 56350.0,
+"stock": 5385.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-24",
+"cash": 55900.0,
+"three_month": 56050.0,
+"stock": 5230.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-25",
+"cash": 55700.0,
+"three_month": 56000.0,
+"stock": 5155.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-26",
+"cash": 55300.0,
+"three_month": 55500.0,
+"stock": 5120.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-27",
+"cash": 54950.0,
+"three_month": 55195.0,
+"stock": 5590.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-08-28",
+"cash": 55125.0,
+"three_month": 55425.0,
+"stock": 5550.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-01",
+"cash": 54725.0,
+"three_month": 55100.0,
+"stock": 5525.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-02",
+"cash": 53950.0,
+"three_month": 54300.0,
+"stock": 5500.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-03",
+"cash": 54450.0,
+"three_month": 54685.0,
+"stock": 5445.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-04",
+"cash": 54525.0,
+"three_month": 54850.0,
+"stock": 5470.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-07",
+"cash": 55100.0,
+"three_month": 55300.0,
+"stock": 5415.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-08",
+"cash": 54900.0,
+"three_month": 55225.0,
+"stock": 5335.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-09",
+"cash": 55000.0,
+"three_month": 55150.0,
+"stock": 5260.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-10",
+"cash": 54750.0,
+"three_month": 54910.0,
+"stock": 5155.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-11",
+"cash": 53755.0,
+"three_month": 54000.0,
+"stock": 5200.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-14",
+"cash": 52200.0,
+"three_month": 52400.0,
+"stock": 5120.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-15",
+"cash": 51800.0,
+"three_month": 52000.0,
+"stock": 4890.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-16",
+"cash": 52310.0,
+"three_month": 52700.0,
+"stock": 4990.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-17",
+"cash": 53000.0,
+"three_month": 53090.0,
+"stock": 4965.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-18",
+"cash": 53600.0,
+"three_month": 53700.0,
+"stock": 4855.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-21",
+"cash": 53785.0,
+"three_month": 54045.0,
+"stock": 4780.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-22",
+"cash": 53745.0,
+"three_month": 54000.0,
+"stock": 4645.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-23",
+"cash": 54050.0,
+"three_month": 54250.0,
+"stock": 4675.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-24",
+"cash": 53875.0,
+"three_month": 54195.0,
+"stock": 4590.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-25",
+"cash": 54025.0,
+"three_month": 54200.0,
+"stock": 4590.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-28",
+"cash": 53750.0,
+"three_month": 53945.0,
+"stock": 4565.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-29",
+"cash": 53950.0,
+"three_month": 54075.0,
+"stock": 4455.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-09-30",
+"cash": 54075.0,
+"three_month": 54350.0,
+"stock": 4480.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-01",
+"cash": 54400.0,
+"three_month": 54500.0,
+"stock": 4475.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-02",
+"cash": 54355.0,
+"three_month": 54400.0,
+"stock": 4475.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-05",
+"cash": 54250.0,
+"three_month": 54325.0,
+"stock": 4430.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-06",
+"cash": 54275.0,
+"three_month": 54410.0,
+"stock": 4405.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-07",
+"cash": 54000.0,
+"three_month": 54150.0,
+"stock": 4325.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-08",
+"cash": 53050.0,
+"three_month": 53050.0,
+"stock": 4310.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-09",
+"cash": 52900.0,
+"three_month": 53050.0,
+"stock": 4265.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-12",
+"cash": 53500.0,
+"three_month": 53600.0,
+"stock": 4250.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-13",
+"cash": 53000.0,
+"three_month": 52955.0,
+"stock": 4180.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-14",
+"cash": 51100.0,
+"three_month": 50950.0,
+"stock": 4215.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-15",
+"cash": 50100.0,
+"three_month": 50000.0,
+"stock": 4205.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-16",
+"cash": 50700.0,
+"three_month": 50400.0,
+"stock": 4110.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-19",
+"cash": 51045.0,
+"three_month": 50755.0,
+"stock": 4060.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-20",
+"cash": 51200.0,
+"three_month": 51000.0,
+"stock": 4035.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-21",
+"cash": 51550.0,
+"three_month": 51275.0,
+"stock": 4255.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-22",
+"cash": 50150.0,
+"three_month": 50150.0,
+"stock": 4095.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-23",
+"cash": 50855.0,
+"three_month": 50550.0,
+"stock": 4045.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-26",
+"cash": 50925.0,
+"three_month": 50810.0,
+"stock": 4000.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-27",
+"cash": 51300.0,
+"three_month": 51260.0,
+"stock": 4000.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-28",
+"cash": 51700.0,
+"three_month": 51350.0,
+"stock": 4035.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-29",
+"cash": 50400.0,
+"three_month": 50475.0,
+"stock": 4020.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-10-30",
+"cash": 48795.0,
+"three_month": 48700.0,
+"stock": 4030.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-02",
+"cash": 49520.0,
+"three_month": 49350.0,
+"stock": 4030.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-03",
+"cash": 47905.0,
+"three_month": 47905.0,
+"stock": 3970.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-04",
+"cash": 48125.0,
+"three_month": 47825.0,
+"stock": 3940.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-05",
+"cash": 48100.0,
+"three_month": 47825.0,
+"stock": 3940.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-06",
+"cash": 46325.0,
+"three_month": 46275.0,
+"stock": 3885.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-09",
+"cash": 46350.0,
+"three_month": 46200.0,
+"stock": 3845.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-10",
+"cash": 46345.0,
+"three_month": 46315.0,
+"stock": 3840.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-11",
+"cash": 47200.0,
+"three_month": 46900.0,
+"stock": 3790.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-12",
+"cash": 46650.0,
+"three_month": 46260.0,
+"stock": 3790.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-13",
+"cash": 48295.0,
+"three_month": 47505.0,
+"stock": 3740.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-16",
+"cash": 46895.0,
+"three_month": 46150.0,
+"stock": 3575.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-17",
+"cash": 46650.0,
+"three_month": 46350.0,
+"stock": 3600.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-18",
+"cash": 42050.0,
+"three_month": 41805.0,
+"stock": 3750.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-19",
+"cash": 42200.0,
+"three_month": 41860.0,
+"stock": 3705.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-20",
+"cash": 41160.0,
+"three_month": 40800.0,
+"stock": 3720.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-23",
+"cash": 41250.0,
+"three_month": 40900.0,
+"stock": 3670.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-24",
+"cash": 40825.0,
+"three_month": 40900.0,
+"stock": 3725.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-25",
+"cash": 38200.0,
+"three_month": 38050.0,
+"stock": 3805.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-26",
+"cash": 38425.0,
+"three_month": 38100.0,
+"stock": 3675.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-27",
+"cash": 40275.0,
+"three_month": 40200.0,
+"stock": 3680.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-11-30",
+"cash": 40525.0,
+"three_month": 40000.0,
+"stock": 3625.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-12-01",
+"cash": 41050.0,
+"three_month": 40900.0,
+"stock": 3465.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-12-02",
+"cash": 41900.0,
+"three_month": 41900.0,
+"stock": 3475.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-12-03",
+"cash": 43000.0,
+"three_month": 42700.0,
+"stock": 3485.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-12-04",
+"cash": 41700.0,
+"three_month": 41050.0,
+"stock": 3455.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-12-07",
+"cash": 41100.0,
+"three_month": 40950.0,
+"stock": 3405.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-12-08",
+"cash": 42200.0,
+"three_month": 42000.0,
+"stock": 3405.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-12-09",
+"cash": 42010.0,
+"three_month": 42000.0,
+"stock": 3440.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-12-10",
+"cash": 42125.0,
+"three_month": 41950.0,
+"stock": 3460.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-12-11",
+"cash": 41400.0,
+"three_month": 41125.0,
+"stock": 3480.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-12-14",
+"cash": 40995.0,
+"three_month": 40555.0,
+"stock": 3305.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-12-15",
+"cash": 40250.0,
+"three_month": 40225.0,
+"stock": 3200.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-12-16",
+"cash": 40605.0,
+"three_month": 40510.0,
+"stock": 3360.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-12-17",
+"cash": 41290.0,
+"three_month": 41250.0,
+"stock": 3345.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-12-18",
+"cash": 41150.0,
+"three_month": 41225.0,
+"stock": 3390.0,
+"tags": "tin"
+}
+]

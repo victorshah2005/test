@@ -1,0 +1,642 @@
+[
+{
+"scenario": "Dollar +5%",
+"metal": "Aluminum",
+"impact_pct": -6.6,
+"horizon": 1,
+"tags": "aluminium",
+"key": "Dollar +5%|Aluminum|1"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Aluminum",
+"impact_pct": -9.44,
+"horizon": 3,
+"tags": "aluminium",
+"key": "Dollar +5%|Aluminum|3"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Aluminum",
+"impact_pct": -9.94,
+"horizon": 6,
+"tags": "aluminium",
+"key": "Dollar +5%|Aluminum|6"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Aluminum",
+"impact_pct": -9.96,
+"horizon": 12,
+"tags": "aluminium",
+"key": "Dollar +5%|Aluminum|12"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Iron ore",
+"impact_pct": -7.26,
+"horizon": 1,
+"tags": "iron",
+"key": "Dollar +5%|Iron ore|1"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Iron ore",
+"impact_pct": -12.65,
+"horizon": 3,
+"tags": "iron",
+"key": "Dollar +5%|Iron ore|3"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Iron ore",
+"impact_pct": -13.15,
+"horizon": 6,
+"tags": "iron",
+"key": "Dollar +5%|Iron ore|6"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Iron ore",
+"impact_pct": -13.17,
+"horizon": 12,
+"tags": "iron",
+"key": "Dollar +5%|Iron ore|12"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Copper",
+"impact_pct": -9.15,
+"horizon": 1,
+"tags": "copper",
+"key": "Dollar +5%|Copper|1"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Copper",
+"impact_pct": -13.51,
+"horizon": 3,
+"tags": "copper",
+"key": "Dollar +5%|Copper|3"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Copper",
+"impact_pct": -14.19,
+"horizon": 6,
+"tags": "copper",
+"key": "Dollar +5%|Copper|6"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Copper",
+"impact_pct": -14.22,
+"horizon": 12,
+"tags": "copper",
+"key": "Dollar +5%|Copper|12"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Lead",
+"impact_pct": -7.5,
+"horizon": 1,
+"tags": "lead",
+"key": "Dollar +5%|Lead|1"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Lead",
+"impact_pct": -9.92,
+"horizon": 3,
+"tags": "lead",
+"key": "Dollar +5%|Lead|3"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Lead",
+"impact_pct": -10.16,
+"horizon": 6,
+"tags": "lead",
+"key": "Dollar +5%|Lead|6"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Lead",
+"impact_pct": -10.16,
+"horizon": 12,
+"tags": "lead",
+"key": "Dollar +5%|Lead|12"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Tin",
+"impact_pct": -9.32,
+"horizon": 1,
+"tags": "tin",
+"key": "Dollar +5%|Tin|1"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Tin",
+"impact_pct": -13.76,
+"horizon": 3,
+"tags": "tin",
+"key": "Dollar +5%|Tin|3"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Tin",
+"impact_pct": -14.67,
+"horizon": 6,
+"tags": "tin",
+"key": "Dollar +5%|Tin|6"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Tin",
+"impact_pct": -14.72,
+"horizon": 12,
+"tags": "tin",
+"key": "Dollar +5%|Tin|12"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Nickel",
+"impact_pct": -9.92,
+"horizon": 1,
+"tags": "nickel",
+"key": "Dollar +5%|Nickel|1"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Nickel",
+"impact_pct": -13.95,
+"horizon": 3,
+"tags": "nickel",
+"key": "Dollar +5%|Nickel|3"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Nickel",
+"impact_pct": -14.37,
+"horizon": 6,
+"tags": "nickel",
+"key": "Dollar +5%|Nickel|6"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Nickel",
+"impact_pct": -14.38,
+"horizon": 12,
+"tags": "nickel",
+"key": "Dollar +5%|Nickel|12"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Zinc",
+"impact_pct": -8.52,
+"horizon": 1,
+"tags": "zinc",
+"key": "Dollar +5%|Zinc|1"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Zinc",
+"impact_pct": -11.15,
+"horizon": 3,
+"tags": "zinc",
+"key": "Dollar +5%|Zinc|3"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Zinc",
+"impact_pct": -11.51,
+"horizon": 6,
+"tags": "zinc",
+"key": "Dollar +5%|Zinc|6"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Zinc",
+"impact_pct": -11.53,
+"horizon": 12,
+"tags": "zinc",
+"key": "Dollar +5%|Zinc|12"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Gold",
+"impact_pct": -5.43,
+"horizon": 1,
+"tags": "gold",
+"key": "Dollar +5%|Gold|1"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Gold",
+"impact_pct": -6.47,
+"horizon": 3,
+"tags": "gold",
+"key": "Dollar +5%|Gold|3"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Gold",
+"impact_pct": -6.37,
+"horizon": 6,
+"tags": "gold",
+"key": "Dollar +5%|Gold|6"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Gold",
+"impact_pct": -6.37,
+"horizon": 12,
+"tags": "gold",
+"key": "Dollar +5%|Gold|12"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Platinum",
+"impact_pct": -8.42,
+"horizon": 1,
+"tags": "platinum",
+"key": "Dollar +5%|Platinum|1"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Platinum",
+"impact_pct": -11.29,
+"horizon": 3,
+"tags": "platinum",
+"key": "Dollar +5%|Platinum|3"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Platinum",
+"impact_pct": -11.35,
+"horizon": 6,
+"tags": "platinum",
+"key": "Dollar +5%|Platinum|6"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Platinum",
+"impact_pct": -11.35,
+"horizon": 12,
+"tags": "platinum",
+"key": "Dollar +5%|Platinum|12"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Silver",
+"impact_pct": -9.97,
+"horizon": 1,
+"tags": "silver",
+"key": "Dollar +5%|Silver|1"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Silver",
+"impact_pct": -12.35,
+"horizon": 3,
+"tags": "silver",
+"key": "Dollar +5%|Silver|3"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Silver",
+"impact_pct": -12.28,
+"horizon": 6,
+"tags": "silver",
+"key": "Dollar +5%|Silver|6"
+},
+{
+"scenario": "Dollar +5%",
+"metal": "Silver",
+"impact_pct": -12.28,
+"horizon": 12,
+"tags": "silver",
+"key": "Dollar +5%|Silver|12"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Aluminum",
+"impact_pct": -4.17,
+"horizon": 1,
+"tags": "aluminium",
+"key": "Brent -20%|Aluminum|1"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Aluminum",
+"impact_pct": -5.8,
+"horizon": 3,
+"tags": "aluminium",
+"key": "Brent -20%|Aluminum|3"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Aluminum",
+"impact_pct": -5.99,
+"horizon": 6,
+"tags": "aluminium",
+"key": "Brent -20%|Aluminum|6"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Aluminum",
+"impact_pct": -5.99,
+"horizon": 12,
+"tags": "aluminium",
+"key": "Brent -20%|Aluminum|12"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Iron ore",
+"impact_pct": -3.54,
+"horizon": 1,
+"tags": "iron",
+"key": "Brent -20%|Iron ore|1"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Iron ore",
+"impact_pct": -5.59,
+"horizon": 3,
+"tags": "iron",
+"key": "Brent -20%|Iron ore|3"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Iron ore",
+"impact_pct": -5.77,
+"horizon": 6,
+"tags": "iron",
+"key": "Brent -20%|Iron ore|6"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Iron ore",
+"impact_pct": -5.77,
+"horizon": 12,
+"tags": "iron",
+"key": "Brent -20%|Iron ore|12"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Copper",
+"impact_pct": -4.63,
+"horizon": 1,
+"tags": "copper",
+"key": "Brent -20%|Copper|1"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Copper",
+"impact_pct": -6.94,
+"horizon": 3,
+"tags": "copper",
+"key": "Brent -20%|Copper|3"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Copper",
+"impact_pct": -7.21,
+"horizon": 6,
+"tags": "copper",
+"key": "Brent -20%|Copper|6"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Copper",
+"impact_pct": -7.22,
+"horizon": 12,
+"tags": "copper",
+"key": "Brent -20%|Copper|12"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Lead",
+"impact_pct": -2.94,
+"horizon": 1,
+"tags": "lead",
+"key": "Brent -20%|Lead|1"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Lead",
+"impact_pct": -3.91,
+"horizon": 3,
+"tags": "lead",
+"key": "Brent -20%|Lead|3"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Lead",
+"impact_pct": -3.99,
+"horizon": 6,
+"tags": "lead",
+"key": "Brent -20%|Lead|6"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Lead",
+"impact_pct": -3.99,
+"horizon": 12,
+"tags": "lead",
+"key": "Brent -20%|Lead|12"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Tin",
+"impact_pct": -3.47,
+"horizon": 1,
+"tags": "tin",
+"key": "Brent -20%|Tin|1"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Tin",
+"impact_pct": -5.37,
+"horizon": 3,
+"tags": "tin",
+"key": "Brent -20%|Tin|3"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Tin",
+"impact_pct": -5.73,
+"horizon": 6,
+"tags": "tin",
+"key": "Brent -20%|Tin|6"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Tin",
+"impact_pct": -5.75,
+"horizon": 12,
+"tags": "tin",
+"key": "Brent -20%|Tin|12"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Nickel",
+"impact_pct": -5.14,
+"horizon": 1,
+"tags": "nickel",
+"key": "Brent -20%|Nickel|1"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Nickel",
+"impact_pct": -6.94,
+"horizon": 3,
+"tags": "nickel",
+"key": "Brent -20%|Nickel|3"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Nickel",
+"impact_pct": -7.12,
+"horizon": 6,
+"tags": "nickel",
+"key": "Brent -20%|Nickel|6"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Nickel",
+"impact_pct": -7.12,
+"horizon": 12,
+"tags": "nickel",
+"key": "Brent -20%|Nickel|12"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Zinc",
+"impact_pct": -3.58,
+"horizon": 1,
+"tags": "zinc",
+"key": "Brent -20%|Zinc|1"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Zinc",
+"impact_pct": -4.72,
+"horizon": 3,
+"tags": "zinc",
+"key": "Brent -20%|Zinc|3"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Zinc",
+"impact_pct": -4.89,
+"horizon": 6,
+"tags": "zinc",
+"key": "Brent -20%|Zinc|6"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Zinc",
+"impact_pct": -4.9,
+"horizon": 12,
+"tags": "zinc",
+"key": "Brent -20%|Zinc|12"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Gold",
+"impact_pct": -0.75,
+"horizon": 1,
+"tags": "gold",
+"key": "Brent -20%|Gold|1"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Gold",
+"impact_pct": -0.84,
+"horizon": 3,
+"tags": "gold",
+"key": "Brent -20%|Gold|3"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Gold",
+"impact_pct": -0.79,
+"horizon": 6,
+"tags": "gold",
+"key": "Brent -20%|Gold|6"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Gold",
+"impact_pct": -0.79,
+"horizon": 12,
+"tags": "gold",
+"key": "Brent -20%|Gold|12"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Platinum",
+"impact_pct": -4.35,
+"horizon": 1,
+"tags": "platinum",
+"key": "Brent -20%|Platinum|1"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Platinum",
+"impact_pct": -5.48,
+"horizon": 3,
+"tags": "platinum",
+"key": "Brent -20%|Platinum|3"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Platinum",
+"impact_pct": -5.47,
+"horizon": 6,
+"tags": "platinum",
+"key": "Brent -20%|Platinum|6"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Platinum",
+"impact_pct": -5.47,
+"horizon": 12,
+"tags": "platinum",
+"key": "Brent -20%|Platinum|12"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Silver",
+"impact_pct": -3.46,
+"horizon": 1,
+"tags": "silver",
+"key": "Brent -20%|Silver|1"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Silver",
+"impact_pct": -4.4,
+"horizon": 3,
+"tags": "silver",
+"key": "Brent -20%|Silver|3"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Silver",
+"impact_pct": -4.35,
+"horizon": 6,
+"tags": "silver",
+"key": "Brent -20%|Silver|6"
+},
+{
+"scenario": "Brent -20%",
+"metal": "Silver",
+"impact_pct": -4.35,
+"horizon": 12,
+"tags": "silver",
+"key": "Brent -20%|Silver|12"
+}
+]

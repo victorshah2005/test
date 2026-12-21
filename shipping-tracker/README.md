@@ -11,7 +11,8 @@ shipping-tracker/
   index.html       built single-file page (published; do not edit by hand)
   src/page.html    page markup, styles and UI script
   src/shim.js      small stand-in for the Claude dashboard runtime (dash.data, dash.draw, watchlist in localStorage)
-  src/data/*.json  the datasets: chokepoints, areas, ports, vessels, markets, stocks, flows, news
+  src/data/*.json  the datasets: chokepoints, areas, ports, vessels, markets, stocks, flows, news (edited by hand), fcst, scen, lme (generated)
+  scripts/forecast_to_tracker.py  builds fcst, scen and lme from ../metals-forecast/
   src/d3.min.js    d3 v7, inlined so the page works offline
   build.sh         inlines everything into index.html
 ```
@@ -25,6 +26,6 @@ shipping-tracker/
 
 To refresh the numbers, edit the JSON files in `src/data/` and rebuild. The watchlist is saved in your own browser only.
 
-## Not included yet
+## Forecast and LME data
 
-The LME daily price cards and the Forecast tab's price ranges and what-if table (datasets `lme`, `fcst`, `scen`) show a dash here, because their data files are large and are produced by a separate forecasting job (the `metals-forecast` code in the Claude project). Drop `lme.json`, `fcst.json` and `scen.json` into `src/data/` and rebuild to switch them on.
+`src/data/fcst.json`, `scen.json` and `lme.json` are generated from `../metals-forecast/` by `scripts/forecast_to_tracker.py` (forecast ranges, the dollar and Brent what-if table, and the last 130 trading days of LME cash, 3-month and stock). After a forecast refresh run `python3 -I scripts/forecast_to_tracker.py && ./build.sh`. See [metals-forecast](../metals-forecast/).

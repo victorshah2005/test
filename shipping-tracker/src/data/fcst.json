@@ -22,6 +22,7 @@
 "p_up10": 0.0,
 "p_down10": 0.0,
 "high_vol_regime_prob": 0.14,
+"unit": "$/t",
 "horizon": 1,
 "tags": "aluminium"
 },
@@ -48,6 +49,7 @@
 "p_up10": 0.018,
 "p_down10": 0.299,
 "high_vol_regime_prob": 0.14,
+"unit": "$/t",
 "horizon": 3,
 "tags": "aluminium"
 },
@@ -74,6 +76,7 @@
 "p_up10": 0.093,
 "p_down10": 0.391,
 "high_vol_regime_prob": 0.14,
+"unit": "$/t",
 "horizon": 6,
 "tags": "aluminium"
 },
@@ -100,6 +103,7 @@
 "p_up10": 0.097,
 "p_down10": 0.458,
 "high_vol_regime_prob": 0.14,
+"unit": "$/t",
 "horizon": 12,
 "tags": "aluminium"
 },
@@ -126,6 +130,7 @@
 "p_up10": 0.0,
 "p_down10": 0.0,
 "high_vol_regime_prob": 0.08,
+"unit": "$/dmt",
 "horizon": 1,
 "tags": "iron"
 },
@@ -152,6 +157,7 @@
 "p_up10": 0.146,
 "p_down10": 0.207,
 "high_vol_regime_prob": 0.08,
+"unit": "$/dmt",
 "horizon": 3,
 "tags": "iron"
 },
@@ -178,6 +184,7 @@
 "p_up10": 0.242,
 "p_down10": 0.28,
 "high_vol_regime_prob": 0.08,
+"unit": "$/dmt",
 "horizon": 6,
 "tags": "iron"
 },
@@ -204,6 +211,7 @@
 "p_up10": 0.206,
 "p_down10": 0.303,
 "high_vol_regime_prob": 0.08,
+"unit": "$/dmt",
 "horizon": 12,
 "tags": "iron"
 },
@@ -230,6 +238,7 @@
 "p_up10": 0.0,
 "p_down10": 0.335,
 "high_vol_regime_prob": 0.17,
+"unit": "$/t",
 "horizon": 1,
 "tags": "copper"
 },
@@ -256,6 +265,7 @@
 "p_up10": 0.0,
 "p_down10": 0.567,
 "high_vol_regime_prob": 0.17,
+"unit": "$/t",
 "horizon": 3,
 "tags": "copper"
 },
@@ -282,6 +292,7 @@
 "p_up10": 0.031,
 "p_down10": 0.578,
 "high_vol_regime_prob": 0.17,
+"unit": "$/t",
 "horizon": 6,
 "tags": "copper"
 },
@@ -308,6 +319,7 @@
 "p_up10": 0.039,
 "p_down10": 0.606,
 "high_vol_regime_prob": 0.17,
+"unit": "$/t",
 "horizon": 12,
 "tags": "copper"
 },
@@ -334,6 +346,7 @@
 "p_up10": 0.0,
 "p_down10": 0.0,
 "high_vol_regime_prob": 0.01,
+"unit": "$/t",
 "horizon": 1,
 "tags": "lead"
 },
@@ -360,6 +373,7 @@
 "p_up10": 0.006,
 "p_down10": 0.03,
 "high_vol_regime_prob": 0.01,
+"unit": "$/t",
 "horizon": 3,
 "tags": "lead"
 },
@@ -386,6 +400,7 @@
 "p_up10": 0.031,
 "p_down10": 0.087,
 "high_vol_regime_prob": 0.01,
+"unit": "$/t",
 "horizon": 6,
 "tags": "lead"
 },
@@ -412,6 +427,7 @@
 "p_up10": 0.084,
 "p_down10": 0.116,
 "high_vol_regime_prob": 0.01,
+"unit": "$/t",
 "horizon": 12,
 "tags": "lead"
 },
@@ -438,6 +454,7 @@
 "p_up10": 0.0,
 "p_down10": 0.014,
 "high_vol_regime_prob": 1.0,
+"unit": "$/t",
 "horizon": 1,
 "tags": "tin"
 },
@@ -464,6 +481,7 @@
 "p_up10": 0.067,
 "p_down10": 0.433,
 "high_vol_regime_prob": 1.0,
+"unit": "$/t",
 "horizon": 3,
 "tags": "tin"
 },
@@ -490,6 +508,7 @@
 "p_up10": 0.143,
 "p_down10": 0.478,
 "high_vol_regime_prob": 1.0,
+"unit": "$/t",
 "horizon": 6,
 "tags": "tin"
 },
@@ -516,6 +535,7 @@
 "p_up10": 0.252,
 "p_down10": 0.497,
 "high_vol_regime_prob": 1.0,
+"unit": "$/t",
 "horizon": 12,
 "tags": "tin"
 },
@@ -542,6 +562,7 @@
 "p_up10": 0.0,
 "p_down10": 0.005,
 "high_vol_regime_prob": 0.02,
+"unit": "$/t",
 "horizon": 1,
 "tags": "nickel"
 },
@@ -568,6 +589,7 @@
 "p_up10": 0.055,
 "p_down10": 0.348,
 "high_vol_regime_prob": 0.02,
+"unit": "$/t",
 "horizon": 3,
 "tags": "nickel"
 },
@@ -594,6 +616,7 @@
 "p_up10": 0.13,
 "p_down10": 0.404,
 "high_vol_regime_prob": 0.02,
+"unit": "$/t",
 "horizon": 6,
 "tags": "nickel"
 },
@@ -620,6 +643,7 @@
 "p_up10": 0.155,
 "p_down10": 0.452,
 "high_vol_regime_prob": 0.02,
+"unit": "$/t",
 "horizon": 12,
 "tags": "nickel"
 },
@@ -646,6 +670,7 @@
 "p_up10": 0.0,
 "p_down10": 0.0,
 "high_vol_regime_prob": 0.02,
+"unit": "$/t",
 "horizon": 1,
 "tags": "zinc"
 },
@@ -672,6 +697,7 @@
 "p_up10": 0.0,
 "p_down10": 0.341,
 "high_vol_regime_prob": 0.02,
+"unit": "$/t",
 "horizon": 3,
 "tags": "zinc"
 },
@@ -698,6 +724,7 @@
 "p_up10": 0.019,
 "p_down10": 0.404,
 "high_vol_regime_prob": 0.02,
+"unit": "$/t",
 "horizon": 6,
 "tags": "zinc"
 },
@@ -724,6 +751,7 @@
 "p_up10": 0.077,
 "p_down10": 0.465,
 "high_vol_regime_prob": 0.02,
+"unit": "$/t",
 "horizon": 12,
 "tags": "zinc"
 },
@@ -750,6 +778,7 @@
 "p_up10": 0.0,
 "p_down10": 0.0,
 "high_vol_regime_prob": 1.0,
+"unit": "$/oz",
 "horizon": 1,
 "tags": "gold"
 },
@@ -776,6 +805,7 @@
 "p_up10": 0.09,
 "p_down10": 0.278,
 "high_vol_regime_prob": 1.0,
+"unit": "$/oz",
 "horizon": 3,
 "tags": "gold"
 },
@@ -802,6 +832,7 @@
 "p_up10": 0.172,
 "p_down10": 0.33,
 "high_vol_regime_prob": 1.0,
+"unit": "$/oz",
 "horizon": 6,
 "tags": "gold"
 },
@@ -828,6 +859,7 @@
 "p_up10": 0.335,
 "p_down10": 0.399,
 "high_vol_regime_prob": 1.0,
+"unit": "$/oz",
 "horizon": 12,
 "tags": "gold"
 },
@@ -854,6 +886,7 @@
 "p_up10": 0.0,
 "p_down10": 0.066,
 "high_vol_regime_prob": 0.97,
+"unit": "$/oz",
 "horizon": 1,
 "tags": "platinum"
 },
@@ -880,6 +913,7 @@
 "p_up10": 0.142,
 "p_down10": 0.439,
 "high_vol_regime_prob": 0.97,
+"unit": "$/oz",
 "horizon": 3,
 "tags": "platinum"
 },
@@ -906,6 +940,7 @@
 "p_up10": 0.196,
 "p_down10": 0.445,
 "high_vol_regime_prob": 0.97,
+"unit": "$/oz",
 "horizon": 6,
 "tags": "platinum"
 },
@@ -932,6 +967,7 @@
 "p_up10": 0.261,
 "p_down10": 0.458,
 "high_vol_regime_prob": 0.97,
+"unit": "$/oz",
 "horizon": 12,
 "tags": "platinum"
 },
@@ -958,6 +994,7 @@
 "p_up10": 0.0,
 "p_down10": 0.251,
 "high_vol_regime_prob": 1.0,
+"unit": "$/oz",
 "horizon": 1,
 "tags": "silver"
 },
@@ -984,6 +1021,7 @@
 "p_up10": 0.175,
 "p_down10": 0.528,
 "high_vol_regime_prob": 1.0,
+"unit": "$/oz",
 "horizon": 3,
 "tags": "silver"
 },
@@ -1010,6 +1048,7 @@
 "p_up10": 0.263,
 "p_down10": 0.507,
 "high_vol_regime_prob": 1.0,
+"unit": "$/oz",
 "horizon": 6,
 "tags": "silver"
 },
@@ -1036,6 +1075,7 @@
 "p_up10": 0.369,
 "p_down10": 0.502,
 "high_vol_regime_prob": 1.0,
+"unit": "$/oz",
 "horizon": 12,
 "tags": "silver"
 },
@@ -1062,6 +1102,7 @@
 "p_up10": 0.0,
 "p_down10": 0.0,
 "high_vol_regime_prob": null,
+"unit": "$/short ton",
 "horizon": 1,
 "tags": "steel"
 },
@@ -1088,6 +1129,7 @@
 "p_up10": 0.32,
 "p_down10": 0.103,
 "high_vol_regime_prob": null,
+"unit": "$/short ton",
 "horizon": 3,
 "tags": "steel"
 },
@@ -1114,6 +1156,7 @@
 "p_up10": 0.355,
 "p_down10": 0.245,
 "high_vol_regime_prob": null,
+"unit": "$/short ton",
 "horizon": 6,
 "tags": "steel"
 },
@@ -1140,6 +1183,7 @@
 "p_up10": 0.397,
 "p_down10": 0.289,
 "high_vol_regime_prob": null,
+"unit": "$/short ton",
 "horizon": 12,
 "tags": "steel"
 }

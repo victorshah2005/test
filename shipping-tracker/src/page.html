@@ -44,10 +44,12 @@
 .mt .map svg{display:block;width:100%;height:auto}
 .mt .muted{color:var(--mu)}
 .mt .legend{display:flex;flex-wrap:wrap;gap:4px 0}.mt .legend span{margin-right:12px;white-space:nowrap}
-@media (max-width:600px){.mt table{min-width:0}.mt thead{display:none}.mt table,.mt tbody,.mt tr,.mt td{display:block}
-.mt tr{border:1px solid var(--ln);background:var(--pn);margin:0 0 8px;padding:4px 8px}
-.mt td{display:flex;justify-content:space-between;gap:12px;padding:2px 0;border:0;text-align:right}
-.mt td::before{content:attr(data-label);color:var(--mu);text-align:left;flex:none}}
+@media (max-width:600px){.mt table{min-width:0}.mt thead{display:block}.mt thead tr{display:flex;flex-wrap:wrap;gap:4px;border:0;background:none;padding:0;margin:0 0 8px}.mt th{display:block;border:1px solid var(--ln);padding:8px 10px;font-size:11px}.mt table,.mt tbody,.mt tr,.mt td{display:block}
+.mt tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;border:1px solid var(--ln);background:var(--pn);margin:0 0 8px;padding:6px 8px}
+.mt tbody td{display:block;padding:0;border:0;text-align:left;min-width:0;overflow-wrap:anywhere}
+.mt tbody td.n{text-align:left}
+.mt tbody td:last-child:nth-child(odd){grid-column:1/-1}
+.mt tbody td::before{content:attr(data-label);display:block;color:var(--mu);font-size:10px;text-transform:uppercase}}
 @media (pointer:coarse){.mt .chip,.mt .nav button.tab,.mt .dash-select{padding:9px 12px;min-height:40px}}
 .mt .btn{background:var(--pn);color:var(--am);border:1px solid var(--am);padding:4px 10px;font:inherit}
 @media print{.mt .tape .in{animation:none}.mt .nav,.mt .ctl{display:none}}
@@ -220,7 +222,7 @@ function table(el,id,tbl,cols,nums,cls){
   if(!r.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=cols.length;td.textContent='No rows match the filters.';td.className='muted';tr.appendChild(td);el.replaceChildren(tr);return}
   el.replaceChildren(...r.map(o=>{const tr=document.createElement('tr');
     cols.forEach(c=>{const td=document.createElement('td');const v=o[c];
-      td.textContent=(c==='sog'&&typeof v==='number'&&v>30)?'n/a (bad AIS reading)':nums.includes(c)&&typeof v==='number'?fmt(v):String(v??'');
+      td.textContent=(c==='sog'&&(v==null||(typeof v==='number'&&v>30)))?'n/a':nums.includes(c)&&typeof v==='number'?fmt(v):String(v??'');
       if(nums.includes(c))td.className='n';
       if(cls&&cls[c])td.classList.add(o[cls[c]]);
       tr.appendChild(td)});return tr}));
@@ -339,7 +341,7 @@ dash.draw('kpis',el=>{
    ['COMEX copper',d3.format('.3s')(f(st,'exchange','COMEX').tonnes)+' t','as of '+f(st,'exchange','COMEX').asof],
    ['Iron ore 62%','$'+f(mk,'symbol','IODEX').display,f(mk,'symbol','IODEX').change+', as of '+f(mk,'symbol','IODEX').asof],
    ['Capesize 5TC','$'+f(mk,'symbol','C5TC').display+'/d',f(mk,'symbol','C5TC').change+', as of '+f(mk,'symbol','C5TC').asof],
-   ['Guinea bauxite loadings',f(fw,'commodity','Bauxite').value+' Mt','Jan-Nov, '+f(fw,'commodity','Bauxite').trend],
+   ['Guinea bauxite exports',f(fw,'commodity','Bauxite').value+' Mt','Jan-Jun 2026, '+f(fw,'commodity','Bauxite').trend.split(' (')[0]],
    ['China steel exports',f(fw,'commodity','Steel (finished)').value+' Mt','Nov, '+f(fw,'commodity','Steel (finished)').trend]];
   el.replaceChildren(...items.map(([l,v,s])=>{const d=document.createElement('div');d.className='kpi';
     const a=document.createElement('div');a.className='l';a.textContent=l;

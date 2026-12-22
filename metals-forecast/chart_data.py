@@ -72,6 +72,9 @@ for m in UNIT:
                            [{"target_month": f["target_month"], "kind": f["kind"], "point": f["point"], "lo80": f["lo80"], "hi80": f["hi80"],
                              "lo95": f["lo95"], "hi95": f["hi95"]} for f in sorted(fc, key=lambda f: f["target_month"])]
         rec["latest_price"] = {"price": fc[0]["spot"], "date": fc[0]["spot_date"]}
+    f0 = [f for f in fj["forecasts"] if f["metal"] == m]
+    if f0 and "vol_level" in f0[0]:
+        rec["volatility"] = {k: f0[0][k] for k in ["vol_annual_pct", "vol_median_since_2010_pct", "vol_percentile_since_2010", "vol_level"]}
     bt = {}
     if os.path.exists(f"{D}/horizons_backtest.csv"):
         HB = pd.read_csv(f"{D}/horizons_backtest.csv")

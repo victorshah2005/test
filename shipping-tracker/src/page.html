@@ -43,7 +43,8 @@
 .mt .map{background:#05080c;border:1px solid var(--ln);min-height:240px}
 .mt .map svg{display:block;width:100%;height:auto}
 .mt .muted{color:var(--mu)}
-.mt .legend span{margin-right:12px}
+.mt .legend{display:flex;flex-wrap:wrap;gap:4px 0}.mt .legend span{margin-right:12px;white-space:nowrap}
+@media (pointer:coarse){.mt .chip,.mt .nav button.tab,.mt .dash-select{padding:9px 12px;min-height:40px}}
 .mt .btn{background:var(--pn);color:var(--am);border:1px solid var(--am);padding:4px 10px;font:inherit}
 @media print{.mt .tape .in{animation:none}.mt .nav,.mt .ctl{display:none}}
 </style>
@@ -68,6 +69,7 @@
 
 <section class="pane" data-pane="overview" role="tabpanel">
 <h2 id="sec-dash">Dashboard</h2>
+<p class="muted pad">Start here: the chokepoint board shows where shipping is disrupted (L3 severe, L2 elevated, L1 watch). Use the tabs above for the map and ships, markets, trends and price forecasts. Ship counts are a 6-hourly snapshot, not live.</p>
 <div class="pad"><div class="kpis" data-draw="kpis" data-source="chokepoints stocks markets flows">—</div></div>
 <div class="pad two">
  <div><div class="muted">CHOKEPOINT RISK BOARD</div><div data-draw="risk" data-source="chokepoints" data-field="level">—</div></div>
@@ -89,7 +91,7 @@
 </div>
 
 <h2 id="sec-ships">Ships snapshot (AIS, refreshed every 6 hours; each row shows its own time)</h2>
-<div class="pad"><p class="muted">Positions come from the Open Waters AIS network, not a live feed in this page. Ask me to refresh. Counts are vessels heard in the last 30 minutes in each box.</p>
+<div class="pad"><p class="muted">Positions come from the Open Waters AIS network, not a live feed. Positions refresh every 6 hours and each row shows its own time. Counts are vessels heard in the last 30 minutes in each box.</p>
 <div class="sc"><table data-tbl="areas" data-source="areas" data-row-key="area"><thead><tr><th data-sort="area" data-field="area" tabindex="0">AREA</th><th data-sort="count" data-field="count" tabindex="0">SHIPS HEARD</th><th data-sort="note" data-field="note" tabindex="0">NOTE</th></tr></thead><tbody data-draw="areatable"></tbody></table></div>
 <div class="sc" style="margin-top:8px"><table data-tbl="ships" data-source="vessels" data-row-key="mmsi"><thead><tr><th data-sort="name" data-field="name" tabindex="0">VESSEL</th><th data-sort="area" data-field="area" tabindex="0">AREA</th><th data-sort="type" data-field="type" tabindex="0">TYPE</th><th data-sort="status" data-field="status" tabindex="0">STATUS</th><th data-sort="sog" data-field="sog" tabindex="0">KN</th><th data-sort="dest" data-field="dest" tabindex="0">DEST</th><th data-sort="flag" data-field="flag" tabindex="0">FLAG</th><th data-sort="mmsi" data-field="mmsi" tabindex="0">MMSI</th></tr></thead><tbody data-draw="shiptable"></tbody></table></div>
 <p class="muted">Credit: Open Waters AIS (openwaters.io/ais), AISHub (aishub.net), aisstream.io. A supplement to onboard AIS, not for navigation.</p></div>
@@ -100,6 +102,7 @@
 </section>
 <section class="pane" data-pane="markets" role="tabpanel" hidden>
 <h2 id="sec-mkts">Markets and freight</h2>
+<p class="muted pad">Terms: TC = treatment charge (what miners pay smelters); Capesize 5TC = a bulk-ship freight rate in $/day; BDI = Baltic Dry Index (freight); y/y = against the same month last year; stocks are tonnes in exchange warehouses.</p>
 <div class="pad sc"><table data-tbl="markets" data-source="markets" data-row-key="symbol"><thead><tr>
 <th data-sort="symbol" data-field="symbol" tabindex="0">SYMBOL</th><th data-sort="name" data-field="name" tabindex="0">NAME</th><th data-sort="display" data-field="display" tabindex="0">LAST</th><th data-sort="unit" data-field="unit" tabindex="0">UNIT</th><th data-sort="change" data-field="change" tabindex="0">CHG</th><th data-sort="asof" data-field="asof" tabindex="0">AS OF</th><th data-sort="source" data-field="source" tabindex="0">SOURCE</th></tr></thead><tbody data-draw="markettable"></tbody></table></div>
 
@@ -149,9 +152,9 @@
 <h3 class="muted" style="margin:14px 0 4px">WHAT-IF (historical co-movement, not cause and effect)</h3>
 <p class="muted">Typical price change at the horizon above when the US dollar rises 5% or Brent falls 20%, from a Bayesian VAR fitted on past data. Metals and the dollar move together for many reasons, so this does not say one causes the other.</p>
 <div class="sc"><table data-tbl="scen" data-source="scen" data-row-key="key"><thead><tr><th data-sort="scenario" data-field="scenario" tabindex="0">SCENARIO</th><th data-sort="metal" data-field="metal" tabindex="0">METAL</th><th data-sort="impact_pct" data-field="impact_pct" tabindex="0">PRICE IMPACT</th></tr></thead><tbody data-draw="scentable"></tbody></table></div>
-<p class="muted">Source: World Bank Pink Sheet monthly prices (updated 2 Dec 2026) and FRED; model and backtests by Claude in a separate thread (code in the project files, metals-forecast). In backtests the 80% ranges covered about 77% of outcomes. Thick bar = 80% range, thin line = 95% range.</p>
+<p class="muted">Source: World Bank Pink Sheet monthly prices (updated 2 Dec 2026) and FRED; model and backtests by Claude in a separate thread (code in the project files, metals-forecast). In the simulated backtests the 80% ranges held roughly 80% of outcomes on average; each forecast card shows its own metal's figure. Thick bar = 80% range, thin line = 95% range.</p>
 <h3 class="muted" style="margin:14px 0 4px">ABOUT THE MODEL</h3>
-<p class="muted">Stacked ensemble of AR, Bayesian VAR (with USD and Brent), ridge with macro drivers, pooled LightGBM and ETS, with weights fitted by non-negative least squares and the remainder on no-change. Data: World Bank monthly averages (USD, nominal) through Nov 2026, daily prices to 18 Dec, macro drivers from FRED. The 1-month row is a nowcast of the December average, built from daily prices to 18 Dec (LME via Westmetall, futures via Yahoo), with about 1% typical error once 60% of the month is known. In backtests (2012-2026) against a no-change forecast from the monthly average, error is about 17-20% lower at 1 month, 4-6% at 3 months, 3-5% at 6 months and 7-9% at 12 months, strongest for aluminium and copper. Treat the ranges as the main output. The base is the November monthly average, so apply the % change to today's price. Chance up and the 10% columns are probabilities from the model, which scored better than historical base rates in 2010-2026 backtests. High-vol chance is the model's chance that a metal is in a high-volatility state. Steel is the US hot-rolled coil price.Not investment advice.</p></div>
+<p class="muted">Stacked ensemble of AR, Bayesian VAR (with USD and Brent), ridge with macro drivers, pooled LightGBM and ETS, with weights fitted by non-negative least squares and the remainder on no-change. Data: World Bank monthly averages (USD, nominal) through Nov 2026, daily prices to the latest trading day (each card shows its spot date), macro drivers from FRED. The 1-month row is a nowcast of the December average, built from daily prices to the spot date (LME via Westmetall, futures via Yahoo), with about 1% typical error once 60% of the month is known. In simulated backtests from 2021 on, the edge over a no-change forecast varies a lot by metal and horizon: clear at 1 month, small at 3 to 12 months for most metals, and negative for a few (see each card's track record and the backtest chart). Treat the ranges as the main output. The base is the November monthly average, so apply the % change to today's price. Chance up and the 10% columns are probabilities from the model, which the model's authors scored against historical base rates. High-vol chance is the model's chance that a metal is in a high-volatility state. Steel is the US hot-rolled coil price.Not investment advice.</p></div>
 
 <h2 id="sec-outlook">Disruption outlook (heuristic model)</h2>
 <div class="pad"><p class="muted">Scores 0-100 per metal from two inputs: how many severe chokepoints touch it, and how many high-impact headlines mention it. It is a simple rule, not a statistical forecast. No price history was available to fit one, so it says nothing about price direction.</p>
@@ -183,7 +186,8 @@ function pass(r){
   if(S.q&&!Object.values(r).join(' ').toLowerCase().includes(S.q))return false;
   return true}
 function fl(id){const r=rows(id);return r?r.filter(pass):null}
-function redraw(){NAMES.forEach(n=>dash.draw(n))}
+function redraw(){NAMES.forEach(n=>{const e=document.querySelector('[data-draw="'+n+'"]'),p=e&&e.closest('.pane');if(!p||!p.hidden)dash.draw(n)})}
+let _qt;
 document.querySelectorAll('button.tab').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('button.tab').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
   document.querySelectorAll('.pane').forEach(p=>{p.hidden=p.dataset.pane!==b.dataset.pane});
@@ -194,7 +198,7 @@ document.querySelectorAll('.chip[data-tag]').forEach(b=>b.addEventListener('clic
 document.getElementById('clr').addEventListener('click',()=>{S.tags.clear();S.q='';
   document.querySelectorAll('.chip[data-tag]').forEach(b=>b.setAttribute('aria-pressed','false'));
   document.getElementById('q').value='';redraw()});
-document.getElementById('q').addEventListener('input',e=>{S.q=e.target.value.trim().toLowerCase();redraw()});
+document.getElementById('q').addEventListener('input',e=>{S.q=e.target.value.trim().toLowerCase();clearTimeout(_qt);_qt=setTimeout(redraw,150)});
 function sortBy(th){const tb=th.closest('table').dataset.tbl,c=th.dataset.sort,cur=S.sort[tb];
   S.sort[tb]={col:c,dir:cur&&cur.col===c&&cur.dir===1?-1:1};
   th.closest('tr').querySelectorAll('th').forEach(x=>x.setAttribute('aria-sort','none'));
@@ -316,7 +320,7 @@ dash.draw('ticker',el=>{
   const one=()=>r.map(m=>{const s=document.createElement('span');s.className='tk';
     const b=document.createElement('b');b.textContent=m.symbol+' ';
     const v=document.createElement('span');v.textContent=m.display+' ';
-    const c=document.createElement('span');c.className=m.dir;c.textContent=(m.dir==='up'?'\u25B2 ':m.dir==='down'?'\u25BC ':'')+m.change;
+    const c=document.createElement('span');c.className=m.dir;c.textContent=(/^[+\-\u2212]?\d/.test(String(m.change))?(m.dir==='up'?'\u25B2 ':m.dir==='down'?'\u25BC ':''):'')+m.change;
     s.append(b,v,c);return s});
   el.replaceChildren(...one(),...one())});
 dash.draw('kpis',el=>{
@@ -445,7 +449,7 @@ function fanCard(m,fr){
   h.append(b,sub);
   const ch=sel.point/spot*100-100;
   const line=document.createElement('div');
-  const dl=document.createElement('span');dl.className=ch>=0?'up':'down';dl.textContent=(ch>=0?'▲ ':'▼ ')+pct(ch)+' to '+money(sel.point);
+  const dl=document.createElement('span');const chr=Math.round(ch*10)/10;dl.className=chr>0?'up':chr<0?'down':'muted';dl.textContent=(chr>0?'▲ ':chr<0?'▼ ':'')+pct(chr)+' vs spot, to '+money(sel.point);
   const rest=document.createElement('span');rest.className='muted';rest.textContent=' by '+TF(mend(sel.target_month))+' ('+sel.horizon+' mo); 80% range '+money(sel.lo80)+' to '+money(sel.hi80);
   line.append(dl,rest);
   const svg=mkSvg(W,H,m+' price history and forecast: '+money(spot)+' now, '+money(sel.point)+' expected in '+sel.horizon+' months, 80% range '+money(sel.lo80)+' to '+money(sel.hi80));
@@ -472,7 +476,7 @@ function fanCard(m,fr){
   const sk=document.createElement('div');sk.style.cssText='margin-top:4px;font-size:11px';
   const BT=(rows('bt')||[]).filter(r=>r.metal===m&&r.h===bhFor()&&r.actual>0);
   if(BT.length>=12){const me=d3.mean(BT,r=>Math.abs(r.pred/r.actual-1))*100,mn=d3.mean(BT,r=>Math.abs(r.base/r.actual-1))*100,ed=(1-me/mn)*100;
-    sk.className=ed<5?'down':'muted';sk.textContent='Track record ('+bhFor()+' mo'+(bhFor()!==S.hz?', nearest tested to '+S.hz:'')+', '+BT.length+' simulated cases): model off by '+me.toFixed(1)+'% on average, no-change guess '+mn.toFixed(1)+'%. '+(ed<5?'Edge is thin ('+Math.max(ed,0).toFixed(0)+'%): the point forecast is barely better than assuming no change, so lean on the range.':'Edge '+ed.toFixed(0)+'% better than no change.')}
+    const cov=d3.mean(BT,r=>(r.actual>=r.lo80&&r.actual<=r.hi80)?1:0)*100,dc=BT.filter(r=>r.actual!==r.base),hit=dc.length?d3.mean(dc,r=>Math.sign(r.pred-r.base)===Math.sign(r.actual-r.base)?1:0)*100:NaN;sk.className='muted';if(ed<5)sk.style.color=C.am;sk.textContent='Track record ('+bhFor()+' mo'+(bhFor()!==S.hz?', nearest tested to '+S.hz:'')+', '+BT.length+' simulated cases): model error '+me.toFixed(1)+'% on average, a no-change guess '+mn.toFixed(1)+'%. '+(ed<5?'Edge is thin ('+Math.max(ed,0).toFixed(0)+'%): the point forecast is barely better than assuming no change, so lean on the range.':'Edge '+ed.toFixed(0)+'% better than no change.')+' The 80% range held in '+cov.toFixed(0)+'% of cases; direction right in '+(isNaN(hit)?'n/a':hit.toFixed(0)+'%')+'.'}
   else{sk.className='muted';sk.textContent='No backtest available.'}
   c.append(h,line,svg.node(),ro,sk);return c}
 dash.draw('fcstcards',el=>{
@@ -518,10 +522,10 @@ dash.draw('btchart',el=>{
   el.replaceChildren(svg.node(),ro)});
 /* trends from the 6-hourly history */
 dash.draw('trendsel',sel=>{const r=rows('hist');if(!r){sel.replaceChildren();return}
-  const names=[...new Set(r.filter(d=>d.kind==='ships').map(d=>d.series))];
+  const cn={},mxv={};r.filter(d=>d.kind==='ships').forEach(d=>{cn[d.series]=(cn[d.series]||0)+1;mxv[d.series]=Math.max(mxv[d.series]||0,d.value)});const names=Object.keys(cn);if(!S.areaSet){S.areaSet=1;S.area=names.slice().sort((a,b)=>(mxv[b]>=10)-(mxv[a]>=10)||cn[b]-cn[a]||mxv[b]-mxv[a])[0]||S.area}
   sel.replaceChildren(...names.map(n=>new Option(n,n)));sel.value=names.includes(S.area)?S.area:names[0];S.area=sel.value});
 function lineChart(el,pts,label,unit){
-  const W=760,H=200,L=50,R=12,T=10,B=24;
+  const W=Math.min(760,Math.max(320,el.clientWidth||760)),H=200,L=50,R=12,T=10,B=24;
   const x=d3.scaleTime(d3.extent(pts,p=>p.t),[L,W-R]);
   const ymax=d3.max(pts,p=>p.v)||1,y=d3.scaleLinear([0,ymax*1.1],[H-B,T]).nice(4);
   const svg=mkSvg(W,H,label);axes(svg,x,y,W,H,L,R,T,B,4,TFT);
@@ -542,6 +546,7 @@ dash.draw('shipstrend',el=>{
   const r=rows('hist');if(!r){el.textContent='—';return}
   const pts=r.filter(d=>d.kind==='ships'&&d.series===S.area).map(d=>({t:dt(d.ts),v:d.value})).sort((a,b)=>a.t-b.t);
   if(pts.length<2){el.textContent='Not enough history yet.';return}
+  if(d3.max(pts,p=>p.v)===0){el.textContent='No ships heard here at any refresh: most likely no AIS receiver coverage, not an empty sea lane.';return}
   lineChart(el,pts,'Ships heard in '+S.area+' at each 6-hourly refresh, '+pts.length+' points','ships')});
 dash.draw('seriescards',el=>{
   const r=rows('hist');if(!r){el.textContent='—';return}
@@ -549,10 +554,10 @@ dash.draw('seriescards',el=>{
   const NM={CU:'Copper cash',AL:'Aluminium cash',ZN:'Zinc cash',NI:'Nickel cash'};
   el.replaceChildren(...[...by.entries()].map(([k,v])=>{
     const [kind,s]=k.split('|');v=[...v].sort((a,b)=>a.ts.localeCompare(b.ts));
-    const c=document.createElement('div');c.className='card';const l=v[v.length-1],f=v[0];
+    const c=document.createElement('div');c.className='card';const l=v[v.length-1],f=v[0],ex0=d3.extent(v,p=>p.value);
     const h=document.createElement('b');h.textContent=(kind==='price'?NM[s]||s:s+' stock')+'  '+(kind==='price'?d3.format(',.2f')(l.value)+' $/t':fm0(l.value)+' t');
     const sub=document.createElement('div');sub.className='muted';const ch=(l.value/f.value-1)*100;
-    sub.textContent=pct(ch)+' since '+d3.utcFormat('%d %b')(dt(f.ts));
+    sub.textContent=pct(ch)+' since '+d3.utcFormat('%d %b')(dt(f.ts))+', range '+fm0(ex0[0])+' to '+fm0(ex0[1])+' (scaled to fit)';
     const W=300,H=60,x=d3.scaleTime(d3.extent(v,p=>dt(p.ts)),[2,W-2]),ex=d3.extent(v,p=>p.value),y=d3.scaleLinear(ex[0]===ex[1]?[ex[0]-1,ex[1]+1]:ex,[H-6,6]);
     const svg=mkSvg(W,H,h.textContent+', '+pct(ch)+' since '+f.ts.slice(0,10));
     svg.append('path').attr('d',d3.line().x(p=>x(dt(p.ts))).y(p=>y(p.value)).curve(d3.curveStepAfter)(v)).attr('fill','none').attr('stroke',C.am).attr('stroke-width',1.5);

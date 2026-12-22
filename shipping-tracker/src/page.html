@@ -339,7 +339,7 @@ dash.draw('kpis',el=>{
   const items=[
    ['Severe chokepoints',String(ck.filter(c=>c.level===3).length),'of '+ck.length+' monitored'],
    ['COMEX copper',d3.format('.3s')(f(st,'exchange','COMEX').tonnes)+' t','as of '+f(st,'exchange','COMEX').asof],
-   ['Iron ore 62%','$'+f(mk,'symbol','IODEX').display,f(mk,'symbol','IODEX').change+', as of '+f(mk,'symbol','IODEX').asof+' (unconfirmed)'],
+   ['Iron ore futures','$'+f(mk,'symbol','TIO').display,f(mk,'symbol','TIO').change+', TIO futures, as of '+f(mk,'symbol','TIO').asof],
    ['Capesize 5TC','$'+f(mk,'symbol','C5TC').display+'/d',f(mk,'symbol','C5TC').change+', as of '+f(mk,'symbol','C5TC').asof],
    ['Guinea bauxite exports',f(fw,'commodity','Bauxite').value+' Mt','Jan-Jun 2026, '+f(fw,'commodity','Bauxite').trend.split(' (')[0]],
    ['China steel exports',f(fw,'commodity','Steel (finished)').value+' Mt','Nov, '+f(fw,'commodity','Steel (finished)').trend]];

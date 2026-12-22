@@ -131,9 +131,12 @@
 <div class="ctl" style="padding:0 0 8px"><label class="muted" for="hz">Horizon</label>
 <select id="hz" class="dash-select" aria-label="Forecast horizon"><option value="1">1 month</option><option value="3" selected>3 months</option><option value="6">6 months</option><option value="12">12 months</option></select>
 <span class="muted">History</span>
-<button class="chip" data-rng="1y" aria-pressed="true">1 year</button>
-<button class="chip" data-rng="5y" aria-pressed="false">5 years</button></div>
-<div class="legend muted" style="margin-bottom:8px"><span><b style="color:#e8e8ea">&#9473;</b> Price</span><span><b style="color:#ffb000">&#9473; &#9473;</b> Forecast</span><span><b style="color:#ffb000;opacity:.6">&#9608;</b> 80% range</span><span><b style="color:#ffb000;opacity:.3">&#9608;</b> 95% range</span><span>Hover or touch a chart for values. The bigger dot is the chosen horizon.</span></div>
+<button class="chip" data-rng="auto" aria-pressed="true">Auto</button>
+<button class="chip" data-rng="6m" aria-pressed="false">6 mo</button>
+<button class="chip" data-rng="1y" aria-pressed="false">1 yr</button>
+<button class="chip" data-rng="2y" aria-pressed="false">2 yr</button>
+<button class="chip" data-rng="5y" aria-pressed="false">5 yr</button></div>
+<div class="legend muted" style="margin-bottom:8px"><span><b style="color:#e8e8ea">&#9473;</b> Price</span><span><b style="color:#ffb000">&#9473; &#9473;</b> Forecast</span><span><b style="color:#ffb000;opacity:.6">&#9608;</b> 80% range</span><span><b style="color:#ffb000;opacity:.3">&#9608;</b> 95% range</span><span>Hover or touch a chart for values. The chart and its scale stop at the chosen horizon; Auto history grows with it.</span></div>
 <div class="cards fcards" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))" data-draw="fcstcards" data-source="fcst">—</div>
 <h3 class="muted" style="margin:14px 0 4px">HOW PAST FORECASTS COMPARED WITH ACTUAL PRICES</h3>
 <div class="ctl" style="padding:0 0 8px"><label class="muted" for="btm">Metal</label><select id="btm" class="dash-select" aria-label="Metal for the backtest chart" data-draw="btsel" data-source="bt"></select>
@@ -403,7 +406,7 @@ const pct=v=>(v>=0?'+':'')+v.toFixed(1)+'%';
 const UNIT={'Gold':'$/oz','Silver':'$/oz','Platinum':'$/oz','Steel (US HRC)':'$/short ton'};
 const unitOf=(m,r)=>(r&&r.unit)||UNIT[m]||'$/t';
 const C={tx:'#e8e8ea',mu:'#8d8d95',am:'#ffb000',ln:'#2a2a2e',pn:'#141416',gr:'#1e1e22'};
-S.rng='1y';S.btm='Copper';S.area='Houston Ship Channel and Galveston Bay (Texas)';
+S.rng='auto';S.btm='Copper';S.area='Houston Ship Channel and Galveston Bay (Texas)';
 function mkSvg(w,h,label){return d3.create('svg').attr('viewBox',`0 0 ${w} ${h}`).attr('width','100%').attr('role','img').attr('aria-label',label).style('display','block')}
 function axes(svg,x,y,W,H,L,R,T,B,nx,fmt){
   svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1',L).attr('x2',W-R).attr('y1',d=>y(d)).attr('y2',d=>y(d)).attr('stroke',C.gr);
@@ -413,16 +416,19 @@ function axes(svg,x,y,W,H,L,R,T,B,nx,fmt){
 function histFor(m){
   const mm=(rows('px')||[]).filter(r=>r.metal===m),cmp=(a,b)=>a.date.localeCompare(b.date);
   const d=mm.filter(r=>r.freq==='d').sort(cmp),mo=mm.filter(r=>r.freq==='m').sort(cmp);
+  const months={'6m':6,'1y':12,'2y':24,'5y':60}[S.rng]||Math.min(60,Math.max(3,S.hz*3));
+  const ref=d.length?d[d.length-1].date:(mo.length?mo[mo.length-1].date:'');if(!ref)return[];
+  const c=new Date(dt(ref));c.setUTCMonth(c.getUTCMonth()-months);const cut=c.toISOString().slice(0,10);
   const lastM=mo.length?mo[mo.length-1].date:'';
-  if(S.rng==='5y'||d.length<30)return mo.slice(S.rng==='5y'?0:-18).concat(d.filter(r=>r.date>lastM));
-  return d.slice(-250)}
+  if(d.length>=30&&cut>=d[0].date)return d.filter(r=>r.date>=cut);
+  return mo.filter(r=>r.date>=cut).concat(d.filter(r=>r.date>lastM))}
 const mend=s=>{const[y,m]=s.split('-').map(Number);return new Date(Date.UTC(y,m,0))};
 function readoutText(p){
   if(p.fc){const r=p.fc,u=p.spot;return `${TF(p.t)} (${r.horizon} mo): ${money(r.point)} (${pct((r.point/u-1)*100)} vs spot). 80% range ${money(r.lo80)} to ${money(r.hi80)}; 95% range ${money(r.lo95)} to ${money(r.hi95)}. Chance above the Nov average ${Math.round(r.p_up*100)}%.`}
   return `${TFD(p.t)}: ${money(p.v)}`}
 function fanCard(m,fr){
   const W=380,H=200,L=46,R=12,T=10,B=24;
-  fr=[...fr].sort((a,b)=>a.horizon-b.horizon);const f0=fr[0];
+  fr=[...fr].sort((a,b)=>a.horizon-b.horizon);const f0=fr[0];fr=fr.filter(r=>r.horizon<=S.hz);if(!fr.length)fr=[f0];
   const hist=histFor(m).map(r=>({t:dt(r.date),v:r.price}));
   const spotT=dt(f0.spot_date),spot=f0.spot;
   const fp=[{t:spotT,point:spot,lo80:spot,hi80:spot,lo95:spot,hi95:spot}].concat(fr.map(r=>({t:mend(r.target_month),point:r.point,lo80:r.lo80,hi80:r.hi80,lo95:r.lo95,hi95:r.hi95,fc:r})));
@@ -432,7 +438,7 @@ function fanCard(m,fr){
   const ex=d3.extent(all),pad=(ex[1]-ex[0])*.06;
   const y=d3.scaleLinear([ex[0]-pad,ex[1]+pad],[H-B,T]).nice(4);
   const c=document.createElement('div');c.className='card';
-  const sel=fr.find(r=>r.horizon===S.hz)||fr[1]||f0;
+  const sel=fr.find(r=>r.horizon===S.hz)||fr[fr.length-1];
   const h=document.createElement('div');
   const b=document.createElement('b');b.textContent=m+'  '+money(spot)+' '+unitOf(m,f0);
   const sub=document.createElement('span');sub.className='muted';sub.textContent='  spot, '+TFD(spotT);
@@ -443,7 +449,7 @@ function fanCard(m,fr){
   const rest=document.createElement('span');rest.className='muted';rest.textContent=' by '+TF(mend(sel.target_month))+' ('+sel.horizon+' mo); 80% range '+money(sel.lo80)+' to '+money(sel.hi80);
   line.append(dl,rest);
   const svg=mkSvg(W,H,m+' price history and forecast: '+money(spot)+' now, '+money(sel.point)+' expected in '+sel.horizon+' months, 80% range '+money(sel.lo80)+' to '+money(sel.hi80));
-  axes(svg,x,y,W,H,L,R,T,B,4);
+  axes(svg,x,y,W,H,L,R,T,B,4,(t1-t0)<2.5e10?d3.timeFormat('%d %b'):null);
   const ar=(lo,hi)=>d3.area().x(d=>x(d.t)).y0(d=>y(d[lo])).y1(d=>y(d[hi])).curve(d3.curveMonotoneX)(fp);
   svg.append('path').attr('d',ar('lo95','hi95')).attr('fill',C.am).attr('opacity',.13);
   svg.append('path').attr('d',ar('lo80','hi80')).attr('fill',C.am).attr('opacity',.27);

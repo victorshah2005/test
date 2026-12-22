@@ -2,6 +2,7 @@
 """Convert the metals-forecast outputs into the tracker's fcst.json, scen.json, lme.json, px.json, bt.json and hist.json.
 lme.json = last 130 trading days of LME cash, 3-month and stock from the cached Westmetall pages.
 px.json / bt.json = price history and past-forecast backtests from metals-forecast/chart_data.json.
+fan.json = the full monthly forecast fan (1 to 24 months).
 hist.json = the 6-hourly tracker history in src/history.jsonl (the scheduled refresh appends one line per run).
 
 Run after metals-forecast/refresh.sh, then ./build.sh:
@@ -77,6 +78,17 @@ for m, v in cd.items():
                 continue
             bt.append({'metal': m, 'tags': tag2(m), 'h': int(h), 'origin': r['origin'], 'target': r['target_month'] + '-15', 'base': base[r['origin']],
                        'pred': r['forecast'], 'actual': r['actual'], 'lo80': r['lo80'], 'hi80': r['hi80']})
+fan = []
+for m, v in cd.items():
+    ref = next((r for r in src['forecasts'] if r['metal'] == m), None)
+    if not ref:
+        continue
+    pu = {r['horizon_months']: r.get('p_up') for r in src['forecasts'] if r['metal'] == m}
+    for r in v['forecast']:
+        if 'horizon_months' not in r:
+            continue
+        fan.append({'metal': m, 'tags': tag2(m), 'horizon': r['horizon_months'], 'target_month': r['target_month'], 'spot': ref['spot'], 'spot_date': ref['spot_date'],
+                    'point': r['point'], 'lo80': r['lo80'], 'hi80': r['hi80'], 'lo95': r['lo95'], 'hi95': r['hi95'], 'p_up': pu.get(r['horizon_months']), 'unit': v['unit']})
 hist = []
 for line in (root / 'src' / 'history.jsonl').read_text().splitlines():
     d = json.loads(line)
@@ -84,6 +96,6 @@ for line in (root / 'src' / 'history.jsonl').read_text().splitlines():
     hist += [{'ts': ts, 'kind': 'ships', 'series': k, 'value': v, 'tags': ''} for k, v in d['areas'].items()]
     hist += [{'ts': ts, 'kind': 'stock', 'series': k, 'value': v, 'tags': ''} for k, v in d['stocks'].items()]
     hist += [{'ts': ts, 'kind': 'price', 'series': k, 'value': float(str(v).replace(',', '')), 'tags': ''} for k, v in d['markets'].items()]
-for name, rows in (('px', px), ('bt', bt), ('hist', hist)):
+for name, rows in (('px', px), ('bt', bt), ('fan', fan), ('hist', hist)):
     (root / 'src' / 'data' / f'{name}.json').write_text(json.dumps(rows, separators=(',', ':')) + '\n')
     print(name, len(rows))

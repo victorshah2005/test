@@ -28,6 +28,7 @@ d.sort_index().to_csv(f"{O4}/daily_prices.csv")
 PY
 python3 -I forecast4.py $D $W4 $R/dl2 $O4 $D/v3/forecasts_ensemble.json $O4/forecasts_v4.json >/dev/null 2>&1
 cp $O4/forecasts_v4.json $D/forecasts_ensemble.json; cp $O4/daily_prices.csv $D/daily_prices.csv
+python3 -I $D/horizons.py $D >/dev/null 2>&1 || echo "horizons step failed; keeping previous monthly forecasts"
 python3 -I - "$D" <<'PY'
 import sys, json, os, pandas as pd
 D = sys.argv[1]; j = json.load(open(f"{D}/forecasts_ensemble.json"))
@@ -39,5 +40,4 @@ p = f"{D}/forecast_history.csv"
 pd.DataFrame(rows).to_csv(p, mode="a", header=not os.path.exists(p), index=False)
 print("updated", j["as_of_data"], "| history rows:", sum(1 for _ in open(p)) - 1)
 PY
-python3 -I $D/horizons.py $D >/dev/null 2>&1 || echo "horizons step failed; keeping previous monthly forecasts"
 python3 -I $D/chart_data.py $D >/dev/null

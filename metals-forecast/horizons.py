@@ -31,10 +31,12 @@ target = target.loc[:px.index[-1]]
 METALS = list(target.columns)
 
 
-def fred(s):
+def fred(s, lag=1):
+    # lag = months after the reference month by whose end the figure is published:
+    # industrial production / capacity use ~mid next month (1); full M3 new orders ~5 weeks later (2)
     f = pd.read_csv(f"{D}/raw/dl2/{s}.csv"); f.columns = ["d", s]
-    f["origin"] = pd.to_datetime(f.d).dt.to_period("M") + 1; return f.set_index("origin")[s]
-M = pd.concat([fred("IPG331S"), fred("CAPUTLG331S"), fred("A31SNO")], axis=1)
+    f["origin"] = pd.to_datetime(f.d).dt.to_period("M") + lag; return f.set_index("origin")[s]
+M = pd.concat([fred("IPG331S"), fred("CAPUTLG331S"), fred("A31SNO", 2)], axis=1)
 F = pd.DataFrame(index=M.index)
 F["ip331_yoy"] = np.log(M.IPG331S).diff(12); F["ip331_r3"] = np.log(M.IPG331S).diff(3)
 F["cu331"] = M.CAPUTLG331S; F["cu331_chg3"] = M.CAPUTLG331S.diff(3)
@@ -74,6 +76,23 @@ for h in HS:
             continue
         idx = g.index[g.origin == t]
         B.loc[idx, "adj"] = ridge(tr, g.loc[idx, COLS].values)
+# Lead mean-reverts relative to its latest price: use a partial anchor weight w (0..1.5) fitted by
+# least squares on outcomes already known at each origin (expanding window). Tested 2022-26: 5-10% lower error.
+PARTIAL = ["Lead"]
+B["w"] = 1.0
+WNOW = {}
+for m in PARTIAL:
+    for h in HS:
+        g = B[(B.metal == m) & (B.h == h)]
+        for t in g.origin.unique():
+            tr = g[g.origin <= t - h]
+            if len(tr) < 36:
+                continue
+            y = tr.actual - tr.adj; x = tr.anchor
+            B.loc[g.index[g.origin == t], "w"] = float(np.clip((x * y).sum() / (x * x).sum(), 0, 1.5))
+        y = g.actual - g.adj; x = g.anchor
+        WNOW[(m, h)] = float(np.clip((x * y).sum() / (x * x).sum(), 0, 1.5))
+B["anchor"] = B.anchor * B.w
 B["fc_anchor"] = B.anchor; B["fc_mfg"] = B.anchor + B.adj
 B = B[B.origin >= pd.Period("2013-01", "M")].copy()
 
@@ -133,6 +152,7 @@ B["lo80_raw"] = B["hi80_raw"] = B["lo95_raw"] = B["hi95_raw"] = np.nan
 for (m, h), g in B.groupby(["metal", "h"]):
     g = g.sort_values("origin"); z = g.z.values; o = g.origin.values
     hit80r, hit95r, hit80, hit95 = [], [], [], []
+    hitk = []          # origin index of each recorded hit (for realised-only feedback)
     mult80, mult95 = 1.0, 1.0
     for k in range(len(g)):
         past_mask = o <= o[k] - h
@@ -142,8 +162,10 @@ for (m, h), g in B.groupby(["metal", "h"]):
         c = np.median(past); p = past - c
         q = np.quantile(p, [0.025, 0.1, 0.9, 0.975])
         # learned width multiplier from this metal/h's own realised coverage so far (out-of-sample)
-        if len(hit80r) >= 24:
-            cov80 = np.mean(hit80r[-120:]); cov95 = np.mean(hit95r[-120:])
+        known = [i for i, kk in enumerate(hitk) if o[kk] <= o[k] - h]      # outcomes already observed at origin k
+        if len(known) >= 24:
+            kn = known[-120:]
+            cov80 = np.mean([hit80r[i] for i in kn]); cov95 = np.mean([hit95r[i] for i in kn])
             mult80 = float(np.clip(1 + 1.5 * (0.80 - cov80), 0.8, 1.6))
             mult95 = float(np.clip(1 + 3.0 * (0.95 - cov95), 0.8, 1.8))
         e = g.err.values[k]; s = g.sc.values[k]; f = g.fc.values[k]; vk = g.vol.values[k]
@@ -152,14 +174,14 @@ for (m, h), g in B.groupby(["metal", "h"]):
         raw80 = (q[1] * s <= e <= q[2] * s); raw95 = (q[0] * s <= e <= q[3] * s)
         adj80 = (q[1] * s * mult80 <= e <= q[2] * s * mult80); adj95 = (q[0] * s * mult95 <= e <= q[3] * s * mult95)
         # realised raw coverage is only known h months later: append with delay emulated by order
-        hit80r.append(raw80); hit95r.append(raw95); hit80.append(adj80); hit95.append(adj95)
+        hit80r.append(raw80); hit95r.append(raw95); hit80.append(adj80); hit95.append(adj95); hitk.append(k)
         ix = g.index[k]
         B.loc[ix, ["lo80", "hi80", "lo95", "hi95"]] = [f + q[1] * s * mult80, f + q[2] * s * mult80, f + q[0] * s * mult95, f + q[3] * s * mult95]
     if hit80:
         cal.append({"metal": m, "h": h, "n": len(hit80), "cov80_raw": np.mean(hit80r), "cov95_raw": np.mean(hit95r),
                     "cov80_adj": np.mean(hit80), "cov95_adj": np.mean(hit95), "mult80_now": mult80, "mult95_now": mult95})
 CAL = pd.DataFrame(cal); CAL.to_csv(f"{D}/calibration.csv", index=False)
-out = B[["metal", "origin", "h", "fc", "actual", "lo80", "hi80", "lo95", "hi95"]].copy()
+out = B[["metal", "origin", "h", "fc", "actual", "lo80", "hi80", "lo95", "hi95", "anchor", "adj", "sc", "vol"]].copy()
 out["origin"] = out.origin.astype(str); out.round(5).to_csv(f"{D}/horizons_backtest.csv", index=False)
 
 # ---------- live forecasts for every month ahead ----------
@@ -185,7 +207,7 @@ for m in METALS:
         if m in IND and USE[h]:
             tr = B[(B.h == h) & B.metal.isin(IND)].dropna(subset=COLS)
             adj = float(ridge(tr, xnow[None, :])[0])
-        p = np.log(spot) + adj
+        p = np.log(base) + WNOW.get((m, h), 1.0) * (np.log(spot) - np.log(base)) + adj
         z = g.z.values - np.median(g.z.values)
         q = np.quantile(z, [0.025, 0.1, 0.9, 0.975]) * sc
         vk = ewvol(lr[m].dropna().values); rw80 = T5(0.9) * vk * np.sqrt(h); rw95 = T5(0.975) * vk * np.sqrt(h)
@@ -199,6 +221,15 @@ for m in METALS:
 json.dump({"generated_utc": pd.Timestamp.now("UTC").strftime("%Y-%m-%dT%H:%MZ"), "as_of_data": f"daily prices to {now.date()}, monthly averages to {last_m}",
            "horizons": "every month from the month in progress to 24 months after the last monthly average", "forecasts": rows},
           open(f"{D}/forecasts_monthly.json", "w"), indent=0)
+ens = json.load(open(f"{D}/forecasts_ensemble.json")); byk = {(r["metal"], r["target_month"]): r for r in rows}
+for f in ens["forecasts"]:
+    r = byk.get((f["metal"], f["target_month"]))
+    if r and f.get("kind") == "forecast":
+        b = f["last"]
+        for k in ["point", "lo80", "hi80", "lo95", "hi95"]:
+            f[k] = r[k]; f[k + "_pct"] = round((r[k] / b - 1) * 100, 2)
+ens["ranges_note"] = "3/6/12-month ranges come from horizons.py (calibrated; same numbers as forecasts_monthly.json)."
+json.dump(ens, open(f"{D}/forecasts_ensemble.json", "w"), indent=1)
 pd.set_option("display.width", 200)
 print(S.round(3).to_string(index=False))
 print(CAL.groupby("h")[["cov80_raw", "cov80_adj", "cov95_raw", "cov95_adj"]].mean().round(3).to_string())

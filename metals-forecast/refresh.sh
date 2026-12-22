@@ -35,4 +35,5 @@ mkdir -p $D/v3 && cp $OUT/forecasts_ensemble.json $D/v3/forecasts_ensemble.json
 cp $WK/*.csv $OUT/*.csv $D/
 cp $OUT/forecasts_v4.json $D/forecasts_ensemble.json
 echo "refreshed: $(python3 -c "import json;print(json.load(open('$D/forecasts_ensemble.json'))['as_of_data'])")"
+python3 -I $D/horizons.py $D >/dev/null 2>&1 || echo "horizons step failed; keeping previous monthly forecasts"
 python3 -I $D/chart_data.py $D >/dev/null

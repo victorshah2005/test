@@ -39,4 +39,5 @@ p = f"{D}/forecast_history.csv"
 pd.DataFrame(rows).to_csv(p, mode="a", header=not os.path.exists(p), index=False)
 print("updated", j["as_of_data"], "| history rows:", sum(1 for _ in open(p)) - 1)
 PY
+python3 -I $D/horizons.py $D >/dev/null 2>&1 || echo "horizons step failed; keeping previous monthly forecasts"
 python3 -I $D/chart_data.py $D >/dev/null

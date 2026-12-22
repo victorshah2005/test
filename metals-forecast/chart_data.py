@@ -57,6 +57,15 @@ for m in UNIT:
         dd = dp[m].dropna(); dd = dd[dd.index > cut_d]
     rec["daily_history"] = [{"date": str(k.date()), "price": r2(v)} for k, v in dd.items()]
     fc = [f for f in fj["forecasts"] if f["metal"] == m]
+    if fc and os.path.exists(f"{D}/forecasts_monthly.json"):
+        fmj = [f for f in json.load(open(f"{D}/forecasts_monthly.json"))["forecasts"] if f["metal"] == m]
+        if fmj:
+            anchor = {"target_month": fc[0]["last_label"].split(" ")[0], "kind": "anchor (last monthly average)", "point": r2(fc[0]["last"]),
+                      "lo80": r2(fc[0]["last"]), "hi80": r2(fc[0]["last"]), "lo95": r2(fc[0]["last"]), "hi95": r2(fc[0]["last"])}
+            rec["forecast"] = [anchor] + [{"target_month": f["target_month"], "horizon_months": f["h"], "kind": f["kind"], "point": f["point"],
+                                           "lo80": f["lo80"], "hi80": f["hi80"], "lo95": f["lo95"], "hi95": f["hi95"]} for f in sorted(fmj, key=lambda f: f["target_month"])]
+            rec["latest_price"] = {"price": fc[0]["spot"], "date": fc[0]["spot_date"]}
+            fc = None
     if fc:
         rec["forecast"] = [{"target_month": fc[0]["last_label"].split(" ")[0], "kind": "anchor (last monthly average)", "point": r2(fc[0]["last"]),
                             "lo80": r2(fc[0]["last"]), "hi80": r2(fc[0]["last"]), "lo95": r2(fc[0]["last"]), "hi95": r2(fc[0]["last"])}] + \
@@ -64,7 +73,21 @@ for m in UNIT:
                              "lo95": f["lo95"], "hi95": f["hi95"]} for f in sorted(fc, key=lambda f: f["target_month"])]
         rec["latest_price"] = {"price": fc[0]["spot"], "date": fc[0]["spot_date"]}
     bt = {}
-    for h in (3, 12):
+    if os.path.exists(f"{D}/horizons_backtest.csv"):
+        HB = pd.read_csv(f"{D}/horizons_backtest.csv")
+        tm = px[m] if m in px.columns else None
+        if m == "Steel (US HRC)" and fut is not None:
+            tm = fut.groupby(fut.index.to_period("M")).mean()
+        for h in (1, 2, 3, 6, 9, 12, 18, 24):
+            g = HB[(HB.metal == m) & (HB.h == h)].dropna(subset=["lo80"])
+            rows = []
+            for r in g.itertuples():
+                b = tm.loc[pd.Period(r.origin, "M")]
+                rows.append({"origin": r.origin, "target_month": str(pd.Period(r.origin, "M") + h), "forecast": r2(b * np.exp(r.fc)),
+                             "actual": r2(b * np.exp(r.actual)), "lo80": r2(b * np.exp(r.lo80)), "hi80": r2(b * np.exp(r.hi80)),
+                             "lo95": r2(b * np.exp(r.lo95)), "hi95": r2(b * np.exp(r.hi95))})
+            bt[str(h)] = rows
+    for h in (() if bt else (3, 12)):
         if m in INDUSTRIAL:
             g = S[(S.metal == m) & (S.h == h)].merge(A[(A.metal == m) & (A.h == h)][["origin", "rw_spot", "actual"]], on="origin")
             g["f"] = g.rw_spot + g.pred; err = g.resid - g.pred

@@ -61,6 +61,10 @@ html{color-scheme:dark}body{margin:0;background:#0a0a0b}
 .mt .map svg{display:block;width:100%;height:auto}
 .mt .muted{color:var(--mu)}
 .mt .legend{display:flex;flex-wrap:wrap;gap:4px 0}.mt .legend span{margin-right:12px;white-space:nowrap}
+@media (max-width:600px){.mt table{min-width:0}.mt thead{display:none}.mt table,.mt tbody,.mt tr,.mt td{display:block}
+.mt tr{border:1px solid var(--ln);background:var(--pn);margin:0 0 8px;padding:4px 8px}
+.mt td{display:flex;justify-content:space-between;gap:12px;padding:2px 0;border:0;text-align:right}
+.mt td::before{content:attr(data-label);color:var(--mu);text-align:left;flex:none}}
 @media (pointer:coarse){.mt .chip,.mt .nav button.tab,.mt .dash-select{padding:9px 12px;min-height:40px}}
 .mt .btn{background:var(--pn);color:var(--am);border:1px solid var(--am);padding:4px 10px;font:inherit}
 @media print{.mt .tape .in{animation:none}.mt .nav,.mt .ctl{display:none}}
@@ -89,7 +93,7 @@ html{color-scheme:dark}body{margin:0;background:#0a0a0b}
 <p class="muted pad">Start here: the chokepoint board shows where shipping is disrupted (L3 severe, L2 elevated, L1 watch). Use the tabs above for the map and ships, markets, trends and price forecasts. Ship counts are a 6-hourly snapshot, not live.</p>
 <div class="pad"><div class="kpis" data-draw="kpis" data-source="chokepoints stocks markets flows">—</div></div>
 <div class="pad two">
- <div><div class="muted">CHOKEPOINT RISK BOARD</div><div data-draw="risk" data-source="chokepoints" data-field="level">—</div></div>
+ <div><div class="muted">CHOKEPOINT RISK BOARD</div><div data-draw="risk" data-source="chokepoints" data-field="level">—</div><div class="muted" style="margin-top:6px;font-size:11px">Levels come from public reports (UKMTO, Lloyd's List, FDD, gCaptain, OSW) and were last reviewed on 18 Dec 2026. The 6-hourly refresh updates ship counts, stocks and prices, not these levels.</div></div>
  <div><div class="muted">EXCHANGE STOCKS (TONNES)</div><div data-draw="stockchart" data-source="stocks" data-field="tonnes" style="min-height:180px">—</div></div>
 </div>
 
@@ -102,7 +106,7 @@ html{color-scheme:dark}body{margin:0;background:#0a0a0b}
 <h2 id="sec-map">Map: ports and chokepoints (schematic, not live)</h2>
 <div class="pad">
 <div class="map" data-draw="map" data-source="ports vessels" data-field="name">—</div>
-<div class="legend muted" style="margin-top:6px"><span class="lv lv3">&nbsp;</span> severe <span class="lv lv2">&nbsp;</span> elevated <span class="lv lv1">&nbsp;</span> watch &nbsp; amber dot = port, cyan dot = ship. Click or focus a point for details. Positions are approximate.</div>
+<div class="legend muted" style="margin-top:6px"><span class="lv lv3">&nbsp;</span> severe <span class="lv lv2">&nbsp;</span> elevated <span class="lv lv1">&nbsp;</span> watch &nbsp; amber dot = port or chokepoint, cyan bubble = ships heard in that area at the last refresh (number shown on the larger ones). Click or focus a point for details. Positions are approximate.</div>
 <div class="card" style="margin-top:8px" data-draw="mapdetail" data-source="ports" data-field="note">—</div>
 
 </div>
@@ -171,7 +175,7 @@ html{color-scheme:dark}body{margin:0;background:#0a0a0b}
 <div class="sc"><table data-tbl="scen" data-source="scen" data-row-key="key"><thead><tr><th data-sort="scenario" data-field="scenario" tabindex="0">SCENARIO</th><th data-sort="metal" data-field="metal" tabindex="0">METAL</th><th data-sort="impact_pct" data-field="impact_pct" tabindex="0">PRICE IMPACT</th></tr></thead><tbody data-draw="scentable"></tbody></table></div>
 <p class="muted">Source: World Bank Pink Sheet monthly prices (updated 2 Dec 2026) and FRED; model and backtests by Claude in a separate thread (code in the project files, metals-forecast). In the simulated backtests the 80% ranges held roughly 80% of outcomes on average; each forecast card shows its own metal's figure. Thick bar = 80% range, thin line = 95% range.</p>
 <h3 class="muted" style="margin:14px 0 4px">ABOUT THE MODEL</h3>
-<p class="muted">Stacked ensemble of AR, Bayesian VAR (with USD and Brent), ridge with macro drivers, pooled LightGBM and ETS, with weights fitted by non-negative least squares and the remainder on no-change. Data: World Bank monthly averages (USD, nominal) through Nov 2026, daily prices to the latest trading day (each card shows its spot date), macro drivers from FRED. The 1-month row is a nowcast of the December average, built from daily prices to the spot date (LME via Westmetall, futures via Yahoo), with about 1% typical error once 60% of the month is known. In simulated backtests from 2021 on, the edge over a no-change forecast varies a lot by metal and horizon: clear at 1 month, small at 3 to 12 months for most metals, and negative for a few (see each card's track record and the backtest chart). Treat the ranges as the main output. The base is the November monthly average, so apply the % change to today's price. Chance up and the 10% columns are probabilities from the model, which the model's authors scored against historical base rates. High-vol chance is the model's chance that a metal is in a high-volatility state. Steel is the US hot-rolled coil price.Not investment advice.</p></div>
+<p class="muted">Stacked ensemble of AR, Bayesian VAR (with USD and Brent), ridge with macro drivers, pooled LightGBM and ETS, with weights fitted by non-negative least squares and the remainder on no-change. Data: World Bank monthly averages (USD, nominal) through Nov 2026, daily prices to the latest trading day (each card shows its spot date), macro drivers from FRED. The 1-month row is a nowcast of the December average, built from daily prices to the spot date (LME via Westmetall, futures via Yahoo), with about 1% typical error once 60% of the month is known. In simulated backtests from 2021 on, the edge over a no-change forecast varies a lot by metal and horizon: clear at 1 month, small at 3 to 12 months for most metals, and negative for a few (see each card's track record and the backtest chart). Treat the ranges as the main output. The base is the November monthly average, so apply the % change to today's price. Chance up and the 10% columns are probabilities from the model, which the model's authors scored against historical base rates. High-vol chance is the model's chance that a metal is in a high-volatility state. Steel is the US hot-rolled coil price (CME HRC futures via Yahoo Finance). Gold, silver, platinum and iron ore spot prices in the cards are futures prices from Yahoo Finance, so the iron ore card ($/dmt, futures) can differ from the Platts IODEX figure on the Overview, which has its own date.Not investment advice.</p></div>
 
 <h2 id="sec-outlook">Disruption outlook (heuristic model)</h2>
 <div class="pad"><p class="muted">Scores 0-100 per metal from two inputs: how many severe chokepoints touch it, and how many high-impact headlines mention it. It is a simple rule, not a statistical forecast. No price history was available to fit one, so it says nothing about price direction.</p>
@@ -250,6 +254,9 @@ function pass(r){
 function fl(id){const r=rows(id);return r?r.filter(pass):null}
 function redraw(){NAMES.forEach(n=>{const e=document.querySelector('[data-draw="'+n+'"]'),p=e&&e.closest('.pane');if(!p||!p.hidden)dash.draw(n)})}
 let _qt;
+function labelCells(tb){const th=[...tb.closest('table').querySelectorAll('thead th')].map(x=>x.textContent.trim());
+  tb.querySelectorAll('tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(th[i]&&!td.dataset.label&&td.colSpan<2)td.dataset.label=th[i]}))}
+document.querySelectorAll('tbody[data-draw]').forEach(tb=>{new MutationObserver(()=>labelCells(tb)).observe(tb,{childList:true});labelCells(tb)});
 document.querySelectorAll('button.tab').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('button.tab').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
   document.querySelectorAll('.pane').forEach(p=>{p.hidden=p.dataset.pane!==b.dataset.pane});
@@ -275,7 +282,7 @@ function table(el,id,tbl,cols,nums,cls){
   if(!r.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=cols.length;td.textContent='No rows match the filters.';td.className='muted';tr.appendChild(td);el.replaceChildren(tr);return}
   el.replaceChildren(...r.map(o=>{const tr=document.createElement('tr');
     cols.forEach(c=>{const td=document.createElement('td');const v=o[c];
-      td.textContent=nums.includes(c)&&typeof v==='number'?fmt(v):String(v??'');
+      td.textContent=(c==='sog'&&typeof v==='number'&&v>30)?'n/a (bad AIS reading)':nums.includes(c)&&typeof v==='number'?fmt(v):String(v??'');
       if(nums.includes(c))td.className='n';
       if(cls&&cls[c])td.classList.add(o[cls[c]]);
       tr.appendChild(td)});return tr}));
@@ -392,8 +399,8 @@ dash.draw('kpis',el=>{
   const items=[
    ['Severe chokepoints',String(ck.filter(c=>c.level===3).length),'of '+ck.length+' monitored'],
    ['COMEX copper',d3.format('.3s')(f(st,'exchange','COMEX').tonnes)+' t','as of '+f(st,'exchange','COMEX').asof],
-   ['Iron ore 62%','$'+f(mk,'symbol','IODEX').display,f(mk,'symbol','IODEX').change],
-   ['Capesize 5TC','$'+f(mk,'symbol','C5TC').display+'/d',f(mk,'symbol','C5TC').change],
+   ['Iron ore 62%','$'+f(mk,'symbol','IODEX').display,f(mk,'symbol','IODEX').change+', as of '+f(mk,'symbol','IODEX').asof],
+   ['Capesize 5TC','$'+f(mk,'symbol','C5TC').display+'/d',f(mk,'symbol','C5TC').change+', as of '+f(mk,'symbol','C5TC').asof],
    ['Guinea bauxite loadings',f(fw,'commodity','Bauxite').value+' Mt','Jan-Nov, '+f(fw,'commodity','Bauxite').trend],
    ['China steel exports',f(fw,'commodity','Steel (finished)').value+' Mt','Nov, '+f(fw,'commodity','Steel (finished)').trend]];
   el.replaceChildren(...items.map(([l,v,s])=>{const d=document.createElement('div');d.className='kpi';
@@ -448,8 +455,11 @@ dash.draw('map',el=>{
   const pts=svg.selectAll('circle').data(r).join('circle').attr('cx',d=>X(d.lon)).attr('cy',d=>Y(d.lat))
     .attr('r',d=>d.kind==='choke'?rad+2:rad-1).attr('fill',d=>LC[d.level]).attr('stroke',d=>S.sel===d.name?'#fff':'#000').attr('stroke-width',d=>S.sel===d.name?2:1)
     .attr('tabindex',0).attr('role','button').attr('aria-label',d=>d.name+', '+d.role).style('cursor','pointer');
-  const sh=fl('vessels')||[];
-  svg.selectAll('rect.ship').data(sh).join('rect').attr('class','ship').attr('x',d=>X(d.lon)-2).attr('y',d=>Y(d.lat)-2).attr('width',4).attr('height',4).attr('fill','#35d6ff').append('title').text(d=>d.name+' ('+d.type+', '+d.status+')');
+  const ar=(fl('areas')||[]).filter(d=>d.count>0&&d.lat!=null);
+  const bub=svg.append('g').style('pointer-events','none');
+  ar.forEach(d=>{const rr=Math.min(W<500?13:17,3+Math.sqrt(d.count)*(W<500?.5:.6));
+    bub.append('circle').attr('cx',X(d.lon)).attr('cy',Y(d.lat)).attr('r',rr).attr('fill','#35d6ff').attr('fill-opacity',.28).attr('stroke','#35d6ff').attr('stroke-width',1);
+    if(rr>=8)bub.append('text').attr('x',X(d.lon)).attr('y',Y(d.lat)+3).attr('text-anchor','middle').attr('font-size',W<500?7:9).attr('fill','#bff4ff').text(d.count)});
   const pick=(e,d)=>{S.sel=d.name;dash.draw('map');dash.draw('mapdetail')};
   pts.on('click',pick).on('keydown',(e,d)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e,d)}});
   svg.selectAll('text.t').data(r.filter(d=>d.kind==='choke')).join('text').attr('class','t')

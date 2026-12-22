@@ -88,7 +88,8 @@ for m, v in cd.items():
         if 'horizon_months' not in r:
             continue
         fan.append({'metal': m, 'tags': tag2(m), 'horizon': r['horizon_months'], 'target_month': r['target_month'], 'spot': ref['spot'], 'spot_date': ref['spot_date'],
-                    'point': r['point'], 'lo80': r['lo80'], 'hi80': r['hi80'], 'lo95': r['lo95'], 'hi95': r['hi95'], 'p_up': pu.get(r['horizon_months']), 'unit': v['unit']})
+                    'point': r['point'], 'lo80': r['lo80'], 'hi80': r['hi80'], 'lo95': r['lo95'], 'hi95': r['hi95'], 'p_up': pu.get(r['horizon_months']), 'unit': v['unit'],
+                    'vol_level': ref.get('vol_level'), 'vol_annual_pct': ref.get('vol_annual_pct'), 'vol_percentile_since_2010': ref.get('vol_percentile_since_2010')})
 hist = []
 for line in (root / 'src' / 'history.jsonl').read_text().splitlines():
     d = json.loads(line)

@@ -72,6 +72,18 @@ for per, g in st.groupby(st.index.to_period("M")):
     st_nc.append(np.log((g.iloc[:k].sum() + (n - k) * g.iloc[k - 1]) / n) - np.log(g.mean()))
 st_nc = np.array(st_nc)
 
+# volatility now vs its own history: daily returns, EWMA (~1 month), annualised.
+# LME metals use the 3-month price (the liquid benchmark; cash can spike in nearby squeezes).
+lme3 = pd.read_csv(f"{W4}/lme_daily.csv", parse_dates=["date"]).pivot(index="date", columns="metal", values="m3")
+VOLINFO = {}
+for m in list(px.columns) + ["Steel (US HRC)"]:
+    s_ = (lme3[m] if m in lme3.columns else daily[m]).dropna()
+    r_ = np.log(s_).diff().dropna()
+    v_ = np.sqrt((r_ ** 2).ewm(alpha=0.06).mean()) * np.sqrt(252) * 100
+    v_ = v_.loc["2010":]
+    pct = float((v_ < v_.iloc[-1]).mean() * 100)
+    VOLINFO[m] = {"vol_annual_pct": round(float(v_.iloc[-1]), 1), "vol_median_since_2010_pct": round(float(v_.median()), 1),
+                  "vol_percentile_since_2010": round(pct), "vol_level": "high" if pct >= 80 else ("low" if pct <= 20 else "normal")}
 v3 = json.load(open(V3))
 regime = {f["metal"]: f.get("high_vol_regime_prob") for f in v3["forecasts"]}
 last_day = daily.index.max()
@@ -120,11 +132,13 @@ for m in metals:
                     "p_up": round(float((sim > np.log(base)).mean()), 3),
                     "p_up10": round(float((sim > np.log(base) + TH).mean()), 3),
                     "p_down10": round(float((sim < np.log(base) - TH).mean()), 3),
-                    "high_vol_regime_prob": regime.get(m)})
+                    "high_vol_regime_prob": regime.get(m), **VOLINFO[m]})
 res = {"version": 4, "generated": str(pd.Timestamp.utcnow().date()), "as_of_data": f"daily prices to {last_day.date()}, monthly averages to {px.index[-1]}",
        "source": "World Bank Pink Sheet monthly averages (target); daily LME cash settlement via Westmetall; COMEX/NYMEX/SGX futures via Yahoo (gold, silver, platinum, iron ore, US HRC steel); FRED primary-metals manufacturing (IPG331S, CAPUTLG331S, A31SNO)",
        "model": "No-change from the latest daily price (corrects the monthly-average lag) + pooled ridge adjustment from US primary-metals manufacturing for industrial metals; month in progress = month-to-date average plus latest price for remaining days. Ranges: conformal errors from 2012-2026 rolling backtest, scaled to current volatility.",
        "skill_note": "Backtest 2012-2026 vs. no-change from the monthly average: about 17-20% lower error at 1 month, 4-6% at 3 months, 3-5% at 6 months, 7-9% at 12 months (manufacturing signal strongest for aluminum and copper). Month-in-progress nowcast error about 1% with 60% of the month known.",
+       "field_notes": {"vol_level": "Current daily volatility (annualised, ~1-month EWMA; LME 3-month price for base metals) vs its own 2010+ history: high = top 20%, low = bottom 20%. Prefer this for display.",
+                       "high_vol_regime_prob": "Probability from a 2-state Markov model on monthly averages; saturates near 0 or 1, so do not show it as a percentage chance."},
        "forecasts": out, "scenarios": v3.get("scenarios")}
 json.dump(res, open(OUTJ, "w"), indent=1)
 df = pd.DataFrame(out)

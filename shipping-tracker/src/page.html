@@ -469,7 +469,12 @@ function fanCard(m,fr){
      let i=bis(pts,t);if(i>=pts.length)i=pts.length-1;if(i>0&&Math.abs(pts[i-1].t-t)<Math.abs(pts[i].t-t))i--;
      const p=pts[i];cross.attr('x1',x(p.t)).attr('x2',x(p.t)).attr('visibility','visible');dot.attr('cx',x(p.t)).attr('cy',y(p.y)).attr('visibility','visible');ro.textContent=readoutText(p)})
    .on('pointerleave',()=>{cross.attr('visibility','hidden');dot.attr('visibility','hidden');ro.textContent=dflt});
-  c.append(h,line,svg.node(),ro);return c}
+  const sk=document.createElement('div');sk.style.cssText='margin-top:4px;font-size:11px';
+  const BT=(rows('bt')||[]).filter(r=>r.metal===m&&r.h===S.hz&&r.actual>0);
+  if(BT.length>=12){const me=d3.mean(BT,r=>Math.abs(r.pred/r.actual-1))*100,mn=d3.mean(BT,r=>Math.abs(r.base/r.actual-1))*100,ed=(1-me/mn)*100;
+    sk.className=ed<5?'down':'muted';sk.textContent='Track record ('+S.hz+' mo, '+BT.length+' simulated cases): model off by '+me.toFixed(1)+'% on average, no-change guess '+mn.toFixed(1)+'%. '+(ed<5?'Edge is thin ('+Math.max(ed,0).toFixed(0)+'%): the point forecast is barely better than assuming no change, so lean on the range.':'Edge '+ed.toFixed(0)+'% better than no change.')}
+  else{sk.className='muted';sk.textContent='No backtest at the '+S.hz+' month horizon yet.'}
+  c.append(h,line,svg.node(),ro,sk);return c}
 dash.draw('fcstcards',el=>{
   const F=fl('fcst'),P=rows('px');if(!F||!P){el.textContent='—';return}
   if(!F.length){el.textContent='No metals match the filters.';return}

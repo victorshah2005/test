@@ -196,7 +196,15 @@ html{color-scheme:dark}body{margin:0;background:#0a0a0b}
 <div class="sc" style="margin-top:8px"><table data-tbl="watch" data-source="watch ports areas" data-row-key="name"><thead><tr><th data-field="name">NAME</th><th data-field="role">ROLE</th><th data-field="status">STATUS</th><th data-field="ships">SHIPS HEARD</th><th data-field="note">NOTE</th><th>REMOVE</th></tr></thead><tbody data-draw="watchtable"></tbody></table></div></div>
 
 <h2 id="sec-src">Sources and gaps</h2>
-<div class="pad muted">Free sources: LME prices and stocks westmetall.com; stocks by country thevaultreport.com/lme; market news news.metal.com, alcircle.com; chokepoint briefs lloydslistintelligence.com; transits portwatch.imf.org; Panama pancanal.com; vessels marinetraffic.com, vesselfinder.com.<br>Gaps: no Dampier or Saldanha volumes, no SHFE total stocks, no current LME cancelled warrants, no Cape rerouting volumes, no nickel pig iron/matte/MHP split. Port coordinates and map outlines are approximate.</div>
+<div class="pad muted"><b>Where the numbers come from</b><br>
+Ship counts and positions: Open Waters AIS, a snapshot every 6 hours (Hormuz and Bab el-Mandeb have thin or no coverage).<br>
+LME prices and stocks: westmetall.com, updated at each refresh but only when LME publishes a new trading day.<br>
+Forecasts and charts: the statistical model, refreshed every 6 hours from daily prices (LME via Westmetall, futures via Yahoo Finance).<br>
+Freight rates: Cyprus Shipping News, weekly. Headlines and flows: public reports, each with its source and date.<br>
+Chokepoint levels: set by hand from public reports (UKMTO, Lloyd's List, FDD, gCaptain, OSW). They are not computed from transit counts.<br>
+Also useful for lookups: thevaultreport.com/lme, pancanal.com, marinetraffic.com, vesselfinder.com.<br><br>
+<b>Known gaps</b><br>
+No measured chokepoint transit counts yet (IMF PortWatch is rate-limited; the refresh keeps trying). The Platts iron ore price and the copper treatment charge are not shown because they could not be confirmed; the iron ore tile is the TIO futures price. No Dampier or Saldanha volumes, no SHFE total stocks, no current LME cancelled warrants, no Cape rerouting volumes, no nickel pig iron, matte or MHP split. Port coordinates and map outlines are approximate.</div>
 </div>
 </section>
 

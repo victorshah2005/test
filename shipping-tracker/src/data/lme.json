@@ -1,14 +1,6 @@
 [
 {
 "metal": "Copper",
-"date": "2026-06-19",
-"cash": 13530.5,
-"three_month": 13600.0,
-"stock": 352150.0,
-"tags": "copper"
-},
-{
-"metal": "Copper",
 "date": "2026-06-22",
 "cash": 13642.0,
 "three_month": 13712.0,
@@ -1040,12 +1032,12 @@
 "tags": "copper"
 },
 {
-"metal": "Aluminum",
-"date": "2026-06-19",
-"cash": 3400.0,
-"three_month": 3398.0,
-"stock": 315300.0,
-"tags": "aluminium"
+"metal": "Copper",
+"date": "2026-12-21",
+"cash": 11961.0,
+"three_month": 12031.0,
+"stock": 349525.0,
+"tags": "copper"
 },
 {
 "metal": "Aluminum",
@@ -2080,12 +2072,12 @@
 "tags": "aluminium"
 },
 {
-"metal": "Nickel",
-"date": "2026-06-19",
-"cash": 17590.0,
-"three_month": 17780.0,
-"stock": 276216.0,
-"tags": "nickel"
+"metal": "Aluminum",
+"date": "2026-12-21",
+"cash": 2895.0,
+"three_month": 2702.0,
+"stock": 218700.0,
+"tags": "aluminium"
 },
 {
 "metal": "Nickel",
@@ -3120,12 +3112,12 @@
 "tags": "nickel"
 },
 {
-"metal": "Zinc",
-"date": "2026-06-19",
-"cash": 3584.5,
-"three_month": 3590.0,
-"stock": 123775.0,
-"tags": "zinc"
+"metal": "Nickel",
+"date": "2026-12-21",
+"cash": 14900.0,
+"three_month": 15090.0,
+"stock": 265722.0,
+"tags": "nickel"
 },
 {
 "metal": "Zinc",
@@ -4160,12 +4152,12 @@
 "tags": "zinc"
 },
 {
-"metal": "Lead",
-"date": "2026-06-19",
-"cash": 1935.0,
-"three_month": 1969.0,
-"stock": 301950.0,
-"tags": "lead"
+"metal": "Zinc",
+"date": "2026-12-21",
+"cash": 3550.5,
+"three_month": 3541.0,
+"stock": 144325.0,
+"tags": "zinc"
 },
 {
 "metal": "Lead",
@@ -5200,12 +5192,12 @@
 "tags": "lead"
 },
 {
-"metal": "Tin",
-"date": "2026-06-19",
-"cash": 53200.0,
-"three_month": 53175.0,
-"stock": 8970.0,
-"tags": "tin"
+"metal": "Lead",
+"date": "2026-12-21",
+"cash": 1851.5,
+"three_month": 1874.0,
+"stock": 226750.0,
+"tags": "lead"
 },
 {
 "metal": "Tin",
@@ -6237,6 +6229,14 @@
 "cash": 41150.0,
 "three_month": 41225.0,
 "stock": 3390.0,
+"tags": "tin"
+},
+{
+"metal": "Tin",
+"date": "2026-12-21",
+"cash": 42100.0,
+"three_month": 41605.0,
+"stock": 3340.0,
 "tags": "tin"
 }
 ]

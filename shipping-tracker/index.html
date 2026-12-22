@@ -631,8 +631,8 @@ dash.draw('seriescards',el=>{
     const c=document.createElement('div');c.className='card';const l=v[v.length-1],f=v[0],ex0=d3.extent(v,p=>p.value);
     const h=document.createElement('b');h.textContent=(kind==='price'?NM[s]||s:s+' stock')+'  '+(kind==='price'?d3.format(',.2f')(l.value)+' $/t':fm0(l.value)+' t');
     const sub=document.createElement('div');sub.className='muted';const ch=(l.value/f.value-1)*100;
-    sub.textContent=pct(ch)+' since '+d3.utcFormat('%d %b')(dt(f.ts))+', range '+fm0(ex0[0])+' to '+fm0(ex0[1])+' (scaled to fit)';
-    const W=300,H=60,x=d3.scaleTime(d3.extent(v,p=>dt(p.ts)),[2,W-2]),ex=d3.extent(v,p=>p.value),y=d3.scaleLinear(ex[0]===ex[1]?[ex[0]-1,ex[1]+1]:ex,[H-6,6]);
+    sub.textContent=pct(ch)+' since '+d3.utcFormat('%d %b')(dt(f.ts))+', range '+fm0(ex0[0])+' to '+fm0(ex0[1])+' (axis spans at least 2%)';
+    const W=300,H=60,x=d3.scaleTime(d3.extent(v,p=>dt(p.ts)),[2,W-2]),ex=d3.extent(v,p=>p.value),mid=(ex[0]+ex[1])/2,half=Math.max((ex[1]-ex[0])/2,Math.abs(mid)*0.01),y=d3.scaleLinear([mid-half,mid+half],[H-6,6]);
     const svg=mkSvg(W,H,h.textContent+', '+pct(ch)+' since '+f.ts.slice(0,10));
     svg.append('path').attr('d',d3.line().x(p=>x(dt(p.ts))).y(p=>y(p.value)).curve(d3.curveStepAfter)(v)).attr('fill','none').attr('stroke',C.am).attr('stroke-width',1.5);
     svg.append('circle').attr('cx',x(dt(l.ts))).attr('cy',y(l.value)).attr('r',3).attr('fill',C.am);

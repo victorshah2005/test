@@ -268,9 +268,13 @@ function labelCells(tb){const th=[...tb.closest('table').querySelectorAll('thead
   tb.querySelectorAll('tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(th[i]&&!td.dataset.label&&td.colSpan<2)td.dataset.label=th[i]}))}
 document.querySelectorAll('tbody[data-draw]').forEach(tb=>{new MutationObserver(()=>labelCells(tb)).observe(tb,{childList:true});labelCells(tb)});
 document.querySelectorAll('button.tab').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('button.tab').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
+  document.querySelectorAll('button.tab').forEach(x=>{x.setAttribute('aria-selected',String(x===b));x.tabIndex=x===b?0:-1});
   document.querySelectorAll('.pane').forEach(p=>{p.hidden=p.dataset.pane!==b.dataset.pane});
   redraw()}));
+(()=>{const tabs=[...document.querySelectorAll('button.tab')];tabs.forEach(x=>{x.tabIndex=x.getAttribute('aria-selected')==='true'?0:-1});
+  tabs.forEach((b,i)=>b.addEventListener('keydown',e=>{const k=e.key;
+    const j=k==='ArrowRight'?(i+1)%tabs.length:k==='ArrowLeft'?(i+tabs.length-1)%tabs.length:k==='Home'?0:k==='End'?tabs.length-1:-1;
+    if(j<0)return;e.preventDefault();tabs[j].focus();tabs[j].click()}))})();
 document.querySelectorAll('.chip[data-tag]').forEach(b=>b.addEventListener('click',()=>{
   const t=b.dataset.tag;const on=!S.tags.has(t);on?S.tags.add(t):S.tags.delete(t);
   b.setAttribute('aria-pressed',String(on));redraw()}));

@@ -1,6 +1,6 @@
 {
  "version": 4,
- "generated": "2026-12-24",
+ "generated": "2026-12-25",
  "as_of_data": "daily prices to 2026-12-23, monthly averages to 2026-11",
  "source": "World Bank Pink Sheet monthly averages (target); daily LME cash settlement via Westmetall; COMEX/NYMEX/SGX futures via Yahoo (gold, silver, platinum, iron ore, US HRC steel); FRED primary-metals manufacturing (IPG331S, CAPUTLG331S, A31SNO)",
  "model": "No-change from the latest daily price (corrects the monthly-average lag) + pooled ridge adjustment from US primary-metals manufacturing for industrial metals; month in progress = month-to-date average plus latest price for remaining days. Ranges: conformal errors from 2012-2026 rolling backtest, scaled to current volatility.",

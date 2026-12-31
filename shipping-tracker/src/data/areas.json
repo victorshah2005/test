@@ -1,8 +1,8 @@
 [
  {
   "area": "Strait of Hormuz box",
-  "count": 0,
-  "note": "None heard at 06:37 UTC on 31 Dec (1 at 00:37 UTC); coverage in this region is thin and the feed comes and goes",
+  "count": 1,
+  "note": "1 heard at 12:37 UTC on 31 Dec (none at 06:37 UTC), at anchor off Khor Fakkan; coverage in this region is thin and the feed comes and goes",
   "lat": 26.5,
   "lon": 56.3,
   "tags": "aluminium,copper"
@@ -17,15 +17,15 @@
  },
  {
   "area": "Port Hedland",
-  "count": 57,
-  "note": "57 heard at 06:37 UTC on 31 Dec (39 at 00:37 UTC); counts swing with the AISHub feed; 3 listed",
+  "count": 52,
+  "note": "52 heard at 12:37 UTC on 31 Dec (57 at 06:37 UTC); counts swing with the AISHub feed; 3 listed",
   "lat": -20.1,
   "lon": 118.6,
   "tags": "iron"
  },
  {
   "area": "Panama (Atlantic and Pacific approaches)",
-  "count": 184,
+  "count": 180,
   "note": "Many at anchor waiting; 3 listed",
   "lat": 9.1,
   "lon": -79.7,
@@ -33,7 +33,7 @@
  },
  {
   "area": "Singapore Strait",
-  "count": 787,
+  "count": 761,
   "note": "Heavy traffic, more than shown; 3 listed",
   "lat": 1.25,
   "lon": 104.0,
@@ -41,7 +41,7 @@
  },
  {
   "area": "Cape of Good Hope (Cape Town to Cape Agulhas)",
-  "count": 35,
+  "count": 37,
   "note": "Ships heard; 3 listed",
   "lat": -34.4,
   "lon": 18.5,
@@ -49,15 +49,15 @@
  },
  {
   "area": "Tubarao, Brazil",
-  "count": 30,
-  "note": "30 heard at 06:37 UTC on 31 Dec (28 at 00:37 UTC); counts swing with the AISHub feed; 3 listed",
+  "count": 31,
+  "note": "31 heard at 12:37 UTC on 31 Dec (30 at 06:37 UTC); counts swing with the AISHub feed; 3 listed",
   "lat": -20.3,
   "lon": -40.2,
   "tags": "iron"
  },
  {
   "area": "Antofagasta, Chile",
-  "count": 5,
+  "count": 6,
   "note": "Copper concentrate port; 3 listed",
   "lat": -23.65,
   "lon": -70.4,
@@ -65,7 +65,7 @@
  },
  {
   "area": "Durban, South Africa",
-  "count": 59,
+  "count": 58,
   "note": "Africa copper and cobalt route; 3 listed",
   "lat": -29.87,
   "lon": 31.03,
@@ -89,7 +89,7 @@
  },
  {
   "area": "Houston Ship Channel and Galveston Bay (Texas)",
-  "count": 83,
+  "count": 95,
   "note": "Cargo and tanker count; AIS does not show cargo, so not all are metals",
   "lat": 29.5,
   "lon": -95.0,
@@ -97,15 +97,15 @@
  },
  {
   "area": "Corpus Christi, Texas",
-  "count": 2,
-  "note": "2 heard at 06:37 UTC on 31 Dec (6 at 00:37 UTC); small counts here; port is mostly crude and products, 2 listed",
+  "count": 0,
+  "note": "None heard at 12:37 UTC on 31 Dec (2 at 06:37 UTC); small counts here; port is mostly crude and products",
   "lat": 27.81,
   "lon": -97.3,
   "tags": "steel"
  },
  {
   "area": "Beaumont and Port Arthur, Texas",
-  "count": 28,
+  "count": 29,
   "note": "Mostly tankers listed; metals share unknown",
   "lat": 29.85,
   "lon": -93.95,
@@ -114,7 +114,7 @@
  {
   "area": "Freeport and Brownsville, Texas",
   "count": 0,
-  "note": "None heard at 06:37 UTC on 31 Dec; coverage is thin here",
+  "note": "None heard at 12:37 UTC on 31 Dec; coverage is thin here",
   "lat": 28.0,
   "lon": -96.5,
   "tags": "steel"

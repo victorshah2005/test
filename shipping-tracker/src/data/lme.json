@@ -1,14 +1,6 @@
 [
 {
 "metal": "Copper",
-"date": "2026-06-29",
-"cash": 13302.5,
-"three_month": 13330.0,
-"stock": 333100.0,
-"tags": "copper"
-},
-{
-"metal": "Copper",
 "date": "2026-06-30",
 "cash": 13341.0,
 "three_month": 13366.0,
@@ -1040,12 +1032,12 @@
 "tags": "copper"
 },
 {
-"metal": "Aluminum",
-"date": "2026-06-29",
-"cash": 3160.5,
-"three_month": 3166.0,
-"stock": 305225.0,
-"tags": "aluminium"
+"metal": "Copper",
+"date": "2026-12-31",
+"cash": 12280.0,
+"three_month": 12100.0,
+"stock": 347125.0,
+"tags": "copper"
 },
 {
 "metal": "Aluminum",
@@ -2080,12 +2072,12 @@
 "tags": "aluminium"
 },
 {
-"metal": "Nickel",
-"date": "2026-06-29",
-"cash": 16455.0,
-"three_month": 16640.0,
-"stock": 274434.0,
-"tags": "nickel"
+"metal": "Aluminum",
+"date": "2026-12-31",
+"cash": 2485.0,
+"three_month": 2465.5,
+"stock": 221425.0,
+"tags": "aluminium"
 },
 {
 "metal": "Nickel",
@@ -3120,12 +3112,12 @@
 "tags": "nickel"
 },
 {
-"metal": "Zinc",
-"date": "2026-06-29",
-"cash": 3491.0,
-"three_month": 3479.0,
-"stock": 120525.0,
-"tags": "zinc"
+"metal": "Nickel",
+"date": "2026-12-31",
+"cash": 14535.0,
+"three_month": 14725.0,
+"stock": 251508.0,
+"tags": "nickel"
 },
 {
 "metal": "Zinc",
@@ -4157,6 +4149,14 @@
 "cash": 3660.0,
 "three_month": 3624.0,
 "stock": 131500.0,
+"tags": "zinc"
+},
+{
+"metal": "Zinc",
+"date": "2026-12-31",
+"cash": 3679.0,
+"three_month": 3637.0,
+"stock": 128350.0,
 "tags": "zinc"
 },
 {

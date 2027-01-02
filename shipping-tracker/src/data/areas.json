@@ -33,8 +33,8 @@
  },
  {
   "area": "Singapore Strait",
-  "count": 470,
-  "note": "470 heard at 18:37 UTC on 1 Jan (455 at 12:37 UTC); the AISHub feed is still down, so this count is low; 3 listed",
+  "count": 489,
+  "note": "489 heard at 00:37 UTC on 2 Jan (470 at 18:37 UTC on 1 Jan); the AISHub feed is still down, so this count is low; 3 listed",
   "lat": 1.25,
   "lon": 104.0,
   "tags": "nickel,iron"
@@ -65,8 +65,8 @@
  },
  {
   "area": "Durban, South Africa",
-  "count": 37,
-  "note": "37 heard at 18:37 UTC on 1 Jan (36 at 12:37 UTC); the AISHub feed is still down, so this count is low; 3 listed",
+  "count": 49,
+  "note": "49 heard at 00:37 UTC on 2 Jan (37 at 18:37 UTC on 1 Jan); the AISHub feed is still down, so this count is low; 3 listed",
   "lat": -29.87,
   "lon": 31.03,
   "tags": "copper,cobalt"
